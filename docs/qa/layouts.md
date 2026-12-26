@@ -91,6 +91,13 @@ Text over a background image or gradient; look at these by eye.
 
 ## Seen by eye
 
-_Not filled in yet. Open each sheet in `sheets/`, compare each column with the layout's section of
-docs/design.md “Parts by layout”, and list anything broken or unlike it: sport, layout, theme, page,
-screenshot file._
+Looked at in this run: the contact sheets in `sheets/` for home, schedule, stats and game (light and dark, 390 px) and the extras sheets (colour, logo, empty, long name) for light. Sheets are downscaled, so fine detail (spacing of a few pixels, small type) was not checked; the screenshot named in each item is the place to confirm. 
+Most serious first:
+
+1. **Curling × classic, light and dark (home, schedule): header bar narrower than the page.** On the schedule sheet the Classic header band stops short of the right edge at 390 px, and the nav row looks squeezed. Check `curling-classic-schedule-light-390.png`. This matches the machine finding for the result-card link and note (sideways scroll at 360 px).
+2. **Long league name, Curling and Slo-pitch layouts (home, schedule, stats).** The name wraps to four or five lines, so the page title takes much of the first screen and pushes the next game down. Scoreboard is similar in red. The Classic layout holds up better. Check `longname-curling-home-light-390.png` and `longname-slopitch-home-light-390.png`. Not a break, but worth a look for the "heavy header" look.
+3. **Logo extra on the Scoreboard layout (red header).** The round logo badge is a blue disc on red and reads weakly on the header. Check `logo-scoreboard-home-light-390.png`.
+4. **Empty season, Scoreboard layout.** The home page shows "NEXT UP", "GAME OF THE WEEK" and "THE RACE" with a placeholder line in each, and the Scoreboard red header sits over a black band with an empty "FINAL" strip. It reads as empty, not broken. Check `empty-scoreboard-home-light-390.png`.
+5. **League colour on the Classic and Scoreboard layouts.** The league blue shows in the header and tiles as intended; on the Scoreboard layout the red "FINAL" ticker stays black, so the blue header and black ticker sit side by side. Looks deliberate, but check `colour-scoreboard-home-light-390.png`.
+
+No other problems seen: no overlapping text, no unstyled parts, no missing data, no cut-off tables at this scale. Dark: only the home dark sheet was viewed in full; it showed no breakage beyond the items above. The schedule, stats, game and extras dark sheets are not yet checked by eye.
