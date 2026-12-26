@@ -167,7 +167,8 @@ Actions workflow in `.github/workflows/build.yml`; nothing in `_config.yml` need
 3. Push to `main` (or use **Actions > Build and deploy > Run workflow**). The site appears at
    `https://<owner>.github.io/<repository>/`, or at the custom domain set on the same Settings page.
 4. Every pull request runs the same checks without publishing, and a nightly run (at `nightly_hour` in `league.yml`) keeps "next game day" and the
-   calendar files current. GitHub pauses scheduled runs in a repository with no activity for 60 days; the
+   calendar files current; the nightly run skips the tests and the browser checks but still checks the data,
+   builds, checks links and publishes. GitHub pauses scheduled runs in a repository with no activity for 60 days; the
    Actions tab has a button to turn them back on.
 
 ## See the design system
@@ -186,7 +187,8 @@ python scripts/build.py --check       # validate the data only; writes nothing
 
 The few browser tests (the landing page's nested looks, the old-browser simulation) need Playwright and Chromium, which
 this template does not ask you to install: without them they are skipped. CI installs them (`requirements-ci.txt`, then
-`python -m playwright install --with-deps chromium`) and fails the run if they are missing. To run them yourself, do
+`python -m playwright install --with-deps chromium`), runs the tests in parallel (`pytest -n auto`) and fails the run
+if they are missing. To run them yourself, do
 the same.
 
 A league that used to keep its numbers on the Masters basketball site can convert that data folder with
