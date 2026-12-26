@@ -166,6 +166,21 @@ a.st-section__aside {
   font-weight: var(--st-w-strong);
   color: var(--st-link);
 }
+/* Short words ("Herons", "‹ Stats") are narrower than a touch target: widen the hit area, not the link. */
+a.st-section__aside,
+.st-back {
+  position: relative;
+}
+a.st-section__aside::after,
+.st-back::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, var(--st-tap));
+  transform: translateX(-50%);
+}
 .st-note {
   margin-top: var(--st-space-sm);
   font-size: var(--st-fs-meta);

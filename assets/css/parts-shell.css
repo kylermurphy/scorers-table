@@ -747,6 +747,17 @@ img.st-brand__badge,
   color: var(--st-link);
   text-decoration: underline;
   text-underline-offset: 0.15em;
+  position: relative;
+}
+/* A short word ("Hockey") is narrower than a touch target: widen the hit area, not the link. */
+.st-page a.st-banner__link::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, var(--st-tap));
+  transform: translateX(-50%);
 }
 .st-page a.st-banner__link:hover {
   color: var(--st-link-hover, var(--st-link));
