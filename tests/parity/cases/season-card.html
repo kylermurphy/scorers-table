@@ -1,0 +1,9 @@
+{% assign _rows = stats.standings.rows %}
+{% assign _n = _rows | size %}
+{% capture _top %}Top of the table: {% for _r in _rows limit: 3 %}{% unless forloop.first %}, {% endunless %}{{ stats.teams[_r.team].name }}{% endfor %}{% endcapture %}
+{% capture _facts %}{{ _n }} teams · 40 games{% endcapture %}
+{% capture _none %}{{ _n }} teams · 0 games{% endcapture %}
+<div class="ds-pad"><div class="st-list">
+{% include core/season-card.html url="/archive/a/" name="2025–26 season" facts=_facts top=_top %}
+{% include core/season-card.html url="/archive/b/" name="2024–25 season" facts=_none %}
+</div></div>

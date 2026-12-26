@@ -15,7 +15,7 @@ description: Standings, results and leaders from past seasons.
     {%- capture _name %}{{ _a.label }} season{% endcapture %}
     {%- capture _facts %}{{ _a.teams }} teams · {{ _a.games }} games{% endcapture %}
     {%- capture _top %}{% if _a.standings_top.size > 0 %}Top of the table: {{ _a.standings_top | join: ", " }}{% endif %}{% endcapture %}
-<a class="st-team-card" href="{{ _a.url | relative_url }}"><span class="st-team-card__name">{{ _name | escape }}</span><span class="st-team-card__sub">{{ _facts | escape }}</span>{% if _top.size > 0 %}<span class="st-team-card__rank">{{ _top | escape }}</span>{% endif %}</a>
+{% include core/season-card.html url=_a.url name=_name facts=_facts top=_top %}
   {%- endfor %}
 </div>
 {%- else %}

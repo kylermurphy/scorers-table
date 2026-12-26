@@ -471,6 +471,30 @@ def render_team_card(ctx: Ctx) -> str:
     return pad(f'<div class="st-list">{"".join(cards)}</div>')
 
 
+# --------------------------------------------------------------------------- season card and empty state
+
+
+def render_season_card(ctx: Ctx) -> str:
+    rows = ctx.league["standings"]["rows"]
+    top = "Top of the table: " + ", ".join(tname(ctx, r["team"]) for r in rows[:3])
+    cards = [("2025–26 season", f"{len(rows)} teams · 40 games", top), ("2024–25 season", f"{len(rows)} teams · 0 games", "")]
+    return pad('<div class="st-list">' + "".join(
+        '<a class="st-team-card st-team-card--season" href="#">'
+        f'<span class="st-team-card__name">{esc(name)}</span><span class="st-team-card__sub">{esc(facts)}</span>'
+        + (f'<span class="st-team-card__rank">{esc(line)}</span>' if line else "") + "</a>"
+        for name, facts, line in cards) + "</div>")
+
+
+def render_empty(ctx: Ctx) -> str:
+    return pad(
+        '<div class="st-list">'
+        '<div class="st-card st-empty"><p>No games played yet.</p></div>'
+        '<div class="st-card st-empty"><p class="st-label">Results</p>'
+        '<p class="st-note">Results show up here after the first game.</p></div>'
+        '</div>'
+    )
+
+
 # --------------------------------------------------------------------------- the parts
 
 CUSTOM_TEAM_COLOURS = [("Navy", "#1D3A6E"), ("Black", "#000000"), ("Green", "#2F6B3A"), ("Brown", "#7A4A1E"),
@@ -530,6 +554,15 @@ PARTS = [
     Part(
         "team-card", "Team card", "Data", render_team_card,
         note="Not mocked in round 1: please review. Colour edge from --st-team; name, record and points, rank line.",
+    ),
+    Part(
+        "season-card", "Season card (archive)", "Data", render_season_card,
+        note="A past season: the team card with no team, so a plain edge; the top-of-table line is left out when "
+             "there is none.",
+    ),
+    Part(
+        "empty", "Empty state", "Data", render_empty,
+        note="One sentence in a plain card, with an optional heading, where a list has nothing in it yet.",
     ),
     Part(
         "team-colour", "Team colours (a league's own hex)", "Data", render_team_colour,
