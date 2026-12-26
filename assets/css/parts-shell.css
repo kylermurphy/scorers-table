@@ -693,6 +693,11 @@ img.st-brand__badge,
   font-size: var(--st-fs-meta);
 }
 
+/* A league's own logo is often dark: a ring in the header's text colour keeps it apart from the red bar. */
+[data-layout="scoreboard"] .st-header .st-brand__badge:has(> img) {
+  box-shadow: 0 0 0 2px var(--st-header-text);
+}
+
 /* ---- Page title: serif/slab layouts have no uppercase; sizes come from
    --st-fs-title and --st-display-transform in the layout file. */
 
