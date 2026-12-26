@@ -827,6 +827,9 @@ sample leagues into the JSON the includes read, so the shapes below are proved a
 * Liquid 4 (Jekyll 4.4) has no usable `blank`: test a string or list with `x.size > 0`. Include parameters take
   variables only (no filters, no `a[b]`): assign first. A parameter called `size` reads as the hash size when it is
   not passed, so compare it with the values it may have.
+* Assigning a whole season (`stats`) or a big list is cheap only because of `_plugins/liquid_assign_score.rb`
+  (Liquid 4 would otherwise walk every value assigned; docs/stage-6-spec.md, section 2). A source folder built
+  without `_plugins/` gives the same pages, slowly. `python scripts/bench_build.py --teams 30` measures a big league.
 
 ## The includes
 

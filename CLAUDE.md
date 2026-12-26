@@ -165,5 +165,8 @@ Rules that came with the core:
 
 ## Stack
 Jekyll 4.4 on GitHub Pages, deployed by GitHub Actions after a Python step (PyYAML + standard library) that
-checks the data and works out the numbers. No Ruby plugins beyond Pages-safe ones. No JavaScript framework:
+checks the data and works out the numbers. One local Jekyll plugin,
+`_plugins/liquid_assign_score.rb`: it stops Liquid 4's `assign` from walking the whole season on every page (the build
+time grew with the square of the league; no output changes). Allowed because Actions builds the site; add no other
+Ruby plugin beyond Pages-safe ones. `python scripts/bench_build.py --teams 30` times a big league. No JavaScript framework:
 `assets/js/site.js` is the theme toggle (and copies the theme onto the landing page's windows); the pages work with JavaScript off.

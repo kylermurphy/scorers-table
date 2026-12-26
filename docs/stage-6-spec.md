@@ -64,9 +64,9 @@ the current season and one archived season, both finished single round robins wi
 
 | League | Games (current + archived) | Pages | `build.py` | Jekyll today | Jekyll with fix A |
 |---|---|---|---|---|---|
-| Shipped sample (5 teams) | about 20 + 20 | 78 | 0.7 s | 1.3 s | 0.7 s |
-| 10 teams | 48 + 48 | 196 | 1.0 s | **9.1 s** | **1.5 s** |
-| 30 teams | 438 + 438 | 1,156 | 8.4 s | **252.5 s** (4 min 13 s) | **9.1 s** |
+| 5 teams | 13 + 13 | 81 | 0.4 s | 1.8 s | 0.9 s |
+| 10 teams | 48 + 48 | 196 | 0.9 s | **6.6 s** | **1.8 s** |
+| 30 teams | 438 + 438 | 1,156 | 6.5 s | **232.7 s** (3 min 53 s) | **7.2 s** |
 
 This matches the stage 4 review (10 teams / 130 games about 30 s, 30 teams / 450 games about 4 min 17 s). The
 time grows with the **square** of the league: more pages, and each page does more work.
