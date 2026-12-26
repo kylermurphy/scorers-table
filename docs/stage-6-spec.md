@@ -364,7 +364,7 @@ because each layout's rules are separate. No package edits a generated file by h
 
 ## 7. Decisions for the owner
 
-Each is **recommended, awaiting owner confirmation**.
+**All decided by the owner as recommended (December 2026).**
 
 1. **Which build-time fix?** Recommended: **A, the 10-line patch in `_plugins/`** (28× faster for a 30-team league,
    byte-identical, smallest change), with a guard so a Liquid update cannot undo it silently. This means relaxing
