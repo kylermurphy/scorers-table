@@ -33,16 +33,15 @@ def test_the_locked_liquid_is_patched(jekyll):
     assert proc.stderr == ""
 
 
-def test_another_major_version_is_skipped_with_a_warning(jekyll):
+def test_another_major_version_stops_the_build(jekyll):
     proc = ruby(jekyll, """
         require "liquid"
         load ARGV[0]
-        class Other < Liquid::Assign; end
-        print ScorersTable.patch_liquid_assign("5.0.0", Class.new)
+        ScorersTable.patch_liquid_assign("5.0.0", Liquid::Assign)
     """)
-    assert proc.returncode == 0, proc.stderr
-    assert proc.stdout == "false"
-    assert "Liquid 5.0.0: not applied" in proc.stderr
+    assert proc.returncode != 0
+    assert "_plugins/liquid_assign_score.rb: written for Liquid 4, but this build uses Liquid 5.0.0" in proc.stderr
+    assert "allow 5.x in this file's version check" in proc.stderr
 
 
 def test_liquid_4_without_the_method_stops_the_build(jekyll):
@@ -52,7 +51,8 @@ def test_liquid_4_without_the_method_stops_the_build(jekyll):
         ScorersTable.patch_liquid_assign("4.9.9", Class.new)
     """)
     assert proc.returncode != 0
-    assert "no private Assign#assign_score_of" in proc.stderr
+    assert "_plugins/liquid_assign_score.rb: Liquid 4.9.9 has no private Assign#assign_score_of" in proc.stderr
+    assert "update the plugin or delete it" in proc.stderr
 
 
 def test_jekyll_loads_the_plugin(jekyll, tmp_path):
@@ -68,3 +68,18 @@ def test_jekyll_loads_the_plugin(jekyll, tmp_path):
                            str(tmp_path / "out")], cwd=ROOT, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "patched=true" in proc.stdout
+
+
+def test_jekyll_build_stops_on_another_liquid(jekyll, tmp_path):
+    """The guard stops a real `jekyll build` (non-zero exit, the file named), not only a direct call."""
+    plugins = tmp_path / "src" / "_plugins"
+    plugins.mkdir(parents=True)
+    (plugins / "aa_fake_liquid.rb").write_text(            # loaded first: pretend the Gemfile moved to Liquid 5
+        'Liquid.send(:remove_const, :VERSION)\nLiquid::VERSION = "5.0.0"\n', encoding="utf-8")
+    (plugins / PLUGIN.name).write_text(PLUGIN.read_text(encoding="utf-8"), encoding="utf-8")
+    proc = subprocess.run([*jekyll, "build", "--source", str(tmp_path / "src"), "--destination",
+                           str(tmp_path / "out")], cwd=ROOT, capture_output=True, text=True)
+    assert proc.returncode != 0
+    assert "_plugins/liquid_assign_score.rb: written for Liquid 4, but this build uses Liquid 5.0.0" in (
+        proc.stdout + proc.stderr)
+    assert not (tmp_path / "out" / "index.html").exists()

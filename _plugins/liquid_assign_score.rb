@@ -7,10 +7,11 @@
 # league (30 teams: over 4 minutes). The score only matters when a site sets an assign limit, and Jekyll sets
 # none, so counting every value as 1 changes no output.
 #
-# It patches a private method of Liquid, so it is guarded:
-#   * another major version of Liquid: warns and does nothing (the build is slower, never wrong);
-#   * Liquid 4 without the method: stops the build, so a Gemfile update cannot silently undo this.
-# tests/test_liquid_patch.py checks all three.
+# It patches a private method of Liquid, so it is guarded: the build stops with a message naming this file when
+#   * the Liquid in Gemfile.lock is not version 4, or
+#   * Liquid 4 has no private Assign#assign_score_of,
+# so a Gemfile update can never silently undo it (or patch a method that now means something else).
+# tests/test_liquid_patch.py checks all three cases.
 
 require "liquid"
 
@@ -26,13 +27,15 @@ module ScorersTable
   # True when the patch is in place. The arguments are for the tests.
   def self.patch_liquid_assign(version = Liquid::VERSION, tag = Liquid::Assign)
     unless version.start_with?("4.")
-      warn "_plugins/liquid_assign_score.rb: written for Liquid 4, this is Liquid #{version}: not applied, " \
-           "large sites may build slowly (see docs/stage-6-spec.md, section 2)."
-      return false
+      raise "_plugins/liquid_assign_score.rb: written for Liquid 4, but this build uses Liquid #{version}. " \
+            "Read how this Liquid scores `assign` (lib/liquid/tags/assign.rb): if it still walks the whole value " \
+            "in a private Assign#assign_score_of, allow #{version.split('.').first}.x in this file's version check; " \
+            "if not, delete the plugin. See docs/stage-6-spec.md, section 2."
     end
     unless tag.private_method_defined?(:assign_score_of)
       raise "_plugins/liquid_assign_score.rb: Liquid #{version} has no private Assign#assign_score_of to patch. " \
-            "Check how this Liquid scores `assign`, then update or remove the plugin."
+            "Read how this Liquid scores `assign` (lib/liquid/tags/assign.rb), then update the plugin or delete it. " \
+            "See docs/stage-6-spec.md, section 2."
     end
 
     tag.prepend(CheapAssignScore)
