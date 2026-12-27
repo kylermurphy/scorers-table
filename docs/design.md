@@ -968,3 +968,29 @@ fonts inside a Basketball page. The pieces:
   system first, as for any part.
 * **A layout used as a window** needs nothing more than its layout file and its place in `extra_layouts`; the landing
   build adds it by itself when a sport with that `default_layout` gets a card.
+
+# Entry parts (stage 7)
+
+The score sheet entry page (`/enter/`, [`docs/stage-7-spec.md`](stage-7-spec.md) section 4) is the one page drawn by
+JavaScript, so its parts are not Jekyll includes: `assets/js/entry/page.js` builds them (`ST.entryParts`), the
+specimens are `scripts/design_system/specimens_entry.py` (group **Entry** on the design-system page: each specimen is a
+list of builder calls, rendered in Python there), and `tests/test_entry_page.py` renders the same calls with the
+page's own builders in Chromium and compares the two node by node with `tests/parity/htmlcompare.py`. The CSS is
+`assets/css/parts-entry.css` (roles only, no `color-mix()`), loaded by `_layouts/entry.html` alone, after the other parts.
+
+| Part | Classes | Roles |
+|---|---|---|
+| Entry box (normal, focused, error, warning, flagged, disabled) | `.st-entry-box` (`--cell` in a table, `is-error`, `is-warning`, `is-flagged`, `is-disabled`), `__label`, `__input` (`--st-entry-size`: the characters it holds), `__select`, `__tick` | `text` on `surface`, a 2 px `muted` edge; error: solid `hot`; warning: dashed `accent`; focus: the 3 px `focus` ring; disabled: `muted` on `surface-2` |
+| Circles and tally boxes | `.st-entry-marks` > `.st-entry-mark` (`is-on` made: `surface` on a `text` disc; `is-off` missed: a `text` ring), `.st-entry-tally` > `.st-entry-tick` (`is-on`: a `text` slash) | 44 px buttons; each says its state (`aria-label` "4: made", `aria-pressed`) |
+| Side switch | `.st-entry-switch` > `.st-entry-switch__side` (`aria-pressed`), `.st-entry-count` (`--error`: a `hot` ring, `--warning`: `accent`) | pressed: `on-accent` on `button-bg`; the track `surface-2` |
+| Problem message and list | `.st-entry-msgs` > `.st-entry-msg--error|--warning` (an icon and "Error:" / "Check:"), `.st-entry-problems` (`__title`, `__list`, `__link`, `__where`) | `text` on `surface`; icons in `hot` and `accent`; the list framed in `hot` |
+| Flag mark | `.st-entry-flag` (the flag icon, the note for screen readers) | `badge-text` on `badge-bg` |
+| Bottom bar | `.st-entry-bar` (`__where`, `__problem`, `__flag`, `__count`, `__save`) in the fixed `.st-entry-bar-slot` | `surface`, a `line-strong` top edge, the existing buttons |
+| Save panel | `.st-entry-save` (`__path`, `__steps`, `__buttons`, `__note`, `__file`) in `.st-entry-dialog` | `surface`, the file on `surface-2` |
+| Match list | `.st-entry-match` (an `.st-table` in its scroll box), `.st-entry-tag--matched|confirmed|check|unmatched` | Check: the warning icon; Not matched: the flag icon in `badge-text` on `badge-bg` |
+
+Never colour alone: an error, a warning and a flag each carry an icon and a word. The contrast pairs are the
+`entry-*` ones in `scripts/check_contrast.py` (`text/entry-box`, `muted/entry-box-edge`, `hot/entry-error-edge`,
+`accent/entry-warning-edge`, `surface/entry-made`, `text/entry-slash`, `badge-text/entry-flag`, `text/entry-switch`,
+`muted/entry-disabled`, `hot/entry-count`). No new role was needed. `scripts/check_entry.py` checks the page itself
+(44 px targets and boxes, 16 px text in boxes, contrast, no sideways scroll) in both themes at 360 and 390 px.

@@ -17,24 +17,24 @@
 
 | Layout | Theme | Pairs checked | Pass | Fail | Accepted | Decor below target |
 |---|---|---:|---:|---:|---:|---:|
-| basketball | light | 88 | 87 | 0 | 0 | 1 |
-| basketball | dark | 88 | 87 | 0 | 0 | 1 |
-| classic | light | 88 | 86 | 0 | 0 | 2 |
-| classic | dark | 89 | 87 | 0 | 0 | 2 |
-| curling | light | 83 | 81 | 0 | 1 | 1 |
-| curling | dark | 86 | 85 | 0 | 0 | 1 |
-| hockey | light | 87 | 86 | 0 | 0 | 1 |
-| hockey | dark | 89 | 87 | 0 | 0 | 2 |
-| scoreboard | light | 88 | 88 | 0 | 0 | 0 |
-| scoreboard | dark | 89 | 89 | 0 | 0 | 0 |
-| slopitch | light | 83 | 82 | 0 | 0 | 1 |
-| slopitch | dark | 85 | 83 | 0 | 0 | 2 |
+| basketball | light | 98 | 97 | 0 | 0 | 1 |
+| basketball | dark | 98 | 97 | 0 | 0 | 1 |
+| classic | light | 98 | 96 | 0 | 0 | 2 |
+| classic | dark | 99 | 97 | 0 | 0 | 2 |
+| curling | light | 93 | 91 | 0 | 1 | 1 |
+| curling | dark | 96 | 95 | 0 | 0 | 1 |
+| hockey | light | 97 | 96 | 0 | 0 | 1 |
+| hockey | dark | 99 | 97 | 0 | 0 | 2 |
+| scoreboard | light | 98 | 98 | 0 | 0 | 0 |
+| scoreboard | dark | 99 | 99 | 0 | 0 | 0 |
+| slopitch | light | 93 | 92 | 0 | 0 | 1 |
+| slopitch | dark | 95 | 93 | 0 | 0 | 2 |
 
 Pairs that need no enforcement (decor) count as passing unless they miss their target.
 
 **All enforced pairs pass.** The two dark blocks of every file are identical, and the dark custom-colour blocks restate everything their light block sets.
 
-Browsers without `color-mix()`: **all 2070 enforced and decor pairs pass** (2070 pairs over 6 layouts x 2 themes x default / `data-league-colour`, `fallbacks.css` active).
+Browsers without `color-mix()`: **all 2310 enforced and decor pairs pass** (2310 pairs over 6 layouts x 2 themes x default / `data-league-colour`, `fallbacks.css` active).
 
 ## Browsers without color-mix()
 
@@ -110,6 +110,16 @@ None.
 | `focus/skip-link-border` | ui | #032F98 | #FFFFFF | 11.26 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #5A6478 | #FFFFFF | 5.95 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #B74047 | #FFFFFF | 5.47 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #032F98 | #FFFFFF | 11.26 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #FFFFFF | #0B1B3F | 16.89 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #0B1B3F | #FFFFFF | 16.89 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #032F98 | #E4EAF6 | 9.33 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #0B1B3F | #ECEFF8 | 14.69 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #5A6478 | #ECEFF8 | 5.17 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #B74047 | #FFFFFF | 5.47 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #8F3036 | #FFE8E7 | 6.78 | 4.5 | pass |  |
 | `mark-text/surface` | text | #8F3036 | #FFFFFF | 7.94 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #DE4F58 | #FFFFFF | 3.91 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -203,6 +213,16 @@ None.
 | `focus/skip-link-border` | ui | #9AB1DC | #131B34 | 7.85 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #EEF2FF | #131B34 | 15.21 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #9AA6C4 | #131B34 | 6.98 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #EEF2FF | #131B34 | 15.21 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #9AA6C4 | #131B34 | 6.98 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #FF5C66 | #131B34 | 5.65 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #9AB1DC | #131B34 | 7.85 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #131B34 | #EEF2FF | 15.21 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #EEF2FF | #131B34 | 15.21 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #9AB1DC | #0E2769 | 6.40 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #EEF2FF | #1A2444 | 13.61 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #9AA6C4 | #1A2444 | 6.25 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #FF5C66 | #131B34 | 5.65 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #FF8284 | #2E0A0C | 7.53 | 4.5 | pass |  |
 | `mark-text/surface` | text | #FF8284 | #131B34 | 7.11 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #CE4951 | #131B34 | 3.80 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -297,6 +317,16 @@ None.
 | `focus/skip-link-border` | ui | #1D3A6E | #FFFFFF | 11.15 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #5A6478 | #FFFFFF | 5.95 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #9E1B32 | #FFFFFF | 7.90 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #1D3A6E | #FFFFFF | 11.15 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #FFFFFF | #0B1B3F | 16.89 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #0B1B3F | #FFFFFF | 16.89 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #1D3A6E | #E6EAF0 | 9.23 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #0B1B3F | #EDF0F7 | 14.81 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #5A6478 | #EDF0F7 | 5.21 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #9E1B32 | #FFFFFF | 7.90 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #9E1B32 | #F7E5E4 | 6.50 | 4.5 | pass |  |
 | `mark-text/surface` | text | #9E1B32 | #FFFFFF | 7.90 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #BC5C62 | #FFFFFF | 4.33 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -390,6 +420,16 @@ None.
 | `focus/skip-link-border` | ui | #AAB6CC | #141D30 | 8.22 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #EEF2FA | #141D30 | 14.99 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #A0AAC0 | #141D30 | 7.21 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #EEF2FA | #141D30 | 14.99 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #A0AAC0 | #141D30 | 7.21 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #DA9B9C | #141D30 | 7.33 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #AAB6CC | #141D30 | 8.22 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #141D30 | #EEF2FA | 14.99 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #EEF2FA | #141D30 | 14.99 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #AAB6CC | #192D51 | 6.68 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #EEF2FA | #1B2740 | 13.26 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #A0AAC0 | #1B2740 | 6.38 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #DA9B9C | #141D30 | 7.33 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #DA9B9C | #510915 | 6.53 | 4.5 | pass |  |
 | `mark-text/surface` | text | #DA9B9C | #141D30 | 7.33 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #BC5C62 | #141D30 | 3.88 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -479,6 +519,16 @@ None.
 | `focus/skip-link-border` | ui | #1D4E89 | #FFFFFF | 8.38 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #0E2233 | #FFFFFF | 16.21 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #4F5D6B | #FFFFFF | 6.75 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #0E2233 | #FFFFFF | 16.21 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #4F5D6B | #FFFFFF | 6.75 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #A60B24 | #FFFFFF | 7.79 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #1D4E89 | #FFFFFF | 8.38 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #FFFFFF | #0E2233 | 16.21 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #0E2233 | #FFFFFF | 16.21 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #0E2233 | #E7ECF3 | 13.65 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #0E2233 | #F4F7FA | 15.07 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #4F5D6B | #F4F7FA | 6.27 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #A60B24 | #FFFFFF | 7.79 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #A60B24 | #FDE4E3 | 6.45 | 4.5 | pass |  |
 | `mark-text/surface` | text | #A60B24 | #FFFFFF | 7.79 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #D95658 | #FFFFFF | 3.87 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -568,6 +618,16 @@ None.
 | `focus/skip-link-border` | ui | #9DB2CE | #13222F | 7.47 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #E8F0F6 | #13222F | 14.04 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #9DB0C2 | #13222F | 7.26 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #E8F0F6 | #13222F | 14.04 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #9DB0C2 | #13222F | 7.26 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #EB8D8A | #13222F | 6.71 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #9DB2CE | #13222F | 7.47 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #13222F | #E8F0F6 | 14.04 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #E8F0F6 | #13222F | 14.04 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #E8F0F6 | #0E2D53 | 11.99 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #E8F0F6 | #1A2D3D | 12.25 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #9DB0C2 | #1A2D3D | 6.33 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #EB8D8A | #13222F | 6.71 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #EB8D8A | #53030D | 6.28 | 4.5 | pass |  |
 | `mark-text/surface` | text | #EB8D8A | #13222F | 6.71 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #D85154 | #13222F | 4.02 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -660,6 +720,16 @@ None.
 | `focus/skip-link-border` | ui | #1D4E89 | #FFFFFF | 8.38 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #151A22 | #FFFFFF | 17.46 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #151A22 | #FFFFFF | 17.46 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #5A6478 | #FFFFFF | 5.95 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #C8102E | #FFFFFF | 5.88 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #151A22 | #FFFFFF | 17.46 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #FFFFFF | #151A22 | 17.46 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #151A22 | #FFFFFF | 17.46 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #14181F | #F2A900 | 8.85 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #151A22 | #EDF1F5 | 15.38 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #5A6478 | #EDF1F5 | 5.24 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #C8102E | #FFFFFF | 5.88 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #151A22 | #FEF3E2 | 15.90 | 4.5 | pass |  |
 | `mark-text/surface` | text | #151A22 | #FFFFFF | 17.46 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #966700 | #FFFFFF | 4.95 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -753,6 +823,16 @@ None.
 | `focus/skip-link-border` | ui | #8DB8FF | #212C39 | 7.03 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #EEF2F7 | #212C39 | 12.58 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #A3AEBD | #212C39 | 6.29 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #EEF2F7 | #212C39 | 12.58 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #A3AEBD | #212C39 | 6.29 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #FF7482 | #212C39 | 5.43 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #EEF2F7 | #212C39 | 12.58 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #212C39 | #EEF2F7 | 12.58 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #EEF2F7 | #212C39 | 12.58 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #14181F | #F2A900 | 8.85 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #EEF2F7 | #2A3646 | 10.89 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #A3AEBD | #2A3646 | 5.45 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #FF7482 | #212C39 | 5.43 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #F2A900 | #190E00 | 9.46 | 4.5 | pass |  |
 | `mark-text/surface` | text | #F2A900 | #212C39 | 7.04 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #F2A900 | #212C39 | 7.04 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -848,6 +928,16 @@ None.
 | `focus/skip-link-border` | ui | #CB0E1D | #FFFFFF | 5.80 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #111111 | #FFFFFF | 18.88 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #555555 | #FFFFFF | 7.45 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #111111 | #FFFFFF | 18.88 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #555555 | #FFFFFF | 7.45 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #CB0E1D | #FFFFFF | 5.80 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #111111 | #FFFFFF | 18.88 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #FFFFFF | #111111 | 18.88 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #111111 | #FFFFFF | 18.88 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #FFC233 | #111111 | 11.70 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #111111 | #F2F2F2 | 16.86 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #555555 | #F2F2F2 | 6.65 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #CB0E1D | #FFFFFF | 5.80 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-line/score-bg` | ui | #B38720 | #000000 | 6.40 | 3 | pass | parts-scores.css [scoreboard] .st-line-score td.is-mark: 2 px outline on the black digit tile |
 | `won-line/score-bg` | ui | #FFC233 | #000000 | 13.01 | 3 | pass | the underline on Scoreboard's black digit tiles |
 | `badge-text/badge-bg` | text | #FFC233 | #111111 | 11.70 | 4.5 | pass |  |
@@ -941,6 +1031,16 @@ None.
 | `focus/skip-link-border` | ui | #FFC233 | #1A1A1A | 10.78 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #F2F2F2 | #1A1A1A | 15.54 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #A8A8A8 | #1A1A1A | 7.31 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #F2F2F2 | #1A1A1A | 15.54 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #A8A8A8 | #1A1A1A | 7.31 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #F2A39A | #1A1A1A | 8.68 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #F2F2F2 | #1A1A1A | 15.54 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #1A1A1A | #F2F2F2 | 15.54 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #F2F2F2 | #1A1A1A | 15.54 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #FFC233 | #000000 | 13.01 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #F2F2F2 | #232323 | 14.03 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #A8A8A8 | #232323 | 6.60 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #F2A39A | #1A1A1A | 8.68 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-line/score-bg` | ui | #FFC233 | #000000 | 13.01 | 3 | pass | parts-scores.css [scoreboard] .st-line-score td.is-mark: 2 px outline on the black digit tile |
 | `won-line/score-bg` | ui | #FFC233 | #000000 | 13.01 | 3 | pass | the underline on Scoreboard's black digit tiles |
 | `badge-text/badge-bg` | text | #FFC233 | #000000 | 13.01 | 4.5 | pass |  |
@@ -1030,6 +1130,16 @@ None.
 | `focus/skip-link-border` | ui | #2F6B3A | #FFFFFF | 6.39 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #22201C | #FFFFFF | 16.26 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #5E574B | #FFFFFF | 7.14 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #22201C | #FFFFFF | 16.26 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #5E574B | #FFFFFF | 7.14 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #964324 | #FFFFFF | 6.71 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #2F6B3A | #FFFFFF | 6.39 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #FFFFFF | #22201C | 16.26 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #22201C | #FFFFFF | 16.26 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #22201C | #EAE0C9 | 12.39 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #22201C | #F8F2E4 | 14.56 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #5E574B | #F8F2E4 | 6.39 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #964324 | #FFFFFF | 6.71 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #964324 | #FFFFFF | 6.71 | 4.5 | pass |  |
 | `mark-text/surface` | text | #964324 | #FFFFFF | 6.71 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #B5532E | #FFFFFF | 4.95 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -1119,6 +1229,16 @@ None.
 | `focus/skip-link-border` | ui | #86CC92 | #22201A | 8.58 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #F4ECD9 | #22201A | 13.83 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #BDB29C | #22201A | 7.76 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/entry-box` | text | #F4ECD9 | #22201A | 13.83 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
+| `muted/entry-box-edge` | ui | #BDB29C | #22201A | 7.76 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
+| `hot/entry-error-edge` | ui | #E8875E | #22201A | 6.24 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
+| `accent/entry-warning-edge` | ui | #86CC92 | #22201A | 8.58 | 3 | pass | parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon |
+| `surface/entry-made` | text | #22201A | #F4ECD9 | 13.83 | 4.5 | pass | parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc) |
+| `text/entry-slash` | ui | #F4ECD9 | #22201A | 13.83 | 3 | pass | parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border |
+| `badge-text/entry-flag` | text | #F4ECD9 | #3A362C | 10.23 | 4.5 | pass | parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg) |
+| `text/entry-switch` | text | #F4ECD9 | #2B2820 | 12.50 | 4.5 | pass | parts-entry.css .st-entry-switch__side (text on the surface-2 track) |
+| `muted/entry-disabled` | text | #BDB29C | #2B2820 | 7.01 | 4.5 | pass | parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2) |
+| `hot/entry-count` | ui | #E8875E | #22201A | 6.24 | 3 | pass | parts-entry.css .st-entry-count--error (a hot ring on a surface chip) |
 | `mark-text/mark-bg` | text | #E8875E | #22201A | 6.24 | 4.5 | pass |  |
 | `mark-text/surface` | text | #E8875E | #22201A | 6.24 | 4.5 | pass | a mark drawn with text and no tint (Slo-pitch's circled number, the underlined legend key) |
 | `mark-line/surface` | ui | #E0835A | #22201A | 5.86 | 3 | pass | the outline of a stolen end or run-limit inning against the card (it carries the meaning together with the text colour) |
@@ -1194,7 +1314,7 @@ Failing roles per layout and theme (`pass`, or the number of foreground roles th
 * league.yml colour #C98A12: text on the panel's tile is 4.3:1 in the light theme (needs 4.5:1). Pick a darker colour. `panel-tile-text/panel-tile-bg`
 * league.yml colour #C98A12: text in the final panel's score box is 4.0:1 in the light theme (needs 4.5:1). Pick a darker colour. `panel-text/ls-box`
 * league.yml colour #C98A12: the losing team's name is 3.7:1 in the light theme (needs 4.5:1). Pick a darker colour. `panel-text-80/panel-bg`
-* league.yml colour #C98A12: badge text on badges is 3.4:1 in the light theme (needs 4.5:1). Pick a darker colour. `badge-text/badge-bg`
+* league.yml colour #C98A12: the flag mark on a box is 3.4:1 in the light theme (needs 4.5:1). Pick a darker colour. `badge-text/entry-flag`
 * league.yml colour #C98A12: the first-place rank on the first-place rank background is 2.9:1 in the light theme (needs 4.5:1). Pick a darker colour. `rank-1-text/rank-1-bg`
 * league.yml colour #C98A12: losing scores on the score panel is 4.2:1 in the light theme (needs 4.5:1). Pick a darker colour. `score-dim/score-bg`
 * league.yml colour #C98A12: bars on bar tracks is 2.4:1 in the light theme (needs 3:1). Pick a darker colour. `bar-fill/bar-track`
@@ -1220,7 +1340,7 @@ Failing roles per layout and theme (`pass`, or the number of foreground roles th
 * league.yml colour #C98A12: nav text on the nav bar is 3.6:1 in the light theme (needs 4.5:1). Pick a darker colour. `nav-text/nav-bg`
 * league.yml colour #C98A12: small nav text on the nav bar is 3.2:1 in the light theme (needs 4.5:1). Pick a darker colour. `nav-muted/nav-bg`
 * league.yml colour #C98A12: small text in a blank cell of the final panel's score box is 4.2:1 in the light theme (needs 4.5:1). Pick a darker colour. `panel-muted/ls-box-blank`
-* league.yml colour #C98A12: badge text on badges is 3.4:1 in the light theme (needs 4.5:1). Pick a darker colour. `badge-text/badge-bg`
+* league.yml colour #C98A12: the flag mark on a box is 3.4:1 in the light theme (needs 4.5:1). Pick a darker colour. `badge-text/entry-flag`
 * league.yml colour #C98A12: rank numbers on rank numbers' background is 3.4:1 in the light theme (needs 4.5:1). Pick a darker colour. `rank-text/rank-bg`
 * league.yml colour #C98A12: the first-place rank on the first-place rank background is 2.9:1 in the light theme (needs 4.5:1). Pick a darker colour. `rank-1-text/rank-1-bg`
 * league.yml colour #C98A12: bars on bar tracks is 2.4:1 in the light theme (needs 3:1). Pick a darker colour. `bar-fill/bar-track`
