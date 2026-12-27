@@ -892,7 +892,10 @@
     const walk = (template, box, style) => {
       let n = top;
       for (const part of template.split(".")) {
-        if (part === "{side}") n = n.side || (n.side = node());
+        if (part === "{side}") {
+          if (!n.keys.includes("{side}")) n.keys.push("{side}");     // where the sides go among named keys
+          n = n.side || (n.side = node());
+        }
         else if (part === "{row}" || part === "{n}" || part === "{number}") {
           if (part === "{number}") n.numeric = true;
           n = n.item || (n.item = node());
@@ -931,9 +934,9 @@
     const entries = [...map.entries()];
     if (!n) return entries;
     const rank = new Map();
-    let keys;
-    if (n.side) keys = sides;
-    else keys = n.keys;
+    // the sides stand where the spec first named {side}: hockey's shootout is {first, home, away}
+    const keys = n.side ? (n.keys.includes("{side}") ? n.keys : ["{side}", ...n.keys]).flatMap((k) => (k === "{side}" ? sides : [k]))
+      : n.keys;
     keys.forEach((k, i) => rank.set(canonKey(k), i));
     const known = entries.filter(([k]) => rank.has(canonKey(k))).sort((a, b) => rank.get(canonKey(a[0])) - rank.get(canonKey(b[0])));
     let rest = entries.filter(([k]) => !rank.has(canonKey(k)));
@@ -942,14 +945,15 @@
       rest = [...nums, ...rest.filter(([k]) => !isInt(k))];
     }
     return [...known, ...rest].filter(([k, v]) => {
-      const child = n.side || (n.children.get(pyStr(k))) || (n.numeric || n.item ? n.item : null);
+      const child = n.children.get(pyStr(k)) || (n.side && sides.includes(pyStr(k)) ? n.side : null) ||
+        (n.numeric || n.item ? n.item : null);
       return !(child && child.omit !== undefined && pyEq(v, child.omit));
     });
   }
   function childOf(n, key) {
     if (!n) return null;
-    if (n.side) return n.side;
     if (typeof key === "string" && n.children.has(key)) return n.children.get(key);
+    if (n.side) return n.side;
     return n.item;
   }
 
