@@ -13,6 +13,8 @@ players:
   - {id: joanne-t, name: Joanne T., team: bb, position: vice}
   - {id: wayne-b, name: Wayne B., team: bb, position: skip}
   - {id: ron-m, name: Ron M., team: null, sub: true}
+  - {id: gail-k, name: Gail K., team: null, sub: true}
+  - {id: gail-k-2, name: Gail K., team: null, sub: true}
 schedule:
   - {game_id: 2026-12-01-1, date: 2026-12-01, home: aa, away: bb, type: regular}
   - {game_id: 2026-12-08-1, date: 2026-12-08, home: aa, away: bb, type: regular}

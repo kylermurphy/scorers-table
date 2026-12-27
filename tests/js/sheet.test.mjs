@@ -227,3 +227,26 @@ test("the github.com new-file link", () => {
   assert.equal(url, "https://github.com/acme/site/new/main/data/2026-27/drafts?filename=g%201.yml&value=a%3A%201%0A");
   assert.ok(!sheetLib.githubNewFileUrl("acme/site", "main", "data/x.yml", "").includes("value="));
 });
+
+test("choosing a player for a spare, or for whom they spare, changes only that box (curling)", () => {
+  const dir = path.join(SPORTS, "curling");
+  const spec = core.toPlain(yamlFile(path.join(dir, "sheet.yml")));
+  const sport = core.toPlain(yamlFile(path.join(dir, "sport.yml")));
+  const pctx = core.toPlain(yamlFile(path.join(dir, "fixtures", "paste", "context.yml")));
+  const season = { teams: pctx.teams, players: pctx.players.map((p) => ({ team: null, number: null, sub: false, ...p })),
+    schedule: pctx.schedule.map((r) => ({ status: "", teams_known: true, ...r, date: String(r.date) })) };
+  const resolved = sheetLib.resolve(spec, { ...core.optionDefaults(sport), ...pctx.options });
+  const got = importer.readAnswer(readFileSync(path.join(dir, "fixtures", "paste", "misspelt.txt"), "utf8"), season, resolved);
+  const at = (p) => got.matches.find((m) => m.at === p);
+  const row = (i) => core.toPlain(got.file.get("sheet").get("lineups").get("away")[i]);
+  assert.equal(got.matches.filter((m) => m.at.startsWith("sheet.lineups.away.1.")).length, 2, "each box listed once");
+  importer.setMatch(got.file, at("sheet.lineups.away.1.player"), "ron-m");
+  assert.deepEqual(row(1), { player: "ron-m", position: "second", spare_for: "brian-s" });
+  importer.setMatch(got.file, at("sheet.lineups.away.1.spare_for"), "ken-w");
+  assert.deepEqual(row(1), { player: "ron-m", position: "second", spare_for: "ken-w" });
+  importer.setMatch(got.file, at("sheet.lineups.away.3.spare_for"), "brian-s");
+  importer.setMatch(got.file, at("sheet.lineups.away.3.spare_for"), null);
+  assert.deepEqual(row(3), { player: "wayne-b", position: "skip", spare_for: "Brain S." }, "none puts back what was written");
+  importer.setMatch(got.file, at("sheet.lineups.away.1.player"), null);
+  assert.deepEqual(row(1), { name: "Rom M.", position: "second", spare_for: "ken-w" });
+});

@@ -1,0 +1,27 @@
+# Two spares are called Gail K.: neither is picked, the name stays as written and the row keeps its spare_for, which is
+# matched on its own ("Brian S.").
+matches:
+  - {at: sheet.lineups.away.0.player, player: pat-o, status: check}
+  - {at: sheet.lineups.away.1.player, player: null, status: unmatched}
+  - {at: sheet.lineups.away.2.player, player: joanne-t, status: check}
+  - {at: sheet.lineups.away.3.player, player: wayne-b, status: check}
+  - {at: sheet.lineups.away.1.spare_for, player: brian-s, status: check}
+flags: [sheet.lineups.away.0.player, sheet.lineups.away.1.player, sheet.lineups.away.2.player,
+        sheet.lineups.away.3.player, sheet.lineups.away.1.spare_for]
+file:
+  game_id: 2026-12-08-1
+  status: draft
+  home: aa
+  away: bb
+  sheet:
+    hammer: home
+    ends:
+      home: [1, 0, 2, 0, 1, 0, 1, 1]
+      away: [0, 1, 0, 1, 0, 2, 0, 1]
+    final: {home: 6, away: 5}
+    lineups:
+      away:
+        - {player: pat-o, position: lead}
+        - {name: Gail K., position: second, spare_for: brian-s}
+        - {player: joanne-t, position: vice}
+        - {player: wayne-b, position: skip}

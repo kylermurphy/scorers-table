@@ -440,7 +440,9 @@ offline, rate limit), it says "as of the last build" and carries on.
 3. **Matches every player** within that side's team, plus the season's spares: number and name together → matched;
    number alone or name alone, when only one player fits → matched, with a note to check; anything else → left as a
    written-in name (`name:`), which the rules already accept in a draft, plus a flag. **It never picks between two
-   possible players.** A list shows every match for the volunteer to confirm or change.
+   possible players.** A list shows every match for the volunteer to confirm or change. Only a row's own player
+   column (the one with `write_in`, else its first) reads `name:` and `num:`; another player column of the row
+   (curling's `spare_for`) is matched on its own value and keeps what was written when nothing fits.
 4. **Opens it as a draft**, always, with the chat's flags and the page's own match flags. It cannot be saved as final
    until the flags are cleared.
 

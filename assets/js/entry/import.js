@@ -10,6 +10,9 @@
    3. Matches every player box within that side's team plus the season's spares: number and name together, or number
       alone or name alone when only one player fits. Anything else stays a written-in name (`name:`) with a flag.
       It never picks between two possible players. `matches` lists every one for the volunteer to confirm.
+      Only a row's own player column (the one with `write_in`, else its first player column) is the row's player and
+      reads `name:` and `num:`; another player column of the row (curling's `spare_for`) is matched on its own value
+      alone and keeps what was written when nothing fits.
    4. Always a draft: `status: draft`, the chat's own flags kept, a flag added for every match to check.
 
    `season` is enter/data/season.json; `resolved` is enter/data/sheet.json. In a browser: window.ST.importer (after
@@ -70,14 +73,25 @@
   const sameNumber = (num, player) => num !== null && num !== undefined && player.number !== null &&
     player.number !== undefined && pyStr(num) === pyStr(player.number);
 
-  /** Every row (a Map) that holds a player box, with its path, side and the box's key. */
+  /** The key of a row's own player column: the one a written-in name stands for (`write_in`), else the first. */
+  function ownKey(section, key) {
+    const cols = (section.columns || []).filter((c) => c.input === "player");
+    return cols.length ? (cols.find((c) => c.write_in) || cols[0]).key : key;
+  }
+
+  /** Every row (a Map) that holds a player box, with its path, side, the box's key, whether that key is the row's
+      own player (`own`) and the column's label. The rows' own players come first. */
   function playerRows(sheet, pats) {
     const out = [];
     for (const p of pats.filter((x) => x.input === "player")) {
       const last = p.segs.length - 1;
+      const key = p.segs[last].k;
+      const own = ownKey(p.section, key) === key;
+      const col = (p.section.columns || []).find((c) => c.key === key);
       const walk = (v, i, parts, side) => {
         if (i === last) {
-          if (isMap(v)) out.push({ row: v, path: parts.join("."), key: p.segs[last].k, side, section: p.section });
+          if (isMap(v)) out.push({ row: v, path: parts.join("."), key, side, section: p.section, own,
+            column: col ? col.label : null });
           return;
         }
         const seg = p.segs[i];
@@ -91,7 +105,7 @@
       };
       walk(sheet, 0, ["sheet"], null);
     }
-    return out;
+    return [...out.filter((r) => r.own), ...out.filter((r) => !r.own)];
   }
 
   /** The players a row of this side may name: that team's players and the season's spares. */
@@ -203,9 +217,24 @@
       // a row that already names a real player keeps it (and takes it)
       for (const r of rows) {
         const v = r.row.get(r.key);
-        if (typeof v === "string" && ids.has(v) && !r.row.has("name")) taken.add(v);
+        if (r.own && typeof v === "string" && ids.has(v) && !r.row.has("name")) taken.add(v);
       }
       for (const r of rows) {
+        if (!r.own) {
+          // another player column (a spare's `spare_for`): its own value only, never the row's name or number
+          const raw = r.row.has(r.key) ? r.row.get(r.key) : null;
+          if (raw === null || ids.has(pyStr(raw))) continue;
+          const side = r.side || (r.row.has("side") ? pyStr(r.row.get("side")) : null);
+          const team = side === "home" ? row.home : side === "away" ? row.away : null;
+          const pool = team ? poolFor(season, team) : (season.players || []);
+          const m = matchRow(pyStr(raw), null, pool, taken);
+          const at = r.path + "." + r.key;
+          if (m.player) r.row.set(r.key, m.player);
+          if (m.status !== "matched") flag(at, m.note);
+          matches.push({ at, side, team, written: (r.column ? r.column + ": " : "") + label(pyStr(raw), null),
+            player: m.player, status: m.status, note: m.note, own: false, raw });
+          continue;
+        }
         const written = r.row.has("name") ? pyStr(r.row.get("name")) :
           (r.row.has(r.key) && !ids.has(pyStr(r.row.get(r.key))) ? pyStr(r.row.get(r.key)) : null);
         const num = r.row.has("num") ? r.row.get("num") : null;
@@ -234,7 +263,8 @@
           if (!hasNum) r.row.delete("num");
         }
         if (m.status !== "matched") flag(at, m.note);
-        matches.push({ at, side, team, written: label(written, num), player: m.player, status: m.status, note: m.note });
+        matches.push({ at, side, team, written: label(written, num), player: m.player, status: m.status, note: m.note,
+          own: true });
       }
     } else {
       const forfeit = teamId(data.get("forfeit"), season.teams || []);
@@ -251,7 +281,10 @@
     const row = sheetLib.getAt(file, rowPath);
     if (!isMap(row)) return;
     const name = row.has("name") ? row.get("name") : null;
-    if (playerId) {
+    if (match.own === false) {
+      // another player column (spare_for): only its own box changes; none puts back what was written
+      row.set(key, playerId || match.raw);
+    } else if (playerId) {
       const rest = [...row].filter(([k]) => k !== "name" && k !== key);
       row.clear();
       row.set(key, playerId);

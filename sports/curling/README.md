@@ -46,9 +46,8 @@ Fix or flag every error the page shows. Save as a draft whenever you like; save 
 
 **From a photo, with a chat assistant.** Press **Copy the prompt**, attach close-up photos of the end boxes, the hammer
 box and the lineups, send, and paste the whole answer back into the page. It opens as a draft with the boxes to check
-flagged. Curlers wear no numbers, so every name the page matches is marked for you to check, and a spare who matches
-nobody may lose their **spare for** entry: set it again in the lineup. The prompt is `prompt.md`; it holds nothing about
-your league.
+flagged. Curlers wear no numbers, so every name the page matches is marked for you to check. The prompt is `prompt.md`;
+it holds nothing about your league.
 
 You can also write the file by hand, as below.
 

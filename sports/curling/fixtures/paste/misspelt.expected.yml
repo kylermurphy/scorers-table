@@ -1,0 +1,39 @@
+# A misspelt name matches nobody: it stays as written, flagged, and the row keeps its spare_for. A spare_for is matched
+# on its own value, never on the row's name: "Brian S." is found for the unknown spare "Rom M."; "Brain S." matches
+# nobody and stays as written. Each box is listed once.
+matches:
+  - {at: sheet.lineups.home.0.player, player: carol-d, status: check}
+  - {at: sheet.lineups.home.1.player, player: null, status: unmatched}
+  - {at: sheet.lineups.home.2.player, player: linda-f, status: check}
+  - {at: sheet.lineups.home.3.player, player: doug-h, status: check}
+  - {at: sheet.lineups.away.0.player, player: pat-o, status: check}
+  - {at: sheet.lineups.away.1.player, player: null, status: unmatched}
+  - {at: sheet.lineups.away.2.player, player: joanne-t, status: check}
+  - {at: sheet.lineups.away.3.player, player: wayne-b, status: check}
+  - {at: sheet.lineups.away.1.spare_for, player: brian-s, status: check}
+  - {at: sheet.lineups.away.3.spare_for, player: null, status: unmatched}
+flags: [sheet.lineups.home.0.player, sheet.lineups.home.1.player, sheet.lineups.home.2.player, sheet.lineups.home.3.player,
+        sheet.lineups.away.0.player, sheet.lineups.away.1.player, sheet.lineups.away.2.player, sheet.lineups.away.3.player,
+        sheet.lineups.away.1.spare_for, sheet.lineups.away.3.spare_for]
+file:
+  game_id: 2026-12-01-1
+  status: draft
+  home: aa
+  away: bb
+  sheet:
+    hammer: away
+    ends:
+      home: [0, 0, 1, 1, 0, 3, 0, 2]
+      away: [0, 2, 0, 0, 1, 0, 2, 0]
+    final: {home: 7, away: 5}
+    lineups:
+      home:
+        - {player: carol-d, position: lead}
+        - {name: Kenn W., position: second}
+        - {player: linda-f, position: vice}
+        - {player: doug-h, position: skip}
+      away:
+        - {player: pat-o, position: lead}
+        - {name: Rom M., position: second, spare_for: brian-s}
+        - {player: joanne-t, position: vice}
+        - {player: wayne-b, position: skip, spare_for: Brain S.}
