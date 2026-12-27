@@ -2,7 +2,7 @@
 per case, the problems `check` must report (level, path, message, in order) and the numbers `read` must give.
 
 Each case is `<name>.yml` (`fixture: {folder, game_type, options}` and `sheet:`) with `<name>.expected.json`
-(`problems`, and `reading`: null when there is an error or a draft leaves out a block, else score, lines and facts). `context.yml` holds the
+(`problems`, and `reading`: null unless the sport's `readable` says the sheet reads, else score, lines and facts). `context.yml` holds the
 two teams, the players and the league settings they are checked with. The stage 7 JavaScript rules are tested
 against the same files. `UPDATE_FIXTURES=1 python -m pytest tests/test_basketball_fixtures.py` rewrites the
 expected files; read the diff before committing it.
@@ -17,7 +17,7 @@ import pytest
 
 from scripts.core.model import Player, SportContext, Team
 from scripts.core.problems import call_sport, parse_yaml
-from scripts.core.sports import SPORTS_ROOT, load_sport
+from scripts.core.sports import SPORTS_ROOT, load_sport, readable
 
 FIXTURES = Path(__file__).resolve().parent.parent / "sports" / "basketball" / "fixtures"
 CASES = sorted(p.name[:-len(".yml")] for p in FIXTURES.glob("*.yml") if p.name != "context.yml")
@@ -46,14 +46,6 @@ def context_for(case):
                         game_type=fixture["game_type"], folder=fixture["folder"])
 
 
-def readable(problems):
-    """`read` is for a sheet `check` accepted: no error, and (a draft) no block or side left out. A draft with
-    warnings only for a sub's missing id or a missing line still reads."""
-    left_out = [p for p in problems if p.level == "warning" and p.at.split(".")[0] in ("players", "running", "boxes")
-                and p.at.count(".") <= 1]
-    return not any(p.level == "error" for p in problems) and not left_out
-
-
 def run(name):
     """(problems as dicts, reading as a dict or None) for one case, through call_sport so the shapes are checked too."""
     case = load_case(name)
@@ -61,7 +53,7 @@ def run(name):
     problems = call_sport("check", SPORT.rules.check, case["sheet"], ctx)
     result = [{"level": p.level, "at": p.at, "message": p.message} for p in problems]
     reading = None
-    if readable(problems):
+    if readable(SPORT.rules, case["sheet"], ctx, problems):
         read = call_sport("read", SPORT.rules.read, case["sheet"], ctx)
         assert read.team_lines == {}
         reading = {"score": asdict(read.score), "lines": [asdict(ln) for ln in read.lines], "facts": read.facts}

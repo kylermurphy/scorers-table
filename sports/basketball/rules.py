@@ -1,4 +1,4 @@
-"""The rules of basketball (docs/stage-5-basketball-spec.md, sections 2-4): check, read, present, derive.
+"""The rules of basketball (docs/stage-5-basketball-spec.md, sections 2-4): check, read, readable, present, derive.
 
 All four are pure: no I/O, randomness or clock, only the standard library and `scripts.core.model`, so the
 stage 7 JavaScript port can match them line for line. `check` returns every problem, with paths relative to
@@ -463,6 +463,16 @@ def _check_notes(out, sheet, rows, by_num):
                 out.error(_path("players", side, i, "fouls"),
                           f"{f} flagrant foul{'s' if f > 1 else ''} in Notes, but only {boxes} foul box"
                           f"{'es' if boxes != 1 else ''} slashed; a flagrant is also a personal foul")
+
+
+# ------------------------------------------------------------------ readable
+
+def readable(sheet, ctx, problems):
+    """May `read` be called on a sheet `check` gave these problems? No error, and (a draft) no block or side left
+    out: a draft with warnings only for a sub's missing id or a missing line still reads."""
+    left_out = [p for p in problems if p.level == "warning" and p.at.split(".")[0] in ("players", "running", "boxes")
+                and p.at.count(".") <= 1]
+    return not any(p.level == "error" for p in problems) and not left_out
 
 
 # ------------------------------------------------------------------ read

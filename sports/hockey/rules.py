@@ -1,4 +1,4 @@
-"""The rules of hockey (docs/stage-5-hockey-spec.md, sections 2-5): check, read, present, derive.
+"""The rules of hockey (docs/stage-5-hockey-spec.md, sections 2-5): check, read, readable, present, derive.
 
 All four are pure: no I/O, randomness or clock, only the standard library and `scripts.core.model`, so the
 stage 7 JavaScript port can match them line for line. `check` returns every problem, with paths relative to
@@ -32,6 +32,7 @@ Times are quoted text ("4:12"): an unquoted 4:12 is read by Python's YAML reader
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 
 from scripts.core.model import Line, Problem, Reading, Score
@@ -1011,6 +1012,19 @@ def _check_final_boxes(out, boxes):
         if box["final"] != total:
             out.error(_path("score", side, "final"), f"the Final box says {box['final']}, but the periods, overtime and shootout "
                                                      f"add up to {total}")
+
+
+# ------------------------------------------------------------------ readable
+
+def readable(sheet, ctx, problems):
+    """May `read` be called on a sheet `check` gave these problems? No error and, written as a finished file, its
+    only errors are roster rows with no player id yet (a spare written in by name)."""
+    if any(p.level == "error" for p in problems):
+        return False
+    if ctx.folder == "games":
+        return True
+    final = [p for p in check(sheet, replace(ctx, folder="games")) if p.level == "error"]
+    return all(p.at.startswith("roster.") and p.at.endswith(".player") for p in final)
 
 
 # ------------------------------------------------------------------ read

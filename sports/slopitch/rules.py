@@ -1,4 +1,4 @@
-"""The rules of slo-pitch (docs/stage-5-slopitch-spec.md, sections 2-5): check, read, present, derive.
+"""The rules of slo-pitch (docs/stage-5-slopitch-spec.md, sections 2-5): check, read, readable, present, derive.
 
 All four are pure: no I/O, randomness or clock, only the standard library and `scripts.core.model`, so the
 stage 7 JavaScript port can match them line for line. `check` returns every problem, with paths relative to
@@ -26,6 +26,8 @@ is the runs by inning; a half-inning ended by the run limit is marked; X means t
 player's games played is a row in the batting order, and with a batting line the line is his counts.
 """
 from __future__ import annotations
+
+from dataclasses import replace
 
 from scripts.core.model import Line, Problem, Reading, Score
 
@@ -639,6 +641,19 @@ def _check_e(out, row, base, side):
         out.error(at, "this league does not keep errors (rules.team_errors is none). Take the E box out.")
     elif not _box_ok(v, MAX_BOX):
         out.error(at, f"{v!r} isn't a number of errors: write a whole number from 0 to {MAX_BOX}.")
+
+
+# ------------------------------------------------------------------ readable
+
+def readable(sheet, ctx, problems):
+    """May `read` be called on a sheet `check` gave these problems? No error and, written as a finished file, its
+    only errors are batting rows with no player id yet (a spare written in by name)."""
+    if any(p.level == "error" for p in problems):
+        return False
+    if ctx.folder == "games":
+        return True
+    final = [p for p in check(sheet, replace(ctx, folder="games")) if p.level == "error"]
+    return all(p.at.startswith("batting.") and p.at.endswith(".player") for p in final)
 
 
 # ------------------------------------------------------------------ read
