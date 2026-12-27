@@ -169,3 +169,11 @@ def test_a_check_of_a_full_basketball_game_is_fast_on_a_slow_phone(served, page)
     times = sorted(page.evaluate("ST.entryPage.timeCheck()") for _ in range(7))
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
     assert times[3] < 50, f"a full check took {times[3]:.1f} ms (median of 7, CPU slowed 4x)"
+
+
+def test_the_reading_shows_overtime(page):
+    from tests.test_entry_sports import open_fixture, score_table
+    open_fixture(page, "basketball", "flagrant-in-overtime")
+    table = score_table(page)
+    assert table[0] == ["Team", "Q1", "Q2", "Q3", "Q4", "OT", "Final"]
+    assert [row[5:] for row in table[1:]] == [["3", "25"], ["2", "24"]]

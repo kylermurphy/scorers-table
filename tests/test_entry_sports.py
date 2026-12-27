@@ -8,16 +8,20 @@ Without Ruby or Playwright on a computer the tests are skipped; in CI they fail 
 """
 from __future__ import annotations
 
+import json
 import re
 import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 from tests.parity.site import jekyll_command, skip_unless_ci
 from tests.test_entry_page import playwright_browser  # noqa: F401  (the module's Chromium)
 
 pytestmark = pytest.mark.jekyll
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURE_GAME = "2026-12-01-1"
 
 
 def to_sport(sport_id: str):
@@ -105,6 +109,41 @@ def open_empty(pg):
     pg.wait_for_selector(".st-entry-section[data-section]")
 
 
+def open_fixture(pg, sport_id: str, name: str):
+    """Open one of the sport's rule fixtures (sports/<id>/fixtures/<name>.yml) on the page as a pasted file: the page is
+    given the fixtures' own league (fixtures/context.yml, the case's options and game type) in place of season.json."""
+    folder = ROOT / "sports" / sport_id / "fixtures"
+    ctx = yaml.safe_load((folder / "context.yml").read_text(encoding="utf-8"))
+    text = (folder / f"{name}.yml").read_text(encoding="utf-8")
+    fixture = yaml.safe_load(text).get("fixture") or {}
+    sides = ctx.get("sides") or {"home": ctx["teams"][0]["id"], "away": ctx["teams"][1]["id"]}
+
+    def fake(route):
+        season = json.loads(route.fetch().text())
+        season.update(teams=ctx["teams"], files={"games": [], "drafts": []},
+                      options={**season["options"], **(ctx.get("options") or {}), **(fixture.get("options") or {})},
+                      players=[{"team": None, "number": None, "sub": False, "position": None, **p}
+                               for p in ctx["players"]],
+                      schedule=[{"game_id": FIXTURE_GAME, "date": "2026-12-01", "time": "19:00", "surface": "1",
+                                 "venue": None, "round": None, "week": None, "status": "", "teams_known": True,
+                                 "home": sides["home"], "away": sides["away"],
+                                 "type": fixture.get("game_type", "regular")}])
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(season))
+    pg.route("**/enter/data/season.json", fake)
+    body = text[text.index("\nsheet:") + 1:]
+    pg.goto(f"{pg.origin}/enter/")
+    pg.wait_for_selector("[data-start]:not([hidden])")
+    pg.fill("[data-paste]", f"game_id: {FIXTURE_GAME}\nhome: {sides['home']}\naway: {sides['away']}\n{body}")
+    pg.click("[data-paste-open]")
+    pg.wait_for_selector("[data-work]:not([hidden])")
+    pg.wait_for_timeout(250)
+
+
+def score_table(pg) -> list[list[str]]:
+    """The reading's score table: the heading row, then one row per side."""
+    return pg.eval_on_selector("[data-reading] table", "t => [...t.rows].map(r => [...r.cells].map(c => c.textContent))")
+
+
 # ---------------------------------------------------------------------------------------------------------------
 
 def test_check_entry_finds_nothing_on_slopitch_and_the_page_starts_on_the_visitors(slopitch, playwright_browser):  # noqa: F811
@@ -120,3 +159,22 @@ def test_check_entry_finds_nothing_on_slopitch_and_the_page_starts_on_the_visito
         assert pg.locator("#b-sheet-runs-away-0").is_visible()
     finally:
         context.close()
+
+
+def test_the_reading_shows_extra_innings(slopitch_page):
+    open_fixture(slopitch_page, "slopitch", "extra-innings-regular-2")
+    assert score_table(slopitch_page) == [
+        ["Team", "Inn1", "Inn2", "Inn3", "Inn4", "Inn5", "Inn6", "Inn7", "Inn8", "Inn9", "Final"],
+        ["Bravo", "1", "0", "2", "0", "3", "1", "2", "0", "2", "11"],
+        ["Alpha", "0", "3", "1", "2", "0", "2", "1", "0", "3", "12"]]
+
+
+def test_the_reading_shows_overtime_and_the_shootout(hockey_page):
+    open_fixture(hockey_page, "hockey", "ot-win")
+    table = score_table(hockey_page)
+    assert table[0] == ["Team", "P1", "P2", "P3", "OT", "Final"]
+    assert [row[4:] for row in table[1:]] == [["1", "3"], ["0", "2"]]
+    open_fixture(hockey_page, "hockey", "playoff-shootout")
+    table = score_table(hockey_page)
+    assert table[0] == ["Team", "P1", "P2", "P3", "OT", "SO", "Final"]
+    assert [row[4:] for row in table[1:]] == [["0", "1", "3"], ["0", "0", "2"]]

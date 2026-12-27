@@ -1326,6 +1326,21 @@
 
   // ------------------------------------------------------------------ what the site will show
 
+  /** The headings of a score's extra columns: `score.extra` is {side: [one number per extra column]}. Innings and
+      ends go on counting (8, 9); other sports say "OT" (the sport's `words.extra.short`), "OT2"...; a game decided
+      in a shootout has the shootout last ("SO"). */
+  function extraHeads(score, n, word) {
+    const count = Math.max(0, ...Object.values(score.extra || {}).map((v) => (Array.isArray(v) ? v.length : 0)));
+    const so = score.decided_in === "shootout" && count > 0;
+    const extraWord = (S.sport.words && S.sport.words.extra && S.sport.words.extra.short) || "OT";
+    const counting = ["innings", "ends"].includes((S.sport.line_score || {}).shape);
+    return Array.from({ length: count }, (_, i) => {
+      if (so && i === count - 1) return "SO";
+      if (counting) return `${word}${n + i + 1}`;
+      return i === 0 ? extraWord : `${extraWord}${i + 1}`;
+    });
+  }
+
   function renderReading() {
     const slot = $("[data-reading]");
     slot.textContent = "";
@@ -1338,8 +1353,8 @@
     const periods = r.score.periods || {};
     const n = Math.max(0, ...sides.map((s) => (periods[s] || []).length));
     const word = S.sport.words && S.sport.words.period ? S.sport.words.period.short || "" : "";
-    const extras = Object.keys(r.score.extra || {});
-    const head = [...Array.from({ length: n }, (_, i) => `${word}${i + 1}`), ...extras.map((x) => x.toUpperCase()), "Final"];
+    const extras = extraHeads(r.score, n, word);
+    const head = [...Array.from({ length: n }, (_, i) => `${word}${i + 1}`), ...extras, "Final"];
     const cell = (v) => (v === undefined || v === null ? "" : pyStr(v));
     const caption = "The score, as the site will show it";
     slot.appendChild(h("div", { class: "st-table-wrap", role: "region", "aria-label": caption, tabindex: "0" },
@@ -1347,7 +1362,7 @@
         h("thead", null, h("tr", null, h("th", { scope: "col", text: "Team" }), head.map((t) => h("th", { scope: "col", text: t })))),
         h("tbody", null, sides.map((s) => h("tr", null, h("td", { text: sideName(s) }),
           Array.from({ length: n }, (_, i) => h("td", { text: cell((periods[s] || [])[i]) })),
-          extras.map((x) => h("td", { text: cell((r.score.extra[x] || {})[s]) })),
+          extras.map((x, i) => h("td", { text: cell(((r.score.extra || {})[s] || [])[i]) })),
           h("td", { class: "is-key", text: cell(r.score.final[s]) })))))));
     for (const s of sides) {
       const lines = (r.lines || []).filter((l) => l.side === s);
