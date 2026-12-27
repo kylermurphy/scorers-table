@@ -245,6 +245,7 @@ textarea.st-entry-box__input {
   width: var(--st-tap);
   height: var(--st-tap);
   margin: 0;
+  font-size: max(1rem, var(--st-fs-body));    /* a form control's own 13 px otherwise: every box has 16 px text */
   accent-color: var(--st-button-bg);
 }
 .st-entry-box.is-error > .st-entry-box__input,

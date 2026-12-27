@@ -260,6 +260,9 @@ SPECIMENS: dict[str, list[dict]] = {
         {"part": "box", "args": {"at": "sheet.overtime.home", "id": "sx-off", "label": "Disabled", "extra": "st-entry-box--count",
                                  "disabled": True, "control": {"part": "input", "args": {"id": "sx-off", "value": "",
                                                                                           "numeric": True, "disabled": True}}}},
+        {"part": "box", "args": {"at": "sheet.time_called", "id": "sx-tick", "label": "Time called",
+                                 "control": {"el": "input", "attrs": {"class": "st-entry-box__tick", "id": "sx-tick",
+                                                                     "type": "checkbox", "aria-label": "Time called"}}}},
     ],
     "entry-marks": [
         {"part": "box", "args": {"at": "sheet.players.home.0.ft", "id": "sx-ft", "cell": True, "extra": "st-entry-box--marks",
@@ -325,7 +328,7 @@ PARTS = [
     Part(id="entry-box", title="Entry box", group="Entry", render=_render_part("entry-box"), sports=("basketball",),
          note="New in stage 7 (the entry page). A box at least 44 px with 16 px text: normal, focused (the focus ring), "
               "error (solid hot outline, an icon and 'Error:'), warning (dashed accent outline, 'Check:'), flagged "
-              "(the flag mark, its note for screen readers) and disabled."),
+              "(the flag mark, its note for screen readers), disabled, and a tick box (16 px like the rest)."),
     Part(id="entry-marks", title="Circles and tally boxes", group="Entry", render=_render_part("entry-marks"),
          sports=("basketball",),
          note="Circles (free throws): each tap cycles empty, made (filled), missed (outlined X). Tally boxes (fouls): "

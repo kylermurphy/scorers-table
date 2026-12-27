@@ -291,10 +291,7 @@ def test_a_pasted_answer_opens_as_a_draft_with_its_flags_and_the_match_list(page
     assert "<" not in page.inner_text("[data-matches]")
 
 
-def test_the_parts_the_page_draws_match_their_specimens(page):
-    page.goto(f"{page.origin}/enter/")
-    page.wait_for_selector("[data-start]:not([hidden])")
-    harness = """(calls) => { const P = ST.entryParts, h = P.h;
+HARNESS = """(calls) => { const P = ST.entryParts, h = P.h;
       const build = (c) => { if (typeof c === 'string') return document.createTextNode(c);
         if (c.el) return h(c.el, c.attrs || {}, ...(c.kids || []).map(build));
         const a = { ...(c.args || {}) };
@@ -313,6 +310,12 @@ def test_the_parts_the_page_draws_match_their_specimens(page):
         }
         throw new Error('unknown part ' + c.part); };
       return calls.map((c) => build(c).outerHTML).join(''); }"""
+
+
+def test_the_parts_the_page_draws_match_their_specimens(page):
+    page.goto(f"{page.origin}/enter/")
+    page.wait_for_selector("[data-start]:not([hidden])")
+    harness = HARNESS
     failures = []
     for part, calls in SPECIMENS.items():
         expected = "<div>" + "".join(render(c) for c in calls) + "</div>"
@@ -321,3 +324,16 @@ def test_the_parts_the_page_draws_match_their_specimens(page):
         if diff:
             failures.append(f"{part}: at {diff[0]}: {diff[1]}\n  specimen: {diff[2]}\n  page.js:  {diff[3]}")
     assert not failures, "\n".join(failures)
+
+
+def test_every_box_of_every_specimen_is_44_px_with_16_px_text(page):
+    """The specimens drawn on the page (a tick box among them): check_entry's box check finds nothing. A checkbox
+    keeps the browser's own 13 px unless the entry CSS sets its size."""
+    from scripts.check_entry import JS_BOXES
+    page.goto(f"{page.origin}/enter/")
+    page.wait_for_selector("[data-start]:not([hidden])")
+    html = "".join(render(c) for calls in SPECIMENS.values() for c in calls)
+    page.evaluate("(html) => { const d = document.createElement('div'); d.className = 'st-entry-sheet';"
+                  " d.innerHTML = html; document.querySelector('main').prepend(d); }", html)
+    assert page.locator(".st-entry-box__tick").count()
+    assert page.evaluate(JS_BOXES) == []
