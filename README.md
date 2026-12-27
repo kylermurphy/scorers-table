@@ -9,9 +9,9 @@ Sports: basketball, curling, hockey and slo-pitch (more later). Six layouts,
 light and dark. No ads, no trackers, players shown as "First L." only.
 
 **Status: the core works, and basketball and curling are real sports** (stage 5, both merged); hockey and slo-pitch are
-built too (each in review as a pull request), so all four sports of stage 5 exist. The template ships set up for basketball with made-up sample seasons. A made-up test sport
+merged too, so all four sports of stage 5 exist. Stage 6 (every sport in every layout) is built and in review. The template ships set up for basketball with made-up sample seasons. A made-up test sport
 (`stub`) stays for the core's own tests. This repository's own website is a **showcase**: a landing page that shows
-each sport's demo league (the pull request for it is in review; see [The showcase front page](#the-showcase-front-page)).
+each sport's demo league (see [The showcase front page](#the-showcase-front-page)).
 What it is: [`BRIEF.md`](BRIEF.md); how it gets built: [`PLAN.md`](PLAN.md); the designs and design system:
 [`docs/design.md`](docs/design.md); how the core works: [`docs/stage-4-spec.md`](docs/stage-4-spec.md); the data
 files, for the person who keeps the numbers: [`docs/data.md`](docs/data.md); adding a sport:
@@ -70,6 +70,12 @@ To see it before switching, run `python scripts/make_sample.py` with `sport: slo
 limit and how it applies, the mercy rule, called games, extra innings, the home-run limit, ties, forfeit, tiebreakers
 and the minimum plate appearances per team game) show as `[placeholder]` until the league sets them; the build lists
 them (`docs/open-questions.md`, section 9).
+
+## Choosing a look
+
+`layout:` in `league.yml` is one of `basketball`, `curling`, `hockey`, `slopitch`, `classic` or `scoreboard`. Every
+sport works in every layout; left out, a sport uses its own look. `colour`, `colour_dark` and `logo` go on top (what
+the colour drives in each layout: [`docs/design.md`](docs/design.md#the-leagues-colour)).
 
 ## Previews
 
@@ -167,7 +173,8 @@ Actions workflow in `.github/workflows/build.yml`; nothing in `_config.yml` need
 3. Push to `main` (or use **Actions > Build and deploy > Run workflow**). The site appears at
    `https://<owner>.github.io/<repository>/`, or at the custom domain set on the same Settings page.
 4. Every pull request runs the same checks without publishing, and a nightly run (at `nightly_hour` in `league.yml`) keeps "next game day" and the
-   calendar files current. GitHub pauses scheduled runs in a repository with no activity for 60 days; the
+   calendar files current; the nightly run skips the tests and the browser checks but still checks the data,
+   builds, checks links and publishes. GitHub pauses scheduled runs in a repository with no activity for 60 days; the
    Actions tab has a button to turn them back on.
 
 ## See the design system
@@ -186,8 +193,17 @@ python scripts/build.py --check       # validate the data only; writes nothing
 
 The few browser tests (the landing page's nested looks, the old-browser simulation) need Playwright and Chromium, which
 this template does not ask you to install: without them they are skipped. CI installs them (`requirements-ci.txt`, then
-`python -m playwright install --with-deps chromium`) and fails the run if they are missing. To run them yourself, do
+`python -m playwright install --with-deps chromium`), runs the tests in parallel (`pytest -n auto`) and fails the run
+if they are missing. To run them yourself, do
 the same.
+
+With those installed, `python scripts/sweep_layouts.py --extras` checks every sport in every layout and rewrites
+`docs/qa/layouts.md` ([`docs/design.md`](docs/design.md#layouts-as-a-setting)); it takes a few minutes and is not run
+in CI. CI only checks the built demos for sideways scroll and failed requests.
+
+**CI time.** Before stage 6, a run took about 9.5 minutes, 457 s of it tests. The tests now run in parallel (122 s on
+a 4-CPU machine; 417 s one at a time) and the nightly run skips them and the browser checks.
+`python scripts/bench_build.py --teams 30` times the build of a made-up 30-team league (about 9 s of Jekyll).
 
 A league that used to keep its numbers on the Masters basketball site can convert that data folder with
 `python sports/basketball/convert_masters.py --from <masters>/data --to <new folder>` (it prints the

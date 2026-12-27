@@ -11,13 +11,9 @@ stage says which Claude model fits it:
 A stage can run unattended (overnight) once its spec is approved: it ends in a
 pull request, never a merge.
 
-Status: stages 0-5 done (stage 4, the core, is merged). **Stage 5 is done: all four sports are built.** **Basketball is
-done and merged** (spec: `docs/stage-5-basketball-spec.md`), **curling is done and merged** (spec:
-`docs/stage-5-curling-spec.md`); **hockey is done and in review as a pull request** (spec:
-`docs/stage-5-hockey-spec.md`) and **slo-pitch is done and in review as a pull request** (spec:
-`docs/stage-5-slopitch-spec.md`). **Next: stage 6, the six layouts as a setting.** Beside the stages, the
-**landing page is done and in review as a pull request** (plan: `docs/landing-page-plan.md`; see "Landing page"
-below).
+Status: stages 0-5 done and merged (all four sports: basketball, curling, hockey, slo-pitch), and so is the landing
+page (plan: `docs/landing-page-plan.md`; see "Landing page" below). **Stage 6, the six layouts as a setting, is done
+and in review. Next: stage 7, the entry page.**
 
 ## Stage 0: brief and plan (done in the Masters website session)
 - `BRIEF.md` (what it is, the core, the sports and their club rules, layouts,
@@ -135,7 +131,7 @@ recommended (October 2026).
 - Not built, named in the spec: the club-scoreboard line score, team rates ("ends won %"), a printable curling score
   card and photo-reading prompt (both "Later"), and the JavaScript rules and entry page (stage 7).
 
-**Hockey: delivered (in review as a pull request).** All 19 decisions in the spec were confirmed by the owner as
+**Hockey: delivered (merged).** All 19 decisions in the spec were confirmed by the owner as
 recommended (November 2026); one more was decided later: a backup goalie who dressed but did not play gets no game
 played.
 - `sports/hockey/`: `sport.yml`, `rules.py` (`check`, `read`, `present`, `derive`: the score by period with overtime and
@@ -156,7 +152,7 @@ played.
   ejection, team stats and boards (team PIM, power-play goals), a printable game sheet and the photo-reading prompt,
   and the JavaScript rules and entry page (stage 7).
 
-**Slo-pitch: delivered (in review as a pull request).** All 22 decisions in the spec were confirmed by the owner as
+**Slo-pitch: delivered (merged).** All 22 decisions in the spec were confirmed by the owner as
 recommended (November 2026).
 - `sports/slopitch/`: `sport.yml`, `rules.py` (`check`, `read`, `present`, `derive`: the X, walk-offs, the run limit and
   limit innings, called games and the mercy rule, extra innings, batting lines with PA, AVG and OBP), `sample.py`
@@ -176,7 +172,7 @@ recommended (November 2026).
   pitching stats, 2B/3B, co-ed batting-order rules, a printable slo-pitch score sheet and the photo-reading prompt, and
   the JavaScript rules and entry page (stage 7). This PR screenshots the slo-pitch sample in the Slo-pitch layout only.
 
-**Landing page: delivered (in review as a pull request; plan: `docs/landing-page-plan.md`).** The template's own
+**Landing page: delivered (merged; plan: `docs/landing-page-plan.md`).** The template's own
 site (`kylermurphy.github.io/scorers-table/`) is a showcase, owner-approved: the front page `/` is a landing page in
 the Basketball look with a card per sport (name, one line, a live mini-preview in the sport's own look from its
 sample season, a link to the demo); a sport not built yet would be a "Coming soon" card with no link (none today). The demos
@@ -216,6 +212,13 @@ sport's sample season (four sports by six layouts; slo-pitch's PR screenshots th
   build before it adds more pages per layout.
 - **Model:** Sonnet builds; Haiku runs the screenshot sweeps and lists
   problems.
+
+**Delivered (in review; spec: `docs/stage-6-spec.md`, all decisions as recommended):**
+- The build fix: `_plugins/liquid_assign_score.rb` (30 teams: Jekyll from about 4 minutes to 9 s, pages unchanged);
+  `scripts/bench_build.py` to time it.
+- CI: tests in parallel; nightly runs skip the tests and browser checks; a sideways-scroll check on the built demos.
+- `scripts/sweep_layouts.py`, `tests/test_layouts.py`, and the fixes it led to: 96 of 96 cells pass
+  (`docs/qa/layouts.md`); `.st-empty` and the season card. What is left: `docs/open-questions.md` section 10.
 
 ## Stage 7: the entry page for each sport
 The sheet as boxes, checking as you type, paste from a chat, save to GitHub,

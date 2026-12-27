@@ -255,7 +255,7 @@ def render(built: Built, tmp: Path) -> Path:
         skip_unless_ci("this test needs Ruby, Bundler and the gems")
     tmp.mkdir(parents=True, exist_ok=True)
     src = tmp / "site-src"
-    for name in ("_config.yml", "_layouts", "_includes", "assets", "index.html", "schedule", "stats", "teams", "archive", "rules", "404.html"):
+    for name in ("_config.yml", "_layouts", "_includes", "assets", "index.html", "schedule", "stats", "teams", "archive", "rules", "404.html", "_plugins"):
         path = ROOT / name
         shutil.copytree(path, src / name) if path.is_dir() else (src.mkdir(exist_ok=True), shutil.copy(path, src / name))
     shutil.copytree(built.root / "_data", src / "_data")

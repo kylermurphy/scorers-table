@@ -126,7 +126,7 @@ def build_site(dest: Path, command: list[str]) -> dict[tuple[str, str], dict[str
     (src / "_includes" / "cases").mkdir(parents=True)
     (src / "_config.yml").write_text(CONFIG)
     (src / "_layouts" / "case.html").write_text(LAYOUT)
-    for sub in ("shell", "parts"):
+    for sub in ("shell", "parts", "core"):
         shutil.copytree(ROOT / "_includes" / sub, src / "_includes" / sub)
     for f in cases_mod.CASES_DIR.glob("*.html"):
         shutil.copy(f, src / "_includes" / "cases" / f.name)

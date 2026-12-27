@@ -793,9 +793,10 @@
   font-weight: 700;
   color: var(--st-link);
 }
+/* the note wraps when it is long, so "Details" stays on the card */
 [data-layout="classic"] .st-result-card__note {
   color: var(--st-link);
-  flex: none;
+  flex: 0 1 auto;
 }
 [data-layout="classic"] .st-result-card__note::after {
   content: " · ";

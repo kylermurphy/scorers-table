@@ -983,6 +983,26 @@
   color: var(--st-score-text);
 }
 
+/* A past season in the archive: the team card with no team, so no team edge, only the layout's own plain rule. */
+.st-page a.st-team-card.st-team-card--season {
+  border-width: var(--st-border);
+  border-top-color: var(--st-line);
+  border-left-color: var(--st-line);
+}
+.st-page a.st-team-card.st-team-card--season:hover {
+  border-color: var(--st-accent);
+}
+[data-layout="scoreboard"] a.st-team-card.st-team-card--season {
+  border-width: var(--st-border-strong);
+  border-color: var(--st-line-strong);
+}
+
+/* ================================================================== empty state
+   The one sentence that stands in for an empty list ("No games played yet."). */
+.st-empty {
+  padding: var(--st-card-pad-y) var(--st-card-pad-x);
+}
+
 /* Scoreboard: the note's link is bold ink, as in the mockup */
 [data-layout="scoreboard"] .st-note a {
   color: var(--st-text);

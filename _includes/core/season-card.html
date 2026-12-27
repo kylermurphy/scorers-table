@@ -1,0 +1,5 @@
+{%- comment -%}
+  core/season-card.html: one past season in the archive list: a team card with no team (.st-team-card--season).
+  Params: url, name, facts, top (the "Top of the table" line; blank leaves it out).
+{%- endcomment -%}
+<a class="st-team-card st-team-card--season" href="{{ include.url | relative_url }}"><span class="st-team-card__name">{{ include.name | escape }}</span><span class="st-team-card__sub">{{ include.facts | escape }}</span>{% if include.top.size > 0 %}<span class="st-team-card__rank">{{ include.top | escape }}</span>{% endif %}</a>

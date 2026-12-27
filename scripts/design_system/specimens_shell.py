@@ -54,13 +54,14 @@ def _nav(league: dict, current: str) -> str:
 
 
 def _header(league: dict, current: str = "Home", theme: str = "light") -> str:
+    long_name = " st-brand__name--long" if len(league["short_name"]) > 32 else ""
     return (
         '<header class="st-header">'
         '<div class="st-header__top">'
         '<a class="st-brand" href="#">'
         f'{_badge(league)}'
         '<span class="st-brand__text">'
-        f'<span class="st-brand__name">{_brand_name(league)}</span>'
+        f'<span class="st-brand__name{long_name}">{_brand_name(league)}</span>'
         f'<span class="st-brand__meta">{esc(league["tagline"])}</span>'
         '</span></a>'
         f'{_toggle("to-light" if theme == "dark" else "to-dark")}'

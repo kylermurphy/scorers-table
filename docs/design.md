@@ -111,6 +111,38 @@ design-system page loads all six because every rule is scoped to
   can place many wrappers side by side. The landing page's sport cards use the same fact to put a window in one
   look inside a page in another: see [Nested layouts](#nested-layouts-and-the-sport-card-landing-page).
 
+## Layouts as a setting
+
+`layout:` in `league.yml` picks `basketball`, `curling`, `hockey`, `slopitch`, `classic` or `scoreboard`; left out, the
+sport's `default_layout`. **Every sport works in every layout** (stage 6): there is no "not recommended" list. A layout
+changes the look and, through `labels_by_layout` in `sport.yml`, a few section names; never the data or the pages.
+
+* **Result:** 96 of 96 cells pass the machine checks (4 sports x 6 layouts x light and dark x 360 and 390 px, nine
+  pages each). The latest report, what was looked at by eye and what was left is
+  [`docs/qa/layouts.md`](qa/layouts.md).
+* **League colour:** each layout uses it as in the table under
+  [The league's colour](#the-leagues-colour) (confirmed by the owner in stage 6); the layout accent stays the layout's.
+* **The sweep** (`scripts/sweep_layouts.py`; needs Playwright and Chromium from `requirements-ci.txt`, plus the Gemfile):
+
+  ```
+  python scripts/sweep_layouts.py --extras --out <folder>        # everything; writes docs/qa/layouts.md
+  python scripts/sweep_layouts.py --sports curling --layouts classic,scoreboard
+  python scripts/sweep_layouts.py --built _site --checks overflow,requests --widths 360    # demos already built (CI)
+  ```
+
+  Per page it checks failed requests, console errors, sideways scroll, 44 px targets, text contrast and fonts.
+  `--extras` adds basketball (`--extras-sport`) in every layout with a league colour, a logo, an empty season and a
+  long name, plus the JavaScript-off pages. Only a full run writes `docs/qa/layouts.md` (a narrowed one writes
+  `<out>/layouts.md`), and it replaces the hand-written "Seen by eye" notes. Contact sheets are in `<out>/sheets/`.
+  Text over a gradient or image is listed as not measured. The full sweep is not part of CI.
+* **Empty state** (`core/empty.html`): a `.st-card.st-empty` holding one sentence, with an optional small title. The
+  page keeps its section heading above it.
+* **Season card** (`core/season-card.html`): a past season in the archive list, `a.st-team-card.st-team-card--season`.
+  It has no team, so no team-colour edge: the layout's plain border (stronger on Scoreboard).
+* **Nested windows:** the landing page's sport cards always use each sport's own look, whatever `layout:` says. A
+  `[data-layout=x] .st-y` rule for a class a window uses reaches into them: see
+  [Nested layouts](#nested-layouts-and-the-sport-card-landing-page).
+
 ## Token roles
 
 Every custom property is `--st-<role>`. Parts read roles only; there is no raw hex in
@@ -827,6 +859,9 @@ sample leagues into the JSON the includes read, so the shapes below are proved a
 * Liquid 4 (Jekyll 4.4) has no usable `blank`: test a string or list with `x.size > 0`. Include parameters take
   variables only (no filters, no `a[b]`): assign first. A parameter called `size` reads as the hash size when it is
   not passed, so compare it with the values it may have.
+* Assigning a whole season (`stats`) or a big list is cheap only because of `_plugins/liquid_assign_score.rb`
+  (Liquid 4 would otherwise walk every value assigned; docs/stage-6-spec.md, section 2). A source folder built
+  without `_plugins/` gives the same pages, slowly. `python scripts/bench_build.py --teams 30` measures a big league.
 
 ## The includes
 

@@ -18,7 +18,7 @@ from tests.parity.site import jekyll_command, skip_unless_ci
 ROOT = Path(__file__).resolve().parent.parent
 EXTRA_SPORTS = ROOT / "tests" / "fixtures" / "sports" / "_extra"
 SOURCE = ["_config.yml", "_layouts", "_includes", "assets", "index.html", "schedule", "stats", "teams", "archive",
-          "rules", "404.html"]
+          "rules", "404.html", "_plugins"]
 SEASON = "sample-2026-27"
 
 

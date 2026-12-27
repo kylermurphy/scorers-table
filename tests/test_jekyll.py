@@ -42,7 +42,7 @@ pytestmark = pytest.mark.jekyll
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ["_config.yml", "_layouts", "_includes", "assets", "index.html", "schedule", "stats", "teams", "archive",
-          "rules", "404.html", "sports", "data"]
+          "rules", "404.html", "sports", "data", "_plugins"]
 LAYOUTS = ["basketball", "curling", "hockey", "slopitch", "classic", "scoreboard"]
 CSS_ORDER = ["fonts", "tokens", "layouts/{layout}", "base", "parts-shell", "parts-scores", "parts-data", "fallbacks"]
 CREDIT = "https://github.com/kylermurphy/scorers-table"

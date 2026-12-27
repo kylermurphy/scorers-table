@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Made-up test logo">
+  <!-- A made-up square logo for the layout sweep (scripts/sweep_layouts.py) and its tests. No real league. -->
+  <rect width="128" height="128" fill="#1D3A6E"/>
+  <rect x="8" y="8" width="112" height="112" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+  <circle cx="64" cy="64" r="34" fill="#F2B134"/>
+  <path d="M64 36 L88 82 L40 82 Z" fill="#1D3A6E"/>
+</svg>

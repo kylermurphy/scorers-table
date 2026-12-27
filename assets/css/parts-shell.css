@@ -106,6 +106,14 @@ img.st-brand__badge,
   line-height: 1.05;
   text-transform: var(--st-display-transform);
 }
+/* A very long league name: one size step down (the header include adds the class). */
+.st-page .st-brand .st-brand__name--long {
+  font-size: var(--st-step-xl);
+}
+/* At that size the name is no longer "large text", so no quieter last word (Scoreboard: under 4.5:1). */
+.st-page .st-brand .st-brand__name--long .st-brand__tint {
+  color: inherit;
+}
 /* Last word of the name in a quieter tone: only Scoreboard changes it. */
 .st-brand__tint {
   color: inherit;
@@ -685,6 +693,11 @@ img.st-brand__badge,
   font-size: var(--st-fs-meta);
 }
 
+/* A league's own logo is often dark: a ring in the header's text colour keeps it apart from the red bar. */
+[data-layout="scoreboard"] .st-header .st-brand__badge:has(> img) {
+  box-shadow: 0 0 0 2px var(--st-header-text);
+}
+
 /* ---- Page title: serif/slab layouts have no uppercase; sizes come from
    --st-fs-title and --st-display-transform in the layout file. */
 
@@ -734,6 +747,17 @@ img.st-brand__badge,
   color: var(--st-link);
   text-decoration: underline;
   text-underline-offset: 0.15em;
+  position: relative;
+}
+/* A short word ("Hockey") is narrower than a touch target: widen the hit area, not the link. */
+.st-page a.st-banner__link::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, var(--st-tap));
+  transform: translateX(-50%);
 }
 .st-page a.st-banner__link:hover {
   color: var(--st-link-hover, var(--st-link));

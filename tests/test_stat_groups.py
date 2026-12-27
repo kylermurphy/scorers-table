@@ -183,7 +183,7 @@ def test_the_pages_print_one_table_and_one_log_per_group(built, tmp_path):
     if command is None:
         skip_unless_ci("this test needs Ruby, Bundler and the gems")
     root = tmp_path / "site-src"
-    for name in ("_config.yml", "_layouts", "_includes", "assets", "index.html", "schedule", "stats", "teams", "archive", "rules", "404.html"):
+    for name in ("_config.yml", "_layouts", "_includes", "assets", "index.html", "schedule", "stats", "teams", "archive", "rules", "404.html", "_plugins"):
         src = ROOT / name
         shutil.copytree(src, root / name) if src.is_dir() else (root.mkdir(exist_ok=True), shutil.copy(src, root / name))
     shutil.copytree(built.root / "_data", root / "_data")

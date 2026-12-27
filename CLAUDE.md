@@ -3,8 +3,8 @@
 A public template for a small recreational league's website (standings,
 schedule, results, player stats, past seasons), built from the league's paper
 score sheets. Four sports, all built (stage 5): basketball (part 1, merged), curling (part 2, merged),
-hockey (part 3, in review as a pull request) and slo-pitch (part 4, in review as a pull request). The repository's own site is a **showcase** (a landing page at `/` with a card and live
-mini-preview per sport; built, in review as a pull request). Read
+hockey (part 3, merged) and slo-pitch (part 4, merged). The repository's own site is a **showcase** (a landing page at `/` with a card and live
+mini-preview per sport; merged). **Stage 6** (every sport in every layout, a faster build) is built and in review. Read
 `BRIEF.md` (what it is and why), `PLAN.md` (the stages) and `docs/design.md` (the designs) before starting
 work. Grew out of `tb-masters-basketball/website`; that repo is a reference,
 not a dependency.
@@ -50,9 +50,15 @@ themes and every example league colour; rewrites `docs/contrast.md`; must pass) 
 (`pip install pytest`). `python scripts/build_css_fallbacks.py` regenerates `fallbacks.css`.
 The Chromium tests (`tests/test_nested_layout.py`, the old-browser test in `tests/test_css_fallbacks.py`) skip without
 Playwright on a computer but FAIL when `CI` is set (`skip_unless_ci`, as for Ruby): CI installs `requirements-ci.txt`
-(`requirements.txt` + pinned Playwright) and `playwright install --with-deps chromium`; keep `requirements.txt` light.
+(`requirements.txt` + pinned Playwright and pytest-xdist) and `playwright install --with-deps chromium`, and runs `pytest -n auto` (nightly runs skip the tests); keep `requirements.txt` light.
 
-## The core (stage 4, merged), basketball (stage 5 part 1, merged), curling (part 2, merged), hockey (part 3, in review), slo-pitch (part 4, in review) and the landing page
+## Layouts (stage 6, in review)
+Every sport works in every layout (`layout:` in `league.yml`; the sport's own is the default): keep it so.
+`python scripts/sweep_layouts.py --extras` builds the whole matrix and checks every page by machine (a tool for a
+stage's end, not CI; a full run rewrites `docs/qa/layouts.md`, including the hand notes). See `docs/design.md`,
+"Layouts as a setting", and `docs/stage-6-spec.md`.
+
+## The core (stage 4, merged), basketball (stage 5 part 1, merged), curling (part 2, merged), hockey (part 3, merged), slo-pitch (part 4, merged) and the landing page
 Read `docs/stage-4-spec.md` (the design, with the decisions the owner approved), `docs/data.md` (the data files)
 and `docs/sports.md` (the sport folder) before touching it; for basketball also `docs/stage-5-basketball-spec.md`,
 `sports/basketball/README.md`, for curling `docs/stage-5-curling-spec.md` and `sports/curling/README.md`, for hockey
@@ -81,7 +87,7 @@ _layouts/ _includes/        Jekyll: one include per design-system part (_include
                             is the landing page's card, a window in the sport's own look)
 index.html schedule/ ...    the pages; assets/css (stage 3), assets/js/site.js (the theme toggle, and its copy onto the landing page's windows)
 tests/                      pytest: unit, golden (tests/golden), Jekyll smoke, parity with the design-system page, Chromium (CI only fails without it)
-.github/workflows/build.yml tests -> contrast -> build -> Jekyll -> preview -> link check -> deploy
+.github/workflows/build.yml tests -> contrast -> build -> Jekyll -> preview -> link check -> sideways-scroll check -> deploy (nightly: no tests or browser checks)
 ```
 Commands: `python scripts/build.py [--sample] [--check]` (always run it before previewing data changes: it also
 writes the stub pages and the active season), `bundle exec jekyll serve`, `python -m pytest`,
@@ -165,5 +171,8 @@ Rules that came with the core:
 
 ## Stack
 Jekyll 4.4 on GitHub Pages, deployed by GitHub Actions after a Python step (PyYAML + standard library) that
-checks the data and works out the numbers. No Ruby plugins beyond Pages-safe ones. No JavaScript framework:
+checks the data and works out the numbers. One local Jekyll plugin,
+`_plugins/liquid_assign_score.rb`: it stops Liquid 4's `assign` from walking the whole season on every page (the build
+time grew with the square of the league; no output changes). Allowed because Actions builds the site; add no other
+Ruby plugin beyond Pages-safe ones. `python scripts/bench_build.py --teams 30` times a big league. No JavaScript framework:
 `assets/js/site.js` is the theme toggle (and copies the theme onto the landing page's windows); the pages work with JavaScript off.
