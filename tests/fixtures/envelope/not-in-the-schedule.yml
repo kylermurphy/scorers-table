@@ -1,0 +1,3 @@
+# A game id one digit off a real one: "Did you mean".
+fixture: {stem: 2026-11-05-3, folder: games}
+file: {game_id: 2026-11-05-3, status: final, home: otters, away: ravens, checked_by: Lee M., sheet: {}}

@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "status",
+      "message": "is 'final', but the file is in drafts/, which the build never reads. Move it to games/, or write 'status: draft'."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}

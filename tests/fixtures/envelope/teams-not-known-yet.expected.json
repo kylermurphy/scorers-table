@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "home",
+      "message": "otters/ravens doesn't match schedule.csv (Winner SF1/Winner SF2). Fix the file, or the schedule row."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2027-04-01-1",
+    "checked_by": "Lee M.",
+    "scorekeeper": null,
+    "notes": [],
+    "photo": null,
+    "forfeit": null,
+    "sheet": {}
+  }
+}

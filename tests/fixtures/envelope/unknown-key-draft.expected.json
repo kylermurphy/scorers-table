@@ -1,0 +1,24 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "stauts",
+      "message": "'stauts' is not a known key here. Did you mean 'status'? Allowed: game_id, status, home, away, checked_by, scorekeeper, notes, review, photo, forfeit, sheet."
+    },
+    {
+      "level": "error",
+      "at": "status",
+      "message": "is required. Add a 'status:' line."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}

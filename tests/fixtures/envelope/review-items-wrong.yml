@@ -1,0 +1,11 @@
+fixture: {stem: 2026-11-05-1, folder: drafts}
+file:
+  game_id: 2026-11-05-1
+  status: draft
+  home: otters
+  away: ravens
+  review:
+    - {at: sheet.final.home}
+    - just a note
+    - {at: 7, note: "", where: here}
+  sheet: {}

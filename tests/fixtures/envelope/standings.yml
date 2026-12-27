@@ -1,0 +1,11 @@
+# The standings' check of a finished score (scripts/core/standings.py score_problems, core.js scoreProblems):
+# each case is a Score's final boxes and their paths, the game type and the league's `standings.ties`.
+- {name: a win, final: {home: 21, away: 20}, final_at: {home: sheet.final.home, away: sheet.final.away}, game_type: regular, ties: false}
+- {name: a tie where ties are allowed, final: {home: 3, away: 3}, final_at: {home: sheet.final.home, away: sheet.final.away}, game_type: regular, ties: true}
+- {name: a tie where they are not, final: {home: 3, away: 3}, final_at: {home: sheet.score.home.final, away: sheet.score.away.final}, game_type: regular, ties: false}
+- {name: a tied playoff game, final: {home: 0, away: 0}, final_at: {home: sheet.boxes.home.final, away: sheet.boxes.away.final}, game_type: playoff, ties: true}
+- {name: a playoff win, final: {home: 4, away: 5}, final_at: {home: sheet.final.home, away: sheet.final.away}, game_type: playoff, ties: false}
+- {name: a final box left empty, final: {home: 4, away: null}, final_at: {home: sheet.final.home, away: sheet.final.away}, game_type: regular, ties: true}
+- {name: a final box that is not a number, final: {home: "4", away: 4}, final_at: {home: sheet.final.home, away: sheet.final.away}, game_type: regular, ties: true}
+- {name: a final box that is true, final: {home: true, away: 1}, final_at: {home: sheet.final.home, away: sheet.final.away}, game_type: regular, ties: true}
+- {name: only the away path, final: {home: 2, away: 2}, final_at: {away: sheet.final.away}, game_type: playoff, ties: true}

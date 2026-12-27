@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "",
+      "message": "must be a block of 'key: value' lines, not 'hello'."
+    }
+  ],
+  "envelope": {
+    "readable": false,
+    "row": null,
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": null,
+    "forfeit": null,
+    "sheet": null
+  }
+}

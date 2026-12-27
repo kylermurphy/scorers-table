@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "game_id",
+      "message": "'2026-11-12-1' is marked cancelled in schedule.csv, so it cannot have a game file. Delete this file, or clear the cancelled status."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-12-1",
+    "checked_by": "Lee M.",
+    "scorekeeper": null,
+    "notes": [],
+    "photo": null,
+    "forfeit": null,
+    "sheet": {}
+  }
+}

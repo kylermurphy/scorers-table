@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "warning",
+      "at": "review",
+      "message": "still has review notes. They belong to drafts; clear them once the sheet is checked."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": "Lee M.",
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}

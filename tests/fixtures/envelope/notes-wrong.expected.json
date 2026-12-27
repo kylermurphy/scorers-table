@@ -1,0 +1,41 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "notes.1.txt",
+      "message": "'txt' is not a known key here. Did you mean 'text'? Allowed: text."
+    },
+    {
+      "level": "error",
+      "at": "notes.1.text",
+      "message": "is required. Add a 'text:' line."
+    },
+    {
+      "level": "error",
+      "at": "notes.2",
+      "message": "must be a block of 'key: value' lines, not 'plain'."
+    },
+    {
+      "level": "error",
+      "at": "notes.3.text",
+      "message": "must be some text (not empty), not ''."
+    },
+    {
+      "level": "error",
+      "at": "notes.4.text",
+      "message": "must be some text (not empty), not 5. Put it in quotes if it is meant as text."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": "Lee M.",
+    "scorekeeper": null,
+    "notes": [
+      "Fine."
+    ],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}
