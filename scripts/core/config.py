@@ -25,7 +25,7 @@ from scripts.core.model import LAYOUTS, League, Placeholder, Problem, SportDef
 LEAGUE_FILE = "league.yml"
 LEAGUE_KEYS = ("name", "short_name", "code", "sport", "layout", "colour", "colour_dark", "logo", "tagline",
                "footer_line", "contact", "timezone", "time_format", "lang", "search_engines", "sample_data",
-               "preview", "sport_previews", "landing_page", "photos", "nightly_hour", "rules", "standings", "stats", "labels", "calendar",
+               "preview", "sport_previews", "landing_page", "entry_page", "photos", "nightly_hour", "rules", "standings", "stats", "labels", "calendar",
                "github")
 REQUIRED_KEYS = ("name", "sport", "timezone")
 TIME_FORMATS = ("12h", "24h")
@@ -244,7 +244,8 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
     time_format = c.choice(raw["time_format"], "time_format", TIME_FORMATS) if "time_format" in raw else "12h"
     lang = c.pattern(raw["lang"], "lang", LANG_RE, "a language code like 'en' or 'fr-CA'") if "lang" in raw else "en"
     flags = {k: (c.boolean(raw[k], k) if k in raw else default)
-             for k, default in (("search_engines", False), ("sample_data", False), ("preview", True), ("photos", False))}
+             for k, default in (("search_engines", False), ("sample_data", False), ("preview", True), ("photos", False),
+                                ("entry_page", True))}
     errors_before = sum(p.level == "error" for p in c.problems)
     previews = _check_sport_previews(c, raw["sport_previews"], sports_root) if "sport_previews" in raw else ()
     previews_ok = sum(p.level == "error" for p in c.problems) == errors_before
@@ -266,7 +267,7 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
         preview=flags["preview"], photos=flags["photos"], rules=rules, standings=normalise_standings(standings_merged),
         standings_merged=standings_merged, minimums=minimums, labels=labels, game_minutes=game_minutes, github=github,
         placeholders=find_placeholders(spec, raw), sport_def=sport, nightly_hour=nightly_hour if nightly_hour is not None else 3,
-        sport_previews=previews, landing_page=landing_page)
+        sport_previews=previews, landing_page=landing_page, entry_page=flags["entry_page"])
     return league, c.problems
 
 

@@ -1,7 +1,7 @@
 # Stage 7 spec: the entry page for each sport
 
-Status: **draft for the owner's review** (December 2026). Nothing here is built yet. Every decision in section 10 is
-"recommended, awaiting owner confirmation". Read with `PLAN.md` (stage 7), `BRIEF.md` ("Who it's for", "What carries
+Status: **approved by the owner** (December 2026): every decision in section 10 as recommended. Package 1 (the shared
+core) is built; the rest is not yet. Read with `PLAN.md` (stage 7), `BRIEF.md` ("Who it's for", "What carries
 over"), `docs/stage-4-spec.md` (the sport interface), `docs/data.md` (game files, `drafts/`, `sheets/`) and each
 `sports/<id>/README.md` (the boxes).
 

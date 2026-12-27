@@ -3,7 +3,7 @@
     write_output(out_root, output, photos=False) -> list of the folders written
 
 * `_data/computed/` (JSON), the stub pages `_games/ _players/ _teams/ _archive/` (front matter only),
-  `calendar/` (.ics) and, with `photos: true`, `sheets/`: each is built in a staging folder under
+  `calendar/` (.ics), `enter/data/` (the entry page's data, while it is on) and, with `photos: true`, `sheets/`: each is built in a staging folder under
   `<out_root>/.build-tmp/` and then moved into place, replacing the old folder whole. A game that was removed
   from the data therefore loses its page, and a crash while staging leaves the old site untouched. (A folder swap
   is two renames, so a crash between them is possible but tiny; the old folder is put back if a swap fails.)
@@ -27,6 +27,7 @@ COMPUTED = Path("_data") / "computed"
 PAGE_FOLDERS = ("_games", "_players", "_teams", "_archive")
 CALENDAR = "calendar"
 SHEETS = "sheets"
+ENTRY = Path("enter") / "data"
 
 
 def dump_json(value: Any) -> str:
@@ -63,6 +64,12 @@ def stage(output: BuildOutput, tmp: Path, photos: bool) -> dict[Path, Path]:
     for name, text in output.calendars.items():
         _put(calendars / name, text)
     staged[calendars] = Path(CALENDAR)
+    if output.entry is not None:
+        entry = tmp / "entry"
+        entry.mkdir()
+        for name, text in output.entry.items():
+            _put(entry / name, text)
+        staged[entry] = ENTRY
     if photos:
         sheets = tmp / SHEETS
         sheets.mkdir()
@@ -107,6 +114,8 @@ def write_output(out_root: Path, output: BuildOutput, *, photos: bool = False) -
         written = _swap_in(staged, out_root, trash)
         if not photos:
             shutil.rmtree(out_root / SHEETS, ignore_errors=True)       # photos are not published: none may linger
+        if output.entry is None:
+            shutil.rmtree(out_root / ENTRY, ignore_errors=True)        # the entry page is off here: no data may linger
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return written

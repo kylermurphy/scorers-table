@@ -39,6 +39,7 @@ if str(ROOT) not in sys.path:
 from scripts import landing                                                          # noqa: E402
 from scripts.core.compute import BuildOutput, compute                                # noqa: E402
 from scripts.core.config import load_league                                          # noqa: E402
+from scripts.core.entry_data import entry_files                                      # noqa: E402
 from scripts.core.fmt import parse_date                                              # noqa: E402
 from scripts.core.loader import load_data                                            # noqa: E402
 from scripts.core.model import League, Problem                                       # noqa: E402
@@ -126,6 +127,9 @@ def build(args: argparse.Namespace) -> int:
         output, found = compute(league, data, data_dir=data_dir, site_url=args.site_url, preview=preview,
                                 sport_preview=league.sport_def.name if sport_preview else "",
                                 sport_previews=banner_links)
+        problems = problems + found
+    if league.entry_page and not (plain and league.landing_page) and not has_errors(problems):
+        output.entry, found = entry_files(league, data, root=root, data_dir=data_dir)   # enter/data/ (stage 7)
         problems = problems + found
     if words is not None and not has_errors(problems) and not args.check:      # each demo league, about 2 s each
         page, found = landing.build_page(league, words, root, today=today)

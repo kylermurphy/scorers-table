@@ -128,3 +128,7 @@ sport_previews: true
 
 # Where the repository lives, for the score sheet entry page (a later stage).
 # github: {repo: "my-league/website", branch: main}
+
+# The score sheet entry page (/enter/: unlisted, never on search engines). false leaves it out of the site.
+# Default: true.
+# entry_page: false
