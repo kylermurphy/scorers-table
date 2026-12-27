@@ -43,7 +43,7 @@ type. Pick the game, then copy the paper in this order:
    who served it.
 4. **Goalies**: each one who played, with goals against (and shots, if the league records them). With two, tick the
    one who got the win or loss.
-5. **Shootout**, only if there was one: who shot first, then each shot and whether it scored (**True** or **False**).
+5. **Shootout**, only if there was one: who shot first, then each shot and whether it scored (**Scored** or **Missed**).
 6. **Score by period**, then OT, SO and Final for each team, as written.
 
 Fix or flag every error the page shows. Save as a draft whenever you like; save as final once nothing is wrong and

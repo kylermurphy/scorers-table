@@ -131,6 +131,9 @@ MISTAKES = [
      "sections.1.box.words", "'words' is not a known key here"),
     ("a word that is not a word", lambda s: section(s, 1)["box"].update(words={"Bench!": "Bench"}),
      "sections.1.box.words.Bench!", "must be a lower-case word"),
+    ("labels that do not fit the values", lambda s: section(s, 1).update(
+        box={"input": "choice", "values": [True, False], "labels": ["Scored"]}),
+     "sections.1.box.labels", "one label per value (2), not 1"),
 ]
 
 

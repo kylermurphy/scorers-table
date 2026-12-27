@@ -809,10 +809,10 @@
       ctl = h("div", { class: "st-entry-choice", role: "group", "aria-label": aria, id },
         values.map((v) => h("button", { class: "st-entry-choice__opt", type: "button",
           "data-value": pyStr(v), "aria-pressed": String(value !== undefined && value !== null && pyStr(value) === pyStr(v)),
-          text: input === "side" ? sideName(v) : pyStr(v) })));
+          text: input === "side" ? sideName(v) : choiceLabel(boxSpec, v) })));
     } else if (input === "choice") {
       ctl = h("select", { class: "st-entry-box__input st-entry-box__select", id, "aria-label": aria },
-        h("option", { value: "", text: "—" }), boxSpec.values.map((v) => h("option", { value: pyStr(v), text: pyStr(v) })));
+        h("option", { value: "", text: "—" }), boxSpec.values.map((v) => h("option", { value: pyStr(v), text: choiceLabel(boxSpec, v) })));
       ctl.value = value === undefined || value === null ? "" : pyStr(value);
     } else if (input === "tally") {
       ctl = tally({ label: aria, count: boxSpec.count, value: Number.isInteger(value) ? value : 0 });
@@ -838,6 +838,11 @@
     return wrap;
   }
   const input_ = input;
+  /** A choice's words for a value: its `labels:` in sheet.yml (hockey's shootout: Scored, Missed), else the value. */
+  const choiceLabel = (boxSpec, v) => {
+    const i = boxSpec.values.indexOf(v);
+    return boxSpec.labels && i >= 0 && boxSpec.labels[i] !== undefined ? String(boxSpec.labels[i]) : pyStr(v);
+  };
 
   function playerSelect(id, boxSpec, path, value, aria, o) {
     const rowPath = path.split(".").slice(0, -1).join(".");

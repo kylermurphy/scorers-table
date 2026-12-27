@@ -196,3 +196,17 @@ def test_a_bench_penalty_is_one_press_beside_the_number_box(hockey_page):
     pg.wait_for_timeout(250)
     assert bench.get_attribute("aria-pressed") == "false"
     assert "- {num: 12}" in pg.evaluate("ST.entryPage.text()")
+
+
+def test_a_shootout_shot_is_scored_or_missed(hockey_page):
+    pg = hockey_page
+    open_empty(pg)
+    pg.click("[data-add-row='sheet.shootout.home']")
+    buttons = pg.locator(".st-entry-box[data-at='sheet.shootout.home.0.scored'] .st-entry-choice__opt")
+    assert buttons.all_inner_texts() == ["Scored", "Missed"]
+    buttons.nth(1).press("Enter")
+    pg.wait_for_timeout(250)
+    assert "home: [{scored: false}]" in pg.evaluate("ST.entryPage.text()")
+    buttons.nth(0).press("Enter")
+    pg.wait_for_timeout(250)
+    assert "home: [{scored: true}]" in pg.evaluate("ST.entryPage.text()")

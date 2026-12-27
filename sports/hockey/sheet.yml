@@ -73,13 +73,13 @@ sections:
     kind: rows
     path: shootout
     label: Shootout shots
-    help: "Each team's shooters in the order they shot. Say for each shot whether it scored (True) or not (False)."
+    help: "Each team's shooters in the order they shot, and whether each shot scored."
     count: 20
     style: inline
     add: Add a shot
     columns:
       - {key: num, input: jersey, label: "#", size: 2}
-      - {key: scored, input: choice, values: [true, false], label: Scored}
+      - {key: scored, input: choice, values: [true, false], labels: [Scored, Missed], label: Scored}
   - id: periods
     kind: boxes
     path: score.{side}.periods

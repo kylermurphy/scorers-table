@@ -36,7 +36,8 @@ record, rows or log it also has a `key` and a `label`. Counts (`count` of boxes,
 sport.yml) on a section, a record field or a column keeps it only while the league's option is one of those values.
 `omit: <value>` leaves the key out of a saved file when it holds that value. A number box (`count`, `int`, `jersey`)
 may take `words: {<word>: <button label>}`: words the box also holds, each a button beside it, as a phone's number
-keyboard cannot type them (hockey's penalty `num: bench`). A `player` column with `write_in: name` (rows, log) also
+keyboard cannot type them (hockey's penalty `num: bench`). A `choice` may take `labels:`, one per value, for its
+buttons (hockey's shootout `scored: [true, false]` shows Scored and Missed). A `player` column with `write_in: name` (rows, log) also
 has the box `<row>.name` (text: the name of someone not in players.yml, drafts only), right after the player box. `print:` is reserved for the PDF stage.
 
 The resolved sheet has the same shape with every `when` applied and removed, every `{option: x}` replaced by its
@@ -81,7 +82,7 @@ KIND_REQUIRED = {"field": ("box",), "record": ("fields",), "boxes": ("count", "b
 BOX_KEYS = ("input", "label", "short", "help", "size", "omit", "print")
 INPUT_KEYS = {
     "count": ("allow", "max", "words"), "int": ("min", "max", "words"), "jersey": ("words",), "player": ("write_in",),
-    "side": (), "choice": ("values",), "tick": (), "tally": ("count",), "marks": ("count", "symbols"), "time": (),
+    "side": (), "choice": ("values", "labels"), "tick": (), "tally": ("count",), "marks": ("count", "symbols"), "time": (),
     "text": ("max",), "numbers": ("count",),
 }
 INPUT_REQUIRED = {"int": ("min", "max"), "choice": ("values",), "tally": ("count",), "marks": ("count", "symbols"),
@@ -343,6 +344,13 @@ def _check_box(c: Checker, box: Any, at: str, options: dict, *, keyed: bool) -> 
                 c.error(w_at, f"{word!r} must be a lower-case word, like bench.")
             else:
                 c.text(label, w_at)
+    if kind == "choice" and "labels" in box:
+        labels = c.sequence(box["labels"], join_path(at, "labels"))
+        for i, label in enumerate(labels or []):
+            c.text(label, join_path(at, "labels", i))
+        values = box.get("values")
+        if labels is not None and isinstance(values, list) and len(labels) != len(values):
+            c.error(join_path(at, "labels"), f"must have one label per value ({len(values)}), not {len(labels)}.")
     if kind == "marks" and "symbols" in box:
         symbols = c.mapping(box["symbols"], join_path(at, "symbols"), any_keys=True)
         if symbols is not None and not symbols:

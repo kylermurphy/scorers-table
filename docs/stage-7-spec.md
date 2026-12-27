@@ -94,7 +94,7 @@ one-off.
 | (any of the three above) | `words: {bench: Bench}` adds words the box also holds | a button per word beside the box (a number keyboard cannot type them) |
 | `player` | a `players.yml` id, chosen from the side's players ("#7 Ann B."); `write_in: name` allows a name not yet in `players.yml` (drafts only, as today) | a list, then a text box for "Someone else" |
 | `side` | `home` or `away`, shown as the two team names | two buttons |
-| `choice` | one of `values` | buttons (up to 4) or a list |
+| `choice` | one of `values` (`labels:`, one per value, names them: `[true, false]` as Scored and Missed) | buttons (up to 4) or a list |
 | `tick` | `true` / `false` | a 44 px check box |
 | `tally` | a count shown as N boxes to slash (fouls, T) | N buttons; the count is how many are slashed |
 | `marks` | a string of symbols, one per circle (`MXM`) | N circle buttons; each tap cycles empty, made, missed |
