@@ -45,15 +45,31 @@ has the box `<row>.name` (text: the name of someone not in players.yml, drafts o
 `print:` (docs/score-sheets-spec.md, 3) says how the printed sheet differs from the page; a closed list of keys:
 
     top level   orient: portrait | landscape (portrait)    pages: 1 | 2 (1)
-                how_to: [lines]     the how-to box, in paper words (default: "<label>: <help>" for each section)
+                how_to: [lines]     the how-to box, in paper words (default: "<label>: <help>" for each section); a
+                                    line is text (on the last page) or {text, [page], [when], [unless]}: on that page,
+                                    printed only while (when) or unless (unless) the league's options match
     a section   page: 1..pages (1)  area: full | left | right (full; left and right sections stack in file order)
+                width: 0.2..0.8     left, right: the area's share of the page's width (0.5; the other area gets the
+                                    rest, so the left and right sections of a page must not disagree)
                 label, help         the words printed instead of the section's own (paper words: no "tap", "press")
+                scale: 1..2         record, boxes, rows, log, field with sides: rows that much taller, boxes that much
+                                    wider (1), for more room to write (a table too wide for its area gives the
+                                    extra width back); the fit test holds it to the paper
+                join: <section id>  boxes, record, field with sides: printed as more columns at the end of that
+                                    section's table, on the same team lines (curling's ends, extra ends and Total);
+                                    its page, area, width and scale are the table's
                 rows: 1..count      rows/log: the rows printed (count); the page still allows count
+                numbered: true      rows/log: each row's number printed before it (a batting order's 1, 2, 3...)
                 extra: 0..20        boxes with more: true: boxes printed after the run (1)
                 split: [n, ..., to] running: the last total on each page from the section's page on ([to])
                 prefill: players    rows: each team's regular players printed in (none)
-    a box       label, help         the printed column heading, and its how-to line instead of the generated one
-                per_page: [n, ...]  marks, tally: how many of `count` on each page from the section's page on ([count])
+    a box       label, help         the printed column heading (instead of short and label), and its how-to line
+                                    instead of the generated one
+                per_page: [n, ...]  marks, tally: how many of `count` on each page from the section's page on ([count]);
+                                    the column heading then says which (FT 1-10, FT 11-20)
+
+Printed words (every label, help and how-to line above) may name an option of sport.yml as `{name}`: the league's
+value is printed there ("[placeholder]" while the league has not decided it).
 
 The entry page reads the sheet resolved without them (`enter/data/sheet.json` is the same with and without them).
 
@@ -112,11 +128,18 @@ MAX_PAGES = 2
 AREAS = ("full", "left", "right")
 PREFILLS = ("players",)
 SHEET_PRINT_KEYS = ("orient", "pages", "how_to")
-SECTION_PRINT_KEYS = {"*": ("page", "area", "label", "help"), "rows": ("rows", "prefill"), "log": ("rows",),
-                      "boxes": ("extra",), "running": ("split",)}
+SECTION_PRINT_KEYS = {"*": ("page", "area", "width", "label", "help"), "rows": ("rows", "prefill", "numbered"),
+                      "log": ("rows", "numbered"), "boxes": ("extra",), "running": ("split",)}
+LINE_KINDS = ("boxes", "record")                    # one line per team (and `field` with sides: true): scale, join
+SCALE_KINDS = LINE_KINDS + ("rows", "log")
 BOX_PRINT_KEYS = ("label", "help", "per_page")
+HOW_TO_KEYS = ("text", "page", "when", "unless")
 PER_PAGE_INPUTS = ("marks", "tally")
 MAX_EXTRA = 20
+WIDTH_RANGE = (0.2, 0.8)
+SCALE_RANGE = (1, 2)
+PLACEHOLDER = "[placeholder]"
+OPTION_RE = re.compile(r"\{([a-z][a-z0-9_]*)\}")
 
 
 # ------------------------------------------------------------------ the schema
@@ -137,7 +160,7 @@ def check_sheet_spec(spec: Any, file: str, sport_spec: dict | None) -> list[Prob
             c.pattern(spec["form"]["code"], "form.code", CODE_RE, "a form code like 'ST-BB1'")
         if "title" in spec["form"]:
             c.text(spec["form"]["title"], "form.title")
-    pages = _check_sheet_print(c, spec["print"]) if "print" in spec else 1
+    pages = _check_sheet_print(c, spec["print"], options) if "print" in spec else 1
     blocks: list[str] = []
     for i, block in enumerate(c.sequence(spec["blocks"], "blocks") or [] if "blocks" in spec else []):
         if c.pattern(block, join_path("blocks", i), KEY_RE, "a key of the sheet, like 'players'") is not None:
@@ -156,6 +179,8 @@ def check_sheet_spec(spec: Any, file: str, sport_spec: dict | None) -> list[Prob
         for template, where in _check_section(c, section, at, options, blocks, ids, i, pages):
             covered.append(template.split(".")[0])
             _check_unique_box(c, boxes, template, where)
+    if sections:
+        _check_print_across(c, sections, pages)
     if blocks and sections and not any(p.level == "error" and p.at.startswith("sections") for p in c.problems):
         for block in blocks:
             if block not in covered:
@@ -332,7 +357,7 @@ def _check_box(c: Checker, box: Any, at: str, options: dict, *, keyed: bool, pag
     if "when" in box:
         check_when(c, box["when"], join_path(at, "when"), options)
     if "print" in box:
-        _check_box_print(c, box, join_path(at, "print"), pages_left)
+        _check_box_print(c, box, join_path(at, "print"), pages_left, options)
     if "omit" in box and isinstance(box["omit"], (dict, list)):
         c.error(join_path(at, "omit"), "must be one value (like 0 or \"\"), not a block or a list.")
     if "count" in box:
@@ -408,20 +433,91 @@ def _check_markers(c: Checker, markers: Any, at: str, options: dict, blocks: lis
     return _check_path(c, markers["path"], join_path(at, "path"), blocks, per_side=True) if "path" in markers else None
 
 
-def _check_sheet_print(c: Checker, value: Any) -> int:
+def _check_sheet_print(c: Checker, value: Any, options: dict) -> int:
     """The top-level `print:`. Returns the number of pages (1 when it is not a good number)."""
     if c.mapping(value, "print", allowed=SHEET_PRINT_KEYS) is None:
         return 1
     if "orient" in value:
         c.choice(value["orient"], "print.orient", ORIENTS)
     pages = c.integer(value["pages"], "print.pages", 1, MAX_PAGES) if "pages" in value else 1
+    pages = pages or 1
     if "how_to" in value:
         lines = c.sequence(value["how_to"], "print.how_to")
         if lines is not None and not lines:
             c.error("print.how_to", "must list at least one line (leave how_to out for the lines built from the help).")
         for i, line in enumerate(lines or []):
-            c.text(line, join_path("print.how_to", i))
-    return pages or 1
+            at = join_path("print.how_to", i)
+            if isinstance(line, dict):
+                if c.mapping(line, at, allowed=HOW_TO_KEYS, required=("text",)) is None:
+                    continue
+                if "text" in line:
+                    _check_print_text(c, line["text"], join_path(at, "text"), options)
+                if "page" in line:
+                    c.integer(line["page"], join_path(at, "page"), 1, pages)
+                for key in ("when", "unless"):
+                    if key in line:
+                        check_when(c, line[key], join_path(at, key), options)
+            else:
+                _check_print_text(c, line, at, options)
+    return pages
+
+
+def _check_print_text(c: Checker, value: Any, at: str, options: dict) -> None:
+    """Printed words: some text, naming only options of the sport as {name}."""
+    if c.text(value, at) is None:
+        return
+    for name in OPTION_RE.findall(value):
+        if name not in options:
+            c.error(at, f"{{{name}}} is not an option of this sport. Use one of: "
+                        f"{', '.join(options) if options else '(none listed)'}.")
+
+
+def _check_number(c: Checker, value: Any, at: str, lo: float, hi: float) -> None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not lo <= value <= hi:
+        c.error(at, f"must be a number from {lo} to {hi}, not {value!r}.")
+
+
+def _check_print_across(c: Checker, sections: list, pages: int) -> None:
+    """What one section's print: says about another: `join` names a section with team lines that joins nothing
+    itself; a page's left and right widths do not disagree."""
+    by_id = {s["id"]: (i, s) for i, s in enumerate(sections) if isinstance(s, dict) and isinstance(s.get("id"), str)}
+    widths: dict[tuple[int, str], tuple[float, str]] = {}
+    for i, s in enumerate(sections):
+        p = s.get("print") if isinstance(s, dict) else None
+        if not isinstance(p, dict):
+            continue
+        at = join_path("sections", i, "print")
+        if "join" in p:
+            target = by_id.get(p["join"]) if isinstance(p["join"], str) else None
+            if target is None or target[1] is s:
+                c.error(join_path(at, "join"), f"{p['join']!r} is not the id of another section.")
+            elif not _has_team_lines(target[1]):
+                c.error(join_path(at, "join"), f"{p['join']!r} has no team lines to join (it must be boxes, a record "
+                                               "or a field with sides: true).")
+            elif isinstance(target[1].get("print"), dict) and "join" in target[1]["print"]:
+                c.error(join_path(at, "join"), f"{p['join']!r} joins another section itself; join that one.")
+            for key in ("page", "area", "width", "scale"):
+                if key in p:
+                    c.error(join_path(at, key), "comes from the section it joins: leave it out here.")
+            continue
+        width = p.get("width")
+        area = p.get("area", "full")
+        if not isinstance(width, (int, float)) or isinstance(width, bool) or area not in ("left", "right"):
+            continue
+        page = p.get("page", 1) if isinstance(p.get("page"), int) else 1
+        left = width if area == "left" else 1 - width
+        for other_area in ("left", "right"):
+            known = widths.get((page, other_area))
+            if known and abs(known[0] - left) > 1e-9:
+                c.error(join_path(at, "width"), f"disagrees with {known[1]} (the left and right areas of page {page} "
+                                                "share the width: their widths must add up to 1).")
+                break
+        widths.setdefault((page, area), (left, join_path(at, "width")))
+
+
+def _has_team_lines(section: Any) -> bool:
+    return isinstance(section, dict) and (section.get("kind") in LINE_KINDS or
+                                          (section.get("kind") == "field" and section.get("sides") is True))
 
 
 def _check_section_print(c: Checker, section: dict, at: str, kind: str | None, options: dict, pages: int) -> int:
@@ -432,15 +528,25 @@ def _check_section_print(c: Checker, section: dict, at: str, kind: str | None, o
         allowed = SECTION_PRINT_KEYS["*"]                  # extra boxes need a run the page can extend
     else:
         allowed = SECTION_PRINT_KEYS["*"] + SECTION_PRINT_KEYS.get(kind, ())
+    lines = _has_team_lines(section)
+    allowed = allowed + (("scale",) if kind in SCALE_KINDS or lines else ()) + (("join",) if lines else ())
     if c.mapping(value, p_at, allowed=allowed) is None:
         return 1
     page = c.integer(value["page"], join_path(p_at, "page"), 1, pages) if "page" in value else 1
     page = page or 1
     if "area" in value:
         c.choice(value["area"], join_path(p_at, "area"), AREAS)
+    if "width" in value:
+        _check_number(c, value["width"], join_path(p_at, "width"), *WIDTH_RANGE)
+        if value.get("area", "full") not in ("left", "right"):
+            c.error(join_path(p_at, "width"), "is for a left or right area (a full-width section has the whole page).")
+    if "scale" in value:
+        _check_number(c, value["scale"], join_path(p_at, "scale"), *SCALE_RANGE)
+    if "numbered" in value:
+        c.boolean(value["numbered"], join_path(p_at, "numbered"))
     for key in ("label", "help"):
         if key in value:
-            c.text(value[key], join_path(p_at, key))
+            _check_print_text(c, value[key], join_path(p_at, key), options)
     if "rows" in value and c.integer(value["rows"], join_path(p_at, "rows"), 1, 999) is not None:
         count = section.get("count")
         most = count if isinstance(count, int) and not isinstance(count, bool) else _option_max(count, options)
@@ -486,13 +592,13 @@ def _check_split(c: Checker, value: Any, at: str, to: Any, pages_left: int) -> N
         c.error(join_path(at, len(items) - 1), f"must be the last total, {to} (to).")
 
 
-def _check_box_print(c: Checker, box: dict, at: str, pages_left: int) -> None:
+def _check_box_print(c: Checker, box: dict, at: str, pages_left: int, options: dict | None = None) -> None:
     value = box["print"]
     if c.mapping(value, at, allowed=BOX_PRINT_KEYS) is None:
         return
     for key in ("label", "help"):
         if key in value:
-            c.text(value[key], join_path(at, key))
+            _check_print_text(c, value[key], join_path(at, key), options or {})
     if "per_page" not in value:
         return
     p_at = join_path(at, "per_page")
@@ -533,12 +639,22 @@ def load_sheet_spec(folder: Path, shown: str, sport_spec: dict | None) -> tuple[
 
 # ------------------------------------------------------------------ resolving for one league
 
-def resolve(spec: dict, options: dict, *, all_variants: bool = False, print: bool = False) -> dict:   # noqa: A002
+def resolve(spec: dict, options: dict, *, all_variants: bool = False, print: bool = False,   # noqa: A002
+            undecided: Any = ()) -> dict:
     """The sheet for these league options: every `when` applied and removed, every `{option: x}` replaced by the
     option's number, every per-side path naming {side}. With `all_variants` nothing is left out for its `when`
     (every box any league could have; the tests use it). Without `print` every `print:` key is left out (the entry
-    page's copy); with it every `print:` is kept with its defaults filled in (the PDF's). `spec` must have passed
+    page's copy); with it every `print:` is kept with its defaults filled in (the PDF's), its words with each
+    `{option}` replaced by the league's value (PLACEHOLDER for an option named in `undecided`), and the how-to's
+    lines as {text, page}, those whose when/unless do not match left out. `spec` must have passed
     `check_sheet_spec`."""
+    def words(text: Any) -> Any:
+        if not isinstance(text, str):
+            return text
+        def value(m: re.Match) -> str:
+            return PLACEHOLDER if m.group(1) in undecided else str(options.get(m.group(1), m.group(0)))
+        return OPTION_RE.sub(value, text)
+
     def keep(item: dict) -> bool:
         return all_variants or when_matches(item.get("when"), options)
 
@@ -555,7 +671,7 @@ def resolve(spec: dict, options: dict, *, all_variants: bool = False, print: boo
         if "count" in out:
             out["count"] = count(out["count"])
         if print:
-            out["print"] = _box_print(out, item.get("print") or {})
+            out["print"] = _box_print(out, item.get("print") or {}, words)
         return out
 
     sections = []
@@ -581,23 +697,39 @@ def resolve(spec: dict, options: dict, *, all_variants: bool = False, print: boo
             if SIDE_SEGMENT not in markers["path"].split("."):
                 markers["path"] = join_path(markers["path"], SIDE_SEGMENT)
         if print:
-            out["print"] = _section_print(out, section.get("print") or {})
+            out["print"] = _section_print(out, section.get("print") or {}, words)
         sections.append(out)
     resolved = {"form": copy.deepcopy(spec["form"]), "blocks": list(spec["blocks"]), "sections": sections}
     if print:
         given = spec.get("print") or {}
-        resolved["print"] = {"orient": given.get("orient", "portrait"), "pages": given.get("pages", 1),
-                             "how_to": copy.deepcopy(given.get("how_to"))}
+        pages = given.get("pages", 1)
+        ids = {s["id"] for s in sections}
+        for out in sections:                   # a section joined to one this league leaves out stands on its own
+            if out["print"].get("join") is not None and out["print"]["join"] not in ids:
+                out["print"]["join"] = None
+        how_to = None
+        if given.get("how_to"):
+            how_to = []
+            for line in given["how_to"]:
+                line = line if isinstance(line, dict) else {"text": line}
+                if all_variants or (when_matches(line.get("when"), options) and
+                                    not (line.get("unless") and when_matches(line["unless"], options))):
+                    how_to.append({"text": words(line["text"]), "page": line.get("page", pages)})
+        resolved["print"] = {"orient": given.get("orient", "portrait"), "pages": pages, "how_to": how_to}
     return resolved
 
 
-def _section_print(section: dict, given: dict) -> dict:
+def _section_print(section: dict, given: dict, words=lambda text: text) -> dict:
     """A resolved section's `print:` with every default filled in (docs/score-sheets-spec.md, 3)."""
-    out = {"page": given.get("page", 1), "area": given.get("area", "full"),
-           "label": given.get("label", section["label"]), "help": given.get("help", section.get("help"))}
+    out = {"page": given.get("page", 1), "area": given.get("area", "full"), "width": given.get("width"),
+           "label": words(given.get("label", section["label"])), "help": words(given.get("help", section.get("help"))),
+           "scale": given.get("scale", 1)}
     kind = section["kind"]
+    if _has_team_lines(section):
+        out["join"] = given.get("join")
     if kind in ("rows", "log"):
         out["rows"] = min(given.get("rows", section["count"]), section["count"])
+        out["numbered"] = given.get("numbered", False)
     if kind == "rows":
         out["prefill"] = given.get("prefill")
     if kind == "boxes":
@@ -607,8 +739,9 @@ def _section_print(section: dict, given: dict) -> dict:
     return out
 
 
-def _box_print(box: dict, given: dict) -> dict:
-    out = {"label": given.get("label", box.get("label")), "help": given.get("help")}
+def _box_print(box: dict, given: dict, words=lambda text: text) -> dict:
+    """A resolved box's `print:`: label None when the box has no print.label (its heading is then short, or label)."""
+    out = {"label": words(given.get("label")), "help": words(given.get("help"))}
     if box["input"] in PER_PAGE_INPUTS:
         per_page = list(given.get("per_page", [box["count"]]))
         if sum(per_page) != box["count"]:

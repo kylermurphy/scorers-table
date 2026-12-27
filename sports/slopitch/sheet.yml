@@ -9,7 +9,21 @@ print:
   orient: landscape
   how_to:
     - "The visitors bat first. Tick Batted first only if a coin toss sent the home team up first."
-    - "Innings: one box each, extra innings to the right; circle a box that reached the run limit. Fill in R (and H, E if there are boxes)."
+    - text: "Runs by inning: one box each, extra innings to the right. A half-inning stops at {run_limit} runs: circle that box."
+      unless: {run_limit: [0]}
+    - text: "Runs by inning: one box each, extra innings to the right."
+      when: {run_limit: [0]}
+    - text: "The last inning and extra innings have no run limit."
+      when: {open_innings: [last]}
+      unless: {run_limit: [0]}
+    - text: "R: the team's runs. H, E: its hits and errors."
+      when: {team_hits: [kept], team_errors: [kept]}
+    - text: "R: the team's runs. H: its hits."
+      when: {team_hits: [kept], team_errors: [none]}
+    - text: "R: the team's runs. E: its errors."
+      when: {team_hits: [none], team_errors: [kept]}
+    - text: "R: the team's runs."
+      when: {team_hits: [none], team_errors: [none]}
     - "Called game: circle why, only if it stopped short of the full innings. Subs and spares bat on their own rows, as First L."
 # The order of the sections, and of the boxes in a section, is the order of the keys in a saved file (the README's and
 # sample.py's: runs, totals, called, batting; a row is {player, ab, r, h, rbi, hr, bb}), so a file opened and saved
@@ -20,6 +34,7 @@ sections:
     path: bats_first
     label: Batted first
     help: "Only after a coin toss: tap the home team if it batted first. Otherwise leave this empty."
+    print: {area: right}
     box: {input: side}
   - id: runs
     kind: boxes
@@ -29,13 +44,13 @@ sections:
     help: "The runs in each inning played, one box each. X: the bottom half was not needed. Add a box for extra innings."
     count: {option: innings}
     more: true
-    print: {area: left, extra: 3}
+    print: {area: left, width: 0.58, extra: 3, scale: 1.4}
     box: {input: count, allow: [X], max: 99, size: 2, print: {help: "X: the bottom half was not played (the home team did not need to bat). It is not a 0."}}
   - id: totals
     kind: record
     path: totals
     label: R H E boxes
-    print: {area: right, label: Totals}
+    print: {join: runs, label: Totals}
     help: "The boxes at the end of the line, as written."
     fields:
       - {key: r, input: count, label: Runs, short: R, max: 999, size: 3}
@@ -46,6 +61,7 @@ sections:
     path: called
     label: Called game
     help: "Only for a game shorter than the full innings: why it stopped."
+    print: {area: right}
     box: {input: choice, values: [mercy, time, weather, darkness, other]}
   - id: batting
     kind: rows
@@ -54,7 +70,7 @@ sections:
     help: "Top to bottom as batted, subs and spares on their own rows. A spare not on the list: Someone else, then their name."
     when: {batting: [order, optional, every_game]}
     count: 30
-    print: {rows: 15}
+    print: {rows: 15, numbered: true}
     style: flow
     add: Add a batter
     columns:

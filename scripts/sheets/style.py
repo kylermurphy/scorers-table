@@ -68,6 +68,7 @@ COLHEAD_H = 11.0             # a table's row of column headings
 GAP = 7.0                    # between sections in a column
 COL_GAP = 12.0               # between the left and right areas, and between two teams' tables side by side
 TEAM_COL = 104.0             # the team column of a record or a run of boxes
+NUM_COL = 16.0               # the row numbers before a numbered table (print.numbered)
 FIELD_GAP = 14.0             # between fields on one line
 HEADER_GAP = 8.0             # under the header
 FOOTER_H = 10.0              # the footer line at the bottom

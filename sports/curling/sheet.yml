@@ -19,7 +19,7 @@ sections:
     short: End
     help: "The points each rink scored in each end: 0 if nobody did, X for an end not played."
     count: {option: ends}
-    print: {help: "Each rink's points in each end. The rink that did not score gets 0; a blank end is 0 for both."}
+    print: {scale: 2, help: "Each rink's points in each end. The rink that did not score gets 0; a blank end is 0 for both."}
     box:
       input: count
       allow: [X]
@@ -34,7 +34,7 @@ sections:
     help: "Only when the game was level after the last end: one box per rink for each extra end."
     count: 1
     more: true
-    print: {help: "Only for a game still level after the last end: one box for each rink for each extra end."}
+    print: {join: ends, help: "Only for a game still level after the last end: one box for each rink for each extra end."}
     box: {input: count, max: 8, size: 2}
   - id: conceded
     kind: field
@@ -56,7 +56,7 @@ sections:
     path: final
     label: Total
     help: "The Total box, as written."
-    print: {help: "Add up each rink's ends and extra ends."}
+    print: {join: ends, help: "Add up each rink's ends and extra ends."}
     box: {input: count, size: 3}
   - id: lineups
     kind: rows
@@ -67,7 +67,7 @@ sections:
     count: 4
     style: flow
     add: Add a player
-    print: {help: "Each rink in throwing order, lead first. Write names as First L. (like Pat S.)."}
+    print: {scale: 2, numbered: true, help: "Each rink in throwing order, lead first. Write names as First L. (like Pat S.)."}
     columns:
       - {key: player, input: player, write_in: name, label: Player, size: 12}
       - key: position
@@ -75,7 +75,7 @@ sections:
         values: [lead, second, vice, skip]
         label: Position
         short: Pos
-        print: {help: "Position: write lead, second, vice (third) or skip."}
+        print: {label: Position, help: "Position: write lead, second, vice (third) or skip."}
       - key: spare_for
         input: player
         label: Spare for

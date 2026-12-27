@@ -5,7 +5,7 @@
     "code": "ST-BB1",
     "title": "Basketball score sheet"
   },
-  "fingerprint": "21e30b",
+  "fingerprint": "c6b863",
   "league": {
     "name": "Riverside Masters Basketball",
     "code": "RMB"
@@ -59,7 +59,7 @@
             "label": "Player",
             "size": 12,
             "print": {
-              "label": "Player",
+              "label": null,
               "help": null
             }
           },
@@ -69,7 +69,7 @@
             "label": "#",
             "size": 2,
             "print": {
-              "label": "#",
+              "label": null,
               "help": null
             }
           },
@@ -78,7 +78,7 @@
             "input": "tick",
             "label": "Here",
             "print": {
-              "label": "Here",
+              "label": null,
               "help": null
             }
           },
@@ -94,7 +94,7 @@
             },
             "omit": "",
             "print": {
-              "label": "Free throws",
+              "label": null,
               "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
               "per_page": [
                 10,
@@ -109,7 +109,7 @@
             "count": 5,
             "omit": 0,
             "print": {
-              "label": "Fouls",
+              "label": null,
               "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
               "per_page": [
                 5
@@ -124,7 +124,7 @@
             "count": 2,
             "omit": 0,
             "print": {
-              "label": "Technical fouls",
+              "label": null,
               "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
               "per_page": [
                 2
@@ -135,9 +135,12 @@
         "print": {
           "page": 1,
           "area": "left",
+          "width": null,
           "label": "Players",
           "help": "The roster rows, top to bottom. Tick Here for those who played. A sub who is not on the list: Someone else, then their name.",
+          "scale": 1,
           "rows": 12,
+          "numbered": false,
           "prefill": "players"
         }
       },
@@ -170,8 +173,10 @@
         "print": {
           "page": 1,
           "area": "right",
+          "width": null,
           "label": "Running score",
           "help": "Each box is the team's new total; write the scorer's jersey number in it.",
+          "scale": 1,
           "split": [
             100,
             250
@@ -191,7 +196,7 @@
             "label": "Q1",
             "size": 3,
             "print": {
-              "label": "Q1",
+              "label": null,
               "help": null
             }
           },
@@ -201,7 +206,7 @@
             "label": "Q2",
             "size": 3,
             "print": {
-              "label": "Q2",
+              "label": null,
               "help": null
             }
           },
@@ -211,7 +216,7 @@
             "label": "Q3",
             "size": 3,
             "print": {
-              "label": "Q3",
+              "label": null,
               "help": null
             }
           },
@@ -221,7 +226,7 @@
             "label": "Q4",
             "size": 3,
             "print": {
-              "label": "Q4",
+              "label": null,
               "help": null
             }
           },
@@ -231,7 +236,7 @@
             "label": "OT",
             "size": 3,
             "print": {
-              "label": "OT",
+              "label": null,
               "help": null
             }
           },
@@ -241,7 +246,7 @@
             "label": "Final",
             "size": 3,
             "print": {
-              "label": "Final",
+              "label": null,
               "help": null
             }
           }
@@ -249,8 +254,11 @@
         "print": {
           "page": 1,
           "area": "right",
+          "width": null,
           "label": "Score boxes",
-          "help": "The running total at the end of each quarter, as written, then the Final."
+          "help": "The running total at the end of each quarter, as written, then the Final.",
+          "scale": 1,
+          "join": null
         }
       },
       {
@@ -267,7 +275,7 @@
             "input": "side",
             "label": "Team",
             "print": {
-              "label": "Team",
+              "label": null,
               "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
             }
           },
@@ -277,7 +285,7 @@
             "label": "#",
             "size": 2,
             "print": {
-              "label": "#",
+              "label": null,
               "help": null
             }
           },
@@ -294,7 +302,7 @@
             "label": "Quarter",
             "short": "Q",
             "print": {
-              "label": "Quarter",
+              "label": null,
               "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
             }
           },
@@ -307,7 +315,7 @@
             ],
             "label": "Kind",
             "print": {
-              "label": "Kind",
+              "label": null,
               "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
             }
           },
@@ -318,7 +326,7 @@
             "max": 80,
             "size": 20,
             "print": {
-              "label": "Note",
+              "label": null,
               "help": null
             }
           }
@@ -326,9 +334,12 @@
         "print": {
           "page": 1,
           "area": "right",
+          "width": null,
           "label": "Notes",
           "help": "Flagrant fouls, and anything else worth writing down.",
-          "rows": 3
+          "scale": 1,
+          "rows": 3,
+          "numbered": false
         }
       }
     ],
@@ -336,8 +347,14 @@
       "orient": "landscape",
       "pages": 2,
       "how_to": [
-        "Tick Here for those who played. A sub not listed: write the name on an empty line. Running score: the scorer's number beside the new total.",
-        "Score boxes: the running total at the end of each quarter, then the Final. Notes: flagrant fouls (slash a foul box too) and anything else."
+        {
+          "text": "Tick Here for those who played. A sub not listed: write the name on an empty line. Running score: the scorer's number beside the new total.",
+          "page": 2
+        },
+        {
+          "text": "Score boxes: the running total at the end of each quarter, then the Final. Notes: flagrant fouls (slash a foul box too) and anything else.",
+          "page": 2
+        }
       ]
     }
   },

@@ -5,7 +5,7 @@
     "code": "ST-HO1",
     "title": "Hockey game sheet"
   },
-  "fingerprint": "b3930b",
+  "fingerprint": "4fc8df",
   "league": {
     "name": "Northside Old-Timers Hockey",
     "code": "NOTH"
@@ -60,7 +60,7 @@
             "label": "Player",
             "size": 12,
             "print": {
-              "label": "Player",
+              "label": null,
               "help": null
             }
           },
@@ -70,7 +70,7 @@
             "label": "#",
             "size": 2,
             "print": {
-              "label": "#",
+              "label": null,
               "help": null
             }
           }
@@ -78,9 +78,12 @@
         "print": {
           "page": 2,
           "area": "full",
+          "width": null,
           "label": "Rosters",
           "help": "Who dressed, with the jersey number on the sheet. A spare who is not on the list: Someone else, then their name.",
+          "scale": 1,
           "rows": 20,
+          "numbered": false,
           "prefill": "players"
         }
       },
@@ -109,7 +112,7 @@
             "label": "Period",
             "short": "P",
             "print": {
-              "label": "Period",
+              "label": null,
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
@@ -119,7 +122,7 @@
             "label": "Time",
             "size": 5,
             "print": {
-              "label": "Time",
+              "label": null,
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
@@ -128,7 +131,7 @@
             "input": "side",
             "label": "Team",
             "print": {
-              "label": "Team",
+              "label": null,
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
@@ -139,7 +142,7 @@
             "short": "#",
             "size": 2,
             "print": {
-              "label": "Scorer",
+              "label": null,
               "help": null
             }
           },
@@ -150,7 +153,7 @@
             "label": "Assists",
             "size": 2,
             "print": {
-              "label": "Assists",
+              "label": null,
               "help": null
             }
           },
@@ -165,7 +168,7 @@
             "label": "Strength",
             "short": "Str",
             "print": {
-              "label": "Strength",
+              "label": null,
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
@@ -175,7 +178,7 @@
             "label": "Empty net",
             "short": "EN",
             "print": {
-              "label": "Empty net",
+              "label": null,
               "help": null
             }
           },
@@ -185,7 +188,7 @@
             "label": "Penalty shot",
             "short": "PS",
             "print": {
-              "label": "Penalty shot",
+              "label": null,
               "help": null
             }
           }
@@ -193,9 +196,12 @@
         "print": {
           "page": 1,
           "area": "left",
+          "width": null,
           "label": "Scoring",
           "help": "One line per goal, both teams, in the order written. A time is minutes and seconds (412 is 4:12).",
-          "rows": 22
+          "scale": 1,
+          "rows": 19,
+          "numbered": false
         }
       },
       {
@@ -223,7 +229,7 @@
             "label": "Period",
             "short": "P",
             "print": {
-              "label": "Period",
+              "label": null,
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
@@ -233,7 +239,7 @@
             "label": "Time",
             "size": 5,
             "print": {
-              "label": "Time",
+              "label": null,
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
@@ -242,7 +248,7 @@
             "input": "side",
             "label": "Team",
             "print": {
-              "label": "Team",
+              "label": null,
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
@@ -255,7 +261,7 @@
               "bench": "Bench"
             },
             "print": {
-              "label": "#",
+              "label": null,
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
@@ -265,7 +271,7 @@
             "label": "Served by",
             "size": 2,
             "print": {
-              "label": "Served by",
+              "label": null,
               "help": null
             }
           },
@@ -275,7 +281,7 @@
             "label": "Infraction",
             "size": 14,
             "print": {
-              "label": "Infraction",
+              "label": null,
               "help": null
             }
           },
@@ -286,7 +292,7 @@
             "short": "Min",
             "size": 2,
             "print": {
-              "label": "Minutes",
+              "label": null,
               "help": null
             }
           }
@@ -294,9 +300,12 @@
         "print": {
           "page": 1,
           "area": "right",
+          "width": null,
           "label": "Penalties",
           "help": "A bench penalty: write B in the # box, and who served it.",
-          "rows": 18
+          "scale": 1,
+          "rows": 19,
+          "numbered": false
         }
       },
       {
@@ -315,7 +324,7 @@
             "label": "#",
             "size": 2,
             "print": {
-              "label": "#",
+              "label": null,
               "help": null
             }
           },
@@ -326,7 +335,7 @@
             "short": "GA",
             "size": 2,
             "print": {
-              "label": "Goals against",
+              "label": null,
               "help": null
             }
           },
@@ -336,7 +345,7 @@
             "label": "Got the decision",
             "short": "Dec",
             "print": {
-              "label": "Got the decision",
+              "label": null,
               "help": null
             }
           }
@@ -344,9 +353,12 @@
         "print": {
           "page": 1,
           "area": "left",
+          "width": null,
           "label": "Goalie",
           "help": "Each goalie who played, with goals against. With two, tick the one who got the win or loss.",
+          "scale": 1,
           "rows": 2,
+          "numbered": false,
           "prefill": null
         }
       },
@@ -366,8 +378,10 @@
         "print": {
           "page": 2,
           "area": "left",
+          "width": null,
           "label": "Shootout: shot first",
-          "help": "Only after a shootout."
+          "help": "Only after a shootout.",
+          "scale": 1
         }
       },
       {
@@ -386,7 +400,7 @@
             "label": "#",
             "size": 2,
             "print": {
-              "label": "#",
+              "label": null,
               "help": null
             }
           },
@@ -403,7 +417,7 @@
             ],
             "label": "Scored",
             "print": {
-              "label": "Scored",
+              "label": "Scored (Y or N)",
               "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           }
@@ -411,9 +425,12 @@
         "print": {
           "page": 2,
           "area": "right",
+          "width": null,
           "label": "Shots",
           "help": "Each team's shooters in the order they shot, and whether each shot scored.",
+          "scale": 1,
           "rows": 5,
+          "numbered": true,
           "prefill": null
         }
       },
@@ -441,8 +458,11 @@
         "print": {
           "page": 1,
           "area": "right",
+          "width": null,
           "label": "Score by period",
           "help": "The score-by-periods boxes, as written.",
+          "scale": 1,
+          "join": null,
           "extra": 0
         }
       },
@@ -459,7 +479,7 @@
             "label": "OT",
             "size": 2,
             "print": {
-              "label": "OT",
+              "label": null,
               "help": null
             }
           },
@@ -469,7 +489,7 @@
             "label": "SO",
             "size": 1,
             "print": {
-              "label": "SO",
+              "label": null,
               "help": null
             }
           },
@@ -479,16 +499,19 @@
             "label": "Final",
             "size": 2,
             "print": {
-              "label": "Final",
+              "label": null,
               "help": null
             }
           }
         ],
         "print": {
           "page": 1,
-          "area": "right",
-          "label": "Overtime, shootout and final",
-          "help": "OT is the overtime goals (0 for a scoreless one); SO is 1 for the shootout winner and 0 for the other."
+          "area": "full",
+          "width": null,
+          "label": "Overtime, shootout, final",
+          "help": "OT is the overtime goals (0 for a scoreless one); SO is 1 for the shootout winner and 0 for the other.",
+          "scale": 1,
+          "join": "periods"
         }
       }
     ],
@@ -496,9 +519,26 @@
       "orient": "landscape",
       "pages": 2,
       "how_to": [
-        "Page 1 is kept during play. Before the game, check page 2: cross off anyone who did not dress, add spares and numbers.",
-        "Goalies: each who played in net, with goals against (not empty-net or shootout goals). Two goalies: tick Dec for the one with the win or loss.",
-        "Score: goals in each period; OT (0 if scoreless) and SO (winner 1, loser 0) only if played; Final. Shootout: write Y if a shot scored, N if not."
+        {
+          "text": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served.",
+          "page": 1
+        },
+        {
+          "text": "Goalies: each who played in net, with goals against (not empty-net or shootout goals). Two goalies: tick Dec for the one with the win or loss.",
+          "page": 1
+        },
+        {
+          "text": "Score: goals in each period; OT (0 if scoreless) and SO (winner 1, loser 0) only if played; Final.",
+          "page": 1
+        },
+        {
+          "text": "The front is kept during play. Before the game, check the rosters on this side: cross off anyone who did not dress, add spares and numbers.",
+          "page": 2
+        },
+        {
+          "text": "Shootout: tick the team that shot first; each team's shooters in order, writing Y if a shot scored, N if not.",
+          "page": 2
+        }
       ]
     }
   },

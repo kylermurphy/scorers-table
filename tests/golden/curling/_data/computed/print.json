@@ -5,7 +5,7 @@
     "code": "ST-CU1",
     "title": "Curling score card"
   },
-  "fingerprint": "3cffbc",
+  "fingerprint": "8dc1dd",
   "league": {
     "name": "Pine Lake Curling Club",
     "code": "PLCC"
@@ -60,8 +60,10 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Hammer in end 1",
-          "help": "Tick the rink that threw the last stone of the first end (LSFE: last stone, first end)."
+          "help": "Tick the rink that threw the last stone of the first end (LSFE: last stone, first end).",
+          "scale": 1
         }
       },
       {
@@ -87,8 +89,11 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Ends",
           "help": "Each rink's points in each end. The rink that did not score gets 0; a blank end is 0 for both.",
+          "scale": 2,
+          "join": null,
           "extra": 0
         }
       },
@@ -113,8 +118,11 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Extra ends",
           "help": "Only for a game still level after the last end: one box for each rink for each extra end.",
+          "scale": 1,
+          "join": "ends",
           "extra": 1
         }
       },
@@ -134,8 +142,10 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Shook hands",
-          "help": "If the rinks shook hands early, tick the rink that conceded."
+          "help": "If the rinks shook hands early, tick the rink that conceded.",
+          "scale": 1
         }
       },
       {
@@ -154,8 +164,10 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Time called",
-          "help": "Tick if ice time ran out before the last end."
+          "help": "Tick if ice time ran out before the last end.",
+          "scale": 1
         }
       },
       {
@@ -176,8 +188,11 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Total",
-          "help": "Add up each rink's ends and extra ends."
+          "help": "Add up each rink's ends and extra ends.",
+          "scale": 1,
+          "join": "ends"
         }
       },
       {
@@ -197,7 +212,7 @@
             "label": "Player",
             "size": 12,
             "print": {
-              "label": "Player",
+              "label": null,
               "help": null
             }
           },
@@ -223,7 +238,7 @@
             "label": "Spare for",
             "size": 12,
             "print": {
-              "label": "Spare for",
+              "label": null,
               "help": "Spare for: beside a spare's name, the regular player they replaced."
             }
           }
@@ -231,9 +246,12 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Lineups",
           "help": "Each rink in throwing order, lead first. Write names as First L. (like Pat S.).",
+          "scale": 2,
           "rows": 4,
+          "numbered": true,
           "prefill": null
         }
       }

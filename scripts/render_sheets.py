@@ -8,7 +8,8 @@ its sheets, and renders the blank and the first game day's first game on Letter 
     python scripts/render_sheets.py hockey --out /tmp/ho --dpi 100
 
 Renders with pdftoppm (poppler) when it is installed, else pypdfium2; the contact sheet needs pillow (reportlab
-brings it). Read the pages at full size against the sport's README ("The boxes") and the entry page.
+brings it). Read the pages at full size against the sport's README ("The boxes") and the entry page. The PNGs an
+earlier run left in --out are removed first.
 """
 from __future__ import annotations
 
@@ -52,6 +53,12 @@ def render(pdf: Path, stem: Path, dpi: int, pages: int) -> list[Path]:
     return out
 
 
+def clear(out: Path) -> None:
+    """Remove the PNGs an earlier run left in `out` (a page that is no longer made must not look current)."""
+    for old in out.glob("*.png"):
+        old.unlink()
+
+
 def contact(images: list[Path], path: Path) -> None:
     from PIL import Image
     thumbs = []
@@ -77,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     from tests.test_golden import sample_root
     out = (args.out or Path(tempfile.mkdtemp(prefix="sheets-"))).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    clear(out)
     images: list[Path] = []
     with tempfile.TemporaryDirectory() as tmp:
         for sport_id in args.sports or demo_sports():

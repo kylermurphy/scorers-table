@@ -17,7 +17,8 @@ print.json (keys in this order; FORMAT says which shape):
     sides_order   ["home", "away"] or ["away", "home"] (slo-pitch: visitors first), as league.json
     matchup       "vs" | "at"
     season        {id, label, today}                  today: the date the days start from (a sample season's as_of)
-    sheet         sports/<id>/sheet.yml resolved for the season's options with print=True (sheet_spec.resolve)
+    sheet         sports/<id>/sheet.yml resolved for the season's options with print=True (sheet_spec.resolve; an
+                  option the league has not decided prints as "[placeholder]" where the sheet's words name it)
     blank         {file: "blank.pdf"}
     days          [{date, file: "<date>.pdf", games: [game, ...]}]   each game day from today on (a demo: the next
                   one only); a day with no game that can be printed is left out
@@ -44,7 +45,7 @@ from scripts.core.sheet_spec import resolve
 from scripts.core.sports import SIDES_ORDER
 
 FORMAT = 1
-ENGINE = 1                  # raise when layout.py moves a box: the fingerprint (and so the geometry key) changes
+ENGINE = 2                  # raise when layout.py moves a box: the fingerprint (and so the geometry key) changes
 PAPERS = ("letter", "a4")
 FILE = "print.json"
 BLANK = "blank.pdf"
@@ -94,7 +95,8 @@ def sheet_plan(league: League, data: LoadedData, spec: dict, *, paper: str = "le
     sport = league.sport_def
     loaded = data.loaded[data.active]
     settings = loaded.settings
-    sheet = resolve(spec, settings.rules, print=True)
+    undecided = {ph.setting.split(".", 1)[1] for ph in settings.placeholders if ph.setting.startswith("rules.")}
+    sheet = resolve(spec, settings.rules, print=True, undecided=undecided)
     prefill = any(s["print"].get("prefill") == "players" for s in sheet["sections"])
     venue = loaded.season.venue
     surface_word = sport.spec["words"].get("surface") or None

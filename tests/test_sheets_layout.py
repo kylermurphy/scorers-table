@@ -62,12 +62,18 @@ def variants(sport_id):
     """(name, options): the defaults, each value of every choice option a `when` names, and both ends of every
     whole-number option a count names."""
     sport, spec = sport_and_sheet(sport_id)
-    found_when, found_count = set(), set()
+    found_when, found_count, found_values = set(), set(), set()
 
     def walk(node):
         if isinstance(node, dict):
-            if isinstance(node.get("when"), dict):
-                found_when.update(node["when"])
+            for key in ("when", "unless"):                  # a section's, a box's or a how-to line's
+                if isinstance(node.get(key), dict):
+                    for name, values in node[key].items():
+                        if sport.spec["options"][name].get("type") == "int":
+                            found_count.add(name)         # both ends of its range, and the values named
+                            found_values.update((name, v) for v in values)
+                        else:
+                            found_when.add(name)
             if isinstance(node.get("count"), dict) and "option" in node["count"]:
                 found_count.add(node["count"]["option"])
             for value in node.values():
@@ -82,7 +88,8 @@ def variants(sport_id):
             out.append((f"{name}={value}", {name: value}))
     for name in sorted(found_count):
         option = sport.spec["options"][name]
-        for value in (option.get("min"), option.get("max")):
+        named = sorted(v for n, v in found_values if n == name)
+        for value in dict.fromkeys([option.get("min"), option.get("max")] + named):
             if value is not None:
                 out.append((f"{name}={value}", {name: value}))
     return out
@@ -311,3 +318,139 @@ def test_split_circles_and_a_split_running_score_continue_on_page_2():
         {b.page for b in lay.boxes if b.path == "running.home.61"}
     assert running == ({1}, {2})
     assert check_fit(lay, plan) == []
+
+
+# ------------------------------------------------------------------ the engine's later keys (each gap a sport found)
+
+def missing_glyphs(lay):
+    """(character, text) for every printed character its embedded font has no glyph for (it would print blank)."""
+    from reportlab.pdfbase import pdfmetrics
+    out = []
+    for t in lay.texts():
+        cmap = pdfmetrics.getFont(t["font"]).face.charToGlyph
+        out.extend((ch, t["s"]) for ch in t["s"] if not ch.isspace() and ord(ch) not in cmap)
+    return out
+
+
+@pytest.mark.parametrize("sport_id, name, options", CASES, ids=IDS)
+def test_every_printed_character_is_in_its_font(sport_id, name, options):
+    plan, _, _ = plan_for(sport_id, options, name="Les Habitués de Saint-Rémi", code="HSR")
+    game = long_game(plan)
+    game["home"]["name"], game["venue"] = "Côte-Nord Éclair", "Aréna Jean-Béliveau"
+    game["home"]["players"][0]["name"] = "Zoë Ł."
+    for g in (None, game):
+        assert missing_glyphs(L.layout(plan, g)) == []
+
+
+def test_the_glyph_check_catches_a_tick_mark():
+    plan, _, _ = plan_for("curling", name="Tick \u2713 League")
+    assert ("\u2713", "Tick \u2713 League") in missing_glyphs(L.layout(plan))
+
+
+def _area(lay, *sections, page=1):
+    rects = [b.rect for b in lay.boxes if b.section in sections and b.page == page]
+    return min(r[0] for r in rects), max(r[0] + r[2] for r in rects)
+
+
+def test_a_width_share_gives_the_left_area_its_part_of_the_page():
+    plan, _, _ = plan_for("slopitch")
+    lay = L.layout(plan)
+    x, w = L.content_box(lay.orient)[0], L.content_box(lay.orient)[2]
+    left, _ = L.area_widths(w, 0.58)
+    assert _area(lay, "runs", "totals")[1] == pytest.approx(x + left)       # the line score fills the left area
+    assert _area(lay, "bats_first")[0] >= x + left + S.COL_GAP - 0.01      # and the fields sit right of it
+
+
+def test_a_table_without_a_flexible_column_fills_its_area():
+    plan, _, _ = plan_for("hockey")
+    lay = L.layout(plan)
+    x, _, w, _ = L.content_box(lay.orient)
+    assert _area(lay, "goals") == (pytest.approx(x), pytest.approx(x + L.area_widths(w, None)[0]))
+    period = next(b for b in lay.boxes if b.path == "goals.0.period")
+    assert period.rect[2] >= 2 * L.digits_w(2)                            # P and # have room for a pen now
+
+
+def test_scale_makes_rows_taller_and_boxes_wider():
+    plan, _, _ = plan_for("curling")
+    lay = L.layout(plan)
+    end = next(b for b in lay.boxes if b.path == "ends.home.0")
+    assert end.rect[3] == pytest.approx(S.ROW_H * 2) and end.rect[2] >= 1.5 * L.digits_w(2)
+    plan, _, _ = plan_for("curling", {"ends": 10})            # too wide at twice the width: they give some back
+    lay = L.layout(plan)
+    ends = [b for b in lay.boxes if b.section == "ends"]
+    assert all(b.rect[2] >= L.digits_w(2) for b in ends) and check_fit(lay, plan) == []
+    player = next(b for b in lay.boxes if b.path == "lineups.home.0.player")
+    assert player.rect[3] == pytest.approx(S.ROW_H * 2)
+
+
+def test_joined_sections_print_on_the_same_team_lines():
+    """Curling's ends, extra ends and Total in one table (print.join), each under its own title."""
+    plan, _, _ = plan_for("curling")
+    lay = L.layout(plan)
+    for side in ("home", "away"):
+        y = {round(b.rect[1], 2) for b in lay.boxes if b.path in (f"ends.{side}.0", f"extra.{side}.0", f"final.{side}")}
+        assert len(y) == 1, side
+    last_end = next(b for b in lay.boxes if b.path == "ends.home.7")
+    first_extra = next(b for b in lay.boxes if b.path == "extra.home.0")
+    total = next(b for b in lay.boxes if b.path == "final.home")
+    assert last_end.rect[0] < first_extra.rect[0] < total.rect[0]
+    titles = {t["s"] for t in lay.texts()}
+    assert {"Ends", "Extra ends", "Total"} <= titles
+
+
+def test_a_box_print_label_wins_over_its_short_heading():
+    plan, _, _ = plan_for("curling")
+    heads = [t["s"] for t in L.layout(plan).texts()]
+    assert "Position" in heads and "Pos" not in heads
+
+
+def test_split_circles_are_headed_by_the_numbers_on_each_page():
+    plan, _, _ = plan_for("basketball")
+    lay = L.layout(plan)
+    on = {p.number: {i["s"] for i in p.items if i["t"] == "text"} for p in lay.pages}
+    assert "FT 1-10" in on[1] and "FT 11-20" in on[2] and "FT 11-20" not in on[1]
+
+
+def test_numbered_rows_print_their_numbers_beside_them():
+    plan, _, _ = plan_for("slopitch")
+    lay = L.layout(plan)
+    rows = [b for b in lay.boxes if b.section == "batting" and b.path.endswith(".player")]
+    texts = [t for t in lay.texts() if t["s"].isdigit()]
+    for b in rows:
+        number = str(int(b.path.split(".")[2]) + 1)
+        assert any(t["s"] == number and t["x"] < b.rect[0] and b.rect[1] < t["y"] < b.rect[1] + b.rect[3]
+                   for t in texts), b.path
+
+
+def _how_to(lay, page):
+    p = lay.pages[page - 1]
+    return " ".join(i["s"] for i in p.items if i["t"] == "text")
+
+
+def test_printed_words_name_the_leagues_options():
+    """Slo-pitch's how-to says the run limit, and only when there is one; an undecided one is a placeholder."""
+    plan, spec, opts = plan_for("slopitch", {"run_limit": 6})
+    assert "stops at 6 runs" in _how_to(L.layout(plan), 1)
+    plan["sheet"] = resolve(spec, opts, print=True, undecided={"run_limit"})
+    assert "stops at [placeholder] runs" in _how_to(L.layout(plan), 1)
+    plan, _, _ = plan_for("slopitch", {"run_limit": 0})
+    words = _how_to(L.layout(plan), 1)
+    assert "stops at" not in words and "no run limit" not in words
+    plan, _, _ = plan_for("slopitch", {"team_hits": "none", "team_errors": "kept"})
+    assert "R: the team's runs. E: its errors." in _how_to(L.layout(plan), 1)
+
+
+def test_how_to_lines_print_on_their_own_page():
+    plan, _, _ = plan_for("hockey")
+    lay = L.layout(plan)
+    one, two = _how_to(lay, 1), _how_to(lay, 2)
+    assert "How to fill in this sheet" in one and "Str: PP or SH" in one and "Str: PP or SH" not in two
+    assert "Shootout: tick the team" in two and "Shootout: tick the team" not in one
+
+
+def test_the_render_tool_clears_old_pages(tmp_path):
+    from scripts import render_sheets
+    (tmp_path / "hockey-letter-blank-3.png").write_bytes(b"old")
+    (tmp_path / "notes.txt").write_text("kept")
+    render_sheets.clear(tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["notes.txt"]

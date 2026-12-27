@@ -236,12 +236,8 @@ def _sub(path: str, side: str) -> str:
 
 
 def _heading(box: dict) -> str:
-    """A column's printed heading: print.label when it differs from the label, else short, else label."""
-    label = box.get("label") or ""
-    printed = (box.get("print") or {}).get("label") or label
-    if printed != label:
-        return printed
-    return box.get("short") or label
+    """A column's printed heading: its print.label when it has one, else short, else label."""
+    return (box.get("print") or {}).get("label") or box.get("short") or box.get("label") or ""
 
 
 # ------------------------------------------------------------------ table columns
@@ -257,6 +253,11 @@ class Col:
     cells: int = 0                         # tally/marks/numbers: how many cells in this part
     repeat: bool = False
     text: Callable[[int], str] | None = None
+    # a column of a joined table (print.join): its own section, and its path for a side
+    section: str | None = None
+    path_of: Callable[[str], str] | None = None
+    pattern: str | None = None
+    base: float = 0.0                      # the width before print.scale: a table too wide gives back down to it
 
 
 def input_width(box: dict, cells: int | None = None) -> tuple[float, bool]:
@@ -295,12 +296,15 @@ def _choice_words(box: dict) -> list[str]:
 
 
 def make_col(box: dict, *, cells: int | None = None, first: int = 1, repeat: bool = False,
-             heading: str | None = None, text=None) -> Col:
+             heading: str | None = None, text=None, scale: float = 1) -> Col:
     width, flex = input_width(box, cells)
     heading = _heading(box) if heading is None else heading
-    width = max(width, float(math.ceil(text_width(heading, "CondSemi", S.COLHEAD_MIN) + 4)))
+    least = float(math.ceil(text_width(heading, "CondSemi", S.COLHEAD_MIN) + 4))
+    base = max(width, least)
+    if not flex and box["input"] not in ("side", "tick", "tally", "marks"):
+        width = float(round(width * scale))           # print.scale: more room to write (ticks and circles keep size)
     n = cells if cells is not None else (box.get("count") or 0)
-    return Col(box.get("key", ""), heading, box, width, flex, first, n, repeat, text)
+    return Col(box.get("key", ""), heading, box, max(width, least), flex, first, n, repeat, text, base=base)
 
 
 def draw_cell(blk: Block, ctx: Ctx, col: Col, x: float, y: float, w: float, h: float, *, path: str, pattern: str,
@@ -349,7 +353,7 @@ def draw_cell(blk: Block, ctx: Ctx, col: Col, x: float, y: float, w: float, h: f
     if text not in (None, ""):
         anchor = "l" if kind in ("player", "text") else "c"
         tx = x + S.PAD if anchor == "l" else x + w / 2
-        blk.text(tx, y + h - 4.2, text, "BodySemi", S.VALUE_SIZE, anchor=anchor, max_w=w - 2 * S.PAD,
+        blk.text(tx, _baseline(y, h), text, "BodySemi", S.VALUE_SIZE, anchor=anchor, max_w=w - 2 * S.PAD,
                  min_size=S.VALUE_MIN)
     blk.boxes.append(box)
 
@@ -360,6 +364,7 @@ class Piece:
     page: int = 1
     area: str = "full"
     order: tuple = ()
+    width_share: float | None = None        # print.width: the area's share of the page's width
 
     def render(self, ctx: Ctx, width: float, avail: float) -> tuple[Block | None, "Piece | None"]:
         raise NotImplementedError
@@ -373,12 +378,19 @@ def heading_bar(blk: Block, w: float, label: str) -> None:
     blk.text(S.PAD, S.HEAD_H - 3.2, label, "Cond", S.HEADING_SIZE, max_w=w - 2 * S.PAD, min_size=6)
 
 
+def _baseline(y: float, h: float) -> float:
+    """The baseline of printed text in a row from y, h high: 4.2 pt above the bottom of a plain row, centred in a
+    taller one (print.scale)."""
+    return y + h / 2 + S.ROW_H / 2 - 4.2
+
+
 @dataclass
 class Row:
     path: Callable[[str], str]               # column key -> concrete path
     pattern: Callable[[str], str]
-    label: str | None = None                 # the row's label (a record's team), not a box
+    label: str | None = None                 # the row's label (a record's team, a row's number), not a box
     index: int = 0                           # the row's number in its section (pre-printed names)
+    side: str | None = None                  # the team of a line (joined tables: each column has its own path)
 
 
 class TablePiece(Piece):
@@ -387,23 +399,38 @@ class TablePiece(Piece):
 
     def __init__(self, section: str, title: str | None, cols: list[Col], rows: list[Row], *, page: int, area: str,
                  order: tuple, split: bool, stretch: bool, label_w: float = 0.0, continued: str | None = None,
-                 min_w: float = 0.0):
+                 min_w: float = 0.0, row_h: float = S.ROW_H, numbered: bool = False,
+                 groups: list[tuple[str, int]] | None = None, width_share: float | None = None):
         self.section, self.title, self.cols, self.rows = section, title, cols, rows
         self.page, self.area, self.order = page, area, order
         self.split, self.stretch, self.label_w, self.continued = split, stretch, label_w, continued
         self.min_w = min_w                  # room for a title that names a team (never from the game's own names)
+        self.row_h = row_h                  # S.ROW_H, times print.scale
+        self.numbered = numbered            # the label column holds the rows' numbers (print.numbered)
+        self.groups = groups or []          # a joined table: (title, first column) of each section after the first
+        self.width_share = width_share
 
     def natural_width(self, ctx: Ctx) -> float:
-        return max(self.min_w, self.label_w + sum(c.width for c in self.cols))
+        return max(self.min_w, self.label_w + sum(c.base or c.width for c in self.cols))
 
     def widths(self, width: float) -> list[float]:
+        """The columns' widths in `width`: columns print.scale made wider give some back when the table is too wide
+        (never below their width before it); a table that stretches gives the spare room to its flexible columns
+        (names, text), or, with none, the same to every column; else a table grows only as far as its title needs."""
         widths = [c.width for c in self.cols]
+        over = self.label_w + sum(widths) - width
+        extra = [c.width - (c.base or c.width) for c in self.cols]
+        if over > 0 and sum(extra) > 0:
+            cut = min(1.0, over / sum(extra))
+            widths = [w - e * cut for w, e in zip(widths, extra)]
         spare = width - self.label_w - sum(widths)
         flex = [i for i, c in enumerate(self.cols) if c.flex]
         if self.stretch and spare > 0 and flex:
             total = sum(widths[i] for i in flex)
             for i in flex:
                 widths[i] += spare * widths[i] / total
+        elif self.stretch and spare > 0:
+            widths = [w + spare / len(widths) for w in widths]
         elif spare > 0 and self.label_w + sum(widths) < self.min_w:
             grow = min(spare, self.min_w - self.label_w - sum(widths)) / len(widths)
             widths = [w + grow for w in widths]
@@ -413,7 +440,7 @@ class TablePiece(Piece):
         return (S.HEAD_H if self.title else 0) + S.COLHEAD_H
 
     def render(self, ctx: Ctx, width: float, avail: float):
-        fit = int((avail - self.head_h()) // S.ROW_H)
+        fit = int((avail - self.head_h()) // self.row_h)
         n = len(self.rows)
         if fit >= n:
             take = n
@@ -428,40 +455,57 @@ class TablePiece(Piece):
             rest.title = self.continued or self.title
         widths = self.widths(width)
         tw = self.label_w + sum(widths)
-        blk = Block(tw, self.head_h() + take * S.ROW_H)
+        rh = self.row_h
+        blk = Block(tw, self.head_h() + take * rh)
         y = 0.0
+        starts = [self.label_w + sum(widths[:k]) for k in range(len(widths) + 1)]
+        group_at = {first: title for title, first in self.groups}
         if self.title:
-            heading_bar(blk, tw, self.title)
+            heading_bar(blk, tw, None if self.groups else self.title)
+            if self.groups:                 # the first title only as far as the first joined section, then theirs
+                bounds = [0] + [first for _, first in self.groups] + [len(widths)]
+                titles = [self.title] + [title for title, _ in self.groups]
+                for k, title in enumerate(titles):
+                    x0 = 0.0 if k == 0 else starts[bounds[k]]
+                    blk.text(x0 + S.PAD, S.HEAD_H - 3.2, title, "Cond", S.HEADING_SIZE,
+                             max_w=starts[bounds[k + 1]] - x0 - 2 * S.PAD, min_size=6)
             y = S.HEAD_H
-        # column headings
-        x = self.label_w
-        for col, w in zip(self.cols, widths):
-            blk.text(x + w / 2, y + S.COLHEAD_H - 3, col.heading, "CondSemi", S.COLHEAD_SIZE, anchor="c",
+        # column headings (none under a joined section's title when its one column would only say it again)
+        for k, (col, w) in enumerate(zip(self.cols, widths)):
+            alone = k in group_at and (k + 1 == len(self.cols) or k + 1 in group_at)
+            if alone and col.heading == group_at[k]:
+                continue
+            blk.text(starts[k] + w / 2, y + S.COLHEAD_H - 3, col.heading, "CondSemi", S.COLHEAD_SIZE, anchor="c",
                      grey=S.LABEL, max_w=w - 2, min_size=S.COLHEAD_MIN)
-            x += w
         top = y + S.COLHEAD_H
         for i, row in enumerate(self.rows[:take]):
-            ry = top + i * S.ROW_H
-            if self.label_w:
-                blk.text(S.PAD, ry + S.ROW_H - 4.2, row.label, "BodySemi", S.VALUE_SIZE, max_w=self.label_w - 2 * S.PAD,
+            ry = top + i * rh
+            if self.label_w and self.numbered:
+                blk.text(self.label_w / 2, _baseline(ry, rh), row.label, "Cond", S.TOTAL_SIZE + 1, anchor="c",
+                         grey=S.LABEL, max_w=self.label_w - 2, min_size=5)
+            elif self.label_w:
+                blk.text(S.PAD, _baseline(ry, rh), row.label, "BodySemi", S.VALUE_SIZE, max_w=self.label_w - 2 * S.PAD,
                          min_size=S.VALUE_MIN)
-            x = self.label_w
-            for col, w in zip(self.cols, widths):
+            for k, (col, w) in enumerate(zip(self.cols, widths)):
                 text = col.text(row.index) if col.text else None
-                draw_cell(blk, ctx, col, x, ry, w, S.ROW_H, path=row.path(col.key), pattern=row.pattern(col.key),
-                          section=self.section, text=text)
-                x += w
+                if col.path_of is not None:
+                    path, pattern = col.path_of(row.side), col.pattern
+                else:
+                    path, pattern = row.path(col.key), row.pattern(col.key)
+                draw_cell(blk, ctx, col, starts[k], ry, w, rh, path=path, pattern=pattern,
+                          section=col.section or self.section, text=text)
         # the grid
-        bottom = top + take * S.ROW_H
+        bottom = top + take * rh
         blk.line(0, top, tw, top, weight=S.LIGHT)
         for i in range(1, take):
-            blk.line(0, top + i * S.ROW_H, tw, top + i * S.ROW_H, weight=S.LIGHT)
-        x = self.label_w
-        for w in widths[:-1]:
-            x += w
-            blk.line(x, y, x, bottom, weight=S.LIGHT)
+            blk.line(0, top + i * rh, tw, top + i * rh, weight=S.LIGHT)
+        for k in range(1, len(widths)):
+            blk.line(starts[k], y, starts[k], bottom, weight=S.HEAVY if k in group_at else S.LIGHT)
         if self.label_w:
             blk.line(self.label_w, y, self.label_w, bottom, weight=S.LIGHT)
+        if self.groups:                     # the joined sections' titles sit in the bar: mark where each begins
+            for _, first in self.groups:
+                blk.line(starts[first], 0, starts[first], y, weight=S.HEAVY)
         blk.rect(0, y, tw, bottom - y, weight=S.HEAVY)
         return blk, rest
 
@@ -472,6 +516,7 @@ class PairPiece(Piece):
     def __init__(self, left: TablePiece, right: TablePiece):
         self.left, self.right = left, right
         self.page, self.area, self.order = left.page, left.area, left.order
+        self.width_share = left.width_share
 
     def natural_width(self, ctx: Ctx) -> float:
         return self.left.natural_width(ctx) + S.COL_GAP + self.right.natural_width(ctx)
@@ -686,37 +731,62 @@ def _wrap(text: str, font: str, size: float, width: float) -> list[str]:
 
 # ------------------------------------------------------------------ sections -> pieces
 
-def _area_width(area: str, width: float) -> float:
-    return width if area == "full" else (width - S.COL_GAP) / 2
+def area_widths(width: float, share: float | None) -> tuple[float, float]:
+    """(left, right): the widths of the two areas of a page `width` wide; `share` is the left's (print.width)."""
+    left = round((width - S.COL_GAP) * (0.5 if share is None else share), 2)
+    return left, width - S.COL_GAP - left
+
+
+def _area_width(area: str, width: float, share: float | None) -> float:
+    if area == "full":
+        return width
+    left, right = area_widths(width, share)
+    return left if area == "left" else right
+
+
+def page_shares(sheet: dict) -> dict[int, float]:
+    """{page: the left area's share of the width} for each page where a section gives print.width."""
+    out: dict[int, float] = {}
+    for s in sheet["sections"]:
+        p = s["print"]
+        if p.get("width") is not None and not p.get("join") and p["area"] in ("left", "right"):
+            out.setdefault(p["page"], p["width"] if p["area"] == "left" else round(1 - p["width"], 6))
+    return out
 
 
 def build_pieces(ctx: Ctx, width: float) -> list[Piece]:
     pieces: list[Piece] = []
-    for index, s in enumerate(ctx.sheet["sections"]):
+    shares = page_shares(ctx.sheet)
+    sections = ctx.sheet["sections"]
+    joined = {}                                  # target id -> the sections joined to it (print.join), in file order
+    for s in sections:
+        if s["print"].get("join"):
+            joined.setdefault(s["print"]["join"], []).append(s)
+    for index, s in enumerate(sections):
         p = s["print"]
+        if p.get("join"):
+            continue
         page, area = p["page"], p["area"]
         kind = s["kind"]
         order = (index,)
+        share = shares.get(page)
+        before = len(pieces)
         if kind == "field" and not s.get("sides"):
             pieces.append(FieldsPiece([s], page=page, area=area, order=order))
-        elif kind == "field":
-            col = make_col({**s["box"], "key": ""}, heading=s.get("short") or s["print"]["label"])
-            rows = [Row(lambda k, side=side, path=s["path"]: _sub(path, side), lambda k, path=s["path"]: path,
-                        ctx.side_name(side)) for side in ctx.order]
-            pieces.append(TablePiece(s["id"], p["label"], [col], rows, page=page, area=area, order=order,
-                                     split=False, stretch=False, label_w=S.TEAM_COL))
-        elif kind in ("record", "boxes"):
-            pieces.append(_line_table(ctx, s, page, area, order))
+        elif kind in ("record", "boxes", "field"):
+            pieces.append(_line_table(ctx, [s] + joined.get(s["id"], []), page, area, order))
         elif kind == "rows":
-            pieces.extend(_rows_pieces(ctx, s, page, area, order, _area_width(area, width)))
+            pieces.extend(_rows_pieces(ctx, s, page, area, order, _area_width(area, width, share)))
         elif kind == "log":
-            cols = [make_col(c) for c in s["columns"]]
+            cols = [make_col(c, scale=p["scale"]) for c in s["columns"]]
             rows = []
             for n in range(p["rows"]):
                 rows.append(Row(lambda k, n=n, path=s["path"]: f"{path}.{n}.{k}",
-                                lambda k, path=s["path"]: f"{path}.{{n}}.{k}"))
+                                lambda k, path=s["path"]: f"{path}.{{n}}.{k}", label=str(n + 1)))
             pieces.append(TablePiece(s["id"], p["label"], cols, rows, page=page, area=area, order=order,
-                                     split=True, stretch=True, continued=f"{p['label']} (continued)"))
+                                     split=True, stretch=True, continued=f"{p['label']} (continued)",
+                                     row_h=S.ROW_H * p["scale"], numbered=p["numbered"],
+                                     label_w=S.NUM_COL if p["numbered"] else 0.0))
         elif kind == "running":
             first = 1
             for k, last in enumerate(p["split"]):
@@ -725,6 +795,8 @@ def build_pieces(ctx: Ctx, width: float) -> list[Piece]:
                 first = last + 1
         else:
             raise ValueError(f"no layout for the kind {kind!r}")
+        for piece in pieces[before:]:
+            piece.width_share = shares.get(piece.page)
     # fields one after another on the same page and area share lines
     merged: list[Piece] = []
     for piece in pieces:
@@ -734,38 +806,64 @@ def build_pieces(ctx: Ctx, width: float) -> list[Piece]:
             last.fields.extend(piece.fields)
         else:
             merged.append(piece)
-    lines = how_to_lines(ctx.sheet)
-    if lines:
-        merged.append(HowToPiece(lines, page=ctx.sheet["print"]["pages"]))
+    pages: dict[int, list[str]] = {}
+    for text, page in how_to_lines(ctx.sheet):
+        pages.setdefault(page, []).append(text)
+    for page, lines in sorted(pages.items()):
+        merged.append(HowToPiece(lines, page=page))
     return merged
 
 
-def _line_table(ctx: Ctx, s: dict, page: int, area: str, order: tuple) -> TablePiece:
-    """A record (named boxes) or a run of boxes: one line per team."""
-    path = s["path"]
-    if s["kind"] == "record":
-        cols = [make_col(f) for f in s["fields"]]
-    else:
-        labels = s.get("labels") or []
-        total = s["count"] + s["print"]["extra"]
-        cols = []
-        for n in range(total):
-            heading = str(labels[n]) if n < len(labels) else str(n + 1)
-            col = make_col({**s["box"], "key": str(n)}, heading=heading)
-            col.key = str(n)
+def _line_cols(s: dict, scale: float) -> list[Col]:
+    """The columns of a section with one line per team (a record, a run of boxes, a field with sides), each with its
+    own path, so that sections joined by print.join share the lines."""
+    path, kind = s["path"], s["kind"]
+    cols = []
+    if kind == "record":
+        for f in s["fields"]:
+            col = make_col(f, scale=scale)
+            col.path_of = lambda side, key=f["key"]: f"{_sub(path, side)}.{key}"
+            col.pattern = f"{path}.{f['key']}"
             cols.append(col)
-    pattern = path + (".{n}" if s["kind"] == "boxes" else "")
-    rows = [Row(lambda k, side=side: f"{_sub(path, side)}.{k}",
-                lambda k: f"{pattern}" if s["kind"] == "boxes" else f"{path}.{k}", ctx.side_name(side))
-            for side in ctx.order]
-    return TablePiece(s["id"], s["print"]["label"], cols, rows, page=page, area=area, order=order, split=False,
-                      stretch=False, label_w=S.TEAM_COL)
+    elif kind == "boxes":
+        labels = s.get("labels") or []
+        for n in range(s["count"] + s["print"]["extra"]):
+            heading = str(labels[n]) if n < len(labels) else str(n + 1)
+            col = make_col({**s["box"], "key": str(n)}, heading=heading, scale=scale)
+            col.path_of = lambda side, n=n: f"{_sub(path, side)}.{n}"
+            col.pattern = f"{path}.{{n}}"
+            cols.append(col)
+    else:                                                       # a field with sides: true
+        col = make_col({**s["box"], "key": ""}, heading=s.get("short") or s["print"]["label"], scale=scale)
+        col.path_of = lambda side: _sub(path, side)
+        col.pattern = path
+        cols.append(col)
+    for col in cols:
+        col.section = s["id"]
+    return cols
+
+
+def _line_table(ctx: Ctx, sections: list[dict], page: int, area: str, order: tuple) -> TablePiece:
+    """One line per team: a record (named boxes), a run of boxes or a field with sides, and the sections joined to
+    it (print.join) as more columns on the same lines, each under its own title."""
+    first = sections[0]
+    scale = first["print"]["scale"]
+    cols: list[Col] = []
+    groups: list[tuple[str, int]] = []
+    for k, s in enumerate(sections):
+        if k:
+            groups.append((s["print"]["label"], len(cols)))
+        cols.extend(_line_cols(s, scale))
+    rows = [Row(lambda k: "", lambda k: "", ctx.side_name(side), side=side) for side in ctx.order]
+    return TablePiece(first["id"], first["print"]["label"], cols, rows, page=page, area=area, order=order,
+                      split=False, stretch=True, label_w=S.TEAM_COL, row_h=S.ROW_H * scale, groups=groups)
 
 
 def _rows_pieces(ctx: Ctx, s: dict, page: int, area: str, order: tuple, area_w: float) -> list[Piece]:
     """A rows section: a table per team (side by side when two fit the area), and a continuation table on each later
     page that holds the rest of a box split by print.per_page (the # and name printed again)."""
     p = s["print"]
+    scale = p["scale"]
     parts = max((len(c["print"].get("per_page") or [1]) for c in s["columns"]), default=1)
     out: list[Piece] = []
     for k in range(parts):
@@ -777,22 +875,27 @@ def _rows_pieces(ctx: Ctx, s: dict, page: int, area: str, order: tuple, area_w: 
                 text = _prefill(ctx, s, c, side)
                 if per_page is None:
                     if k == 0:
-                        cols.append(make_col(c, text=text))
+                        cols.append(make_col(c, text=text, scale=scale))
                     elif c["input"] in ("jersey", "player"):
-                        cols.append(make_col(c, repeat=True, text=text))
+                        cols.append(make_col(c, repeat=True, text=text, scale=scale))
                     continue
                 n = per_page[k] if k < len(per_page) else 0
                 if n:
-                    cols.append(make_col(c, cells=n, first=sum(per_page[:k]) + 1, text=text))
+                    first = sum(per_page[:k]) + 1
+                    # split over pages: the heading says which of them are here (FT 1-10, FT 11-20)
+                    heading = _heading(c) + (f" {first}-{first + n - 1}" if len(per_page) > 1 else "")
+                    cols.append(make_col(c, cells=n, first=first, text=text, heading=heading))
             name = ctx.side_name(side)
             label = p["label"] if k == 0 else f"{p['label']} (continued)"
             path = _sub(s["path"], side)
             rows = [Row(lambda key, r=r, path=path: f"{path}.{r}.{key}", lambda key: f"{s['path']}.{{row}}.{key}",
-                        index=r) for r in range(p["rows"])]
+                        label=str(r + 1), index=r) for r in range(p["rows"])]
             room = text_width(f"{p['label']} (continued): ", "Cond", S.HEADING_SIZE) + S.TEAM_COL + 2 * S.PAD
             tables.append(TablePiece(s["id"], f"{label}: {name}", cols, rows, page=page + k, area=area,
                                      order=order + (k,), split=True, stretch=True,
-                                     continued=f"{p['label']} (continued): {name}", min_w=float(math.ceil(room))))
+                                     continued=f"{p['label']} (continued): {name}", min_w=float(math.ceil(room)),
+                                     row_h=S.ROW_H * scale, numbered=p["numbered"],
+                                     label_w=S.NUM_COL if p["numbered"] else 0.0))
         if sum(t.natural_width(ctx) for t in tables) + S.COL_GAP <= area_w:
             out.append(PairPiece(*tables))
         else:
@@ -815,24 +918,26 @@ def _prefill(ctx: Ctx, s: dict, column: dict, side: str):
 
 # ------------------------------------------------------------------ the how-to
 
-def how_to_lines(sheet: dict) -> list[str]:
-    """The how-to box: print.how_to, else "<label>: <help>" for each section with help; then a line for each box
-    whose input needs saying on paper (choices written in a table, circles, boxes to slash, words, times, the
-    running score's lines), unless the box has its own print.help."""
-    lines: list[str] = []
+def how_to_lines(sheet: dict) -> list[tuple[str, int]]:
+    """The how-to box: [(line, page)]. print.how_to's lines on their pages, else "<label>: <help>" for each section
+    with help; then a line for each box whose input needs saying on paper (choices written in a table, circles, boxes
+    to slash, words, times, the running score's lines), unless the box has its own print.help. Every line but
+    print.how_to's own goes on the last page."""
+    last = sheet["print"]["pages"]
+    lines: list[tuple[str, int]] = []
     given = sheet["print"].get("how_to")
     if given:
-        lines.extend(given)
+        lines.extend((line["text"], line["page"]) for line in given)
     else:
         for s in sheet["sections"]:
             if s["print"].get("help"):
-                lines.append(f"{s['print']['label']}: {s['print']['help']}")
-    seen: set[str] = set()
+                lines.append((f"{s['print']['label']}: {s['print']['help']}", last))
+    seen: set[str] = {text for text, _ in lines}
 
     def add(line: str | None) -> None:
         if line and line not in seen:
             seen.add(line)
-            lines.append(line)
+            lines.append((line, last))
 
     for s in sheet["sections"]:
         boxes = s.get("columns") or s.get("fields") or [b for b in (s.get("box"), s.get("value")) if b]
@@ -1026,9 +1131,10 @@ class _Pager:
                 while i < len(stream) and stream[i].area != "full" and stream[i].page == piece.page:
                     group.append(stream[i])
                     i += 1
-                half = (self.w - S.COL_GAP) / 2
-                cols = [(0.0, half, [p for p in group if p.area == "left"]),
-                        (half + S.COL_GAP, half, [p for p in group if p.area == "right"])]
+                share = next((p.width_share for p in group if p.width_share is not None), None)
+                left, right = area_widths(self.w, share)
+                cols = [(0.0, left, [p for p in group if p.area == "left"]),
+                        (left + S.COL_GAP, right, [p for p in group if p.area == "right"])]
             self.band(cols)
 
     def band(self, cols: list[tuple[float, float, list[Piece]]]) -> None:

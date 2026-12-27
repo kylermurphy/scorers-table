@@ -8,9 +8,14 @@ print:
   orient: landscape
   pages: 2
   how_to:
-    - "Page 1 is kept during play. Before the game, check page 2: cross off anyone who did not dress, add spares and numbers."
-    - "Goalies: each who played in net, with goals against (not empty-net or shootout goals). Two goalies: tick Dec for the one with the win or loss."
-    - "Score: goals in each period; OT (0 if scoreless) and SO (winner 1, loser 0) only if played; Final. Shootout: write Y if a shot scored, N if not."
+    - text: &boxes "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
+      page: 1
+    - text: "Goalies: each who played in net, with goals against (not empty-net or shootout goals). Two goalies: tick Dec for the one with the win or loss."
+      page: 1
+    - text: "Score: goals in each period; OT (0 if scoreless) and SO (winner 1, loser 0) only if played; Final."
+      page: 1
+    - "The front is kept during play. Before the game, check the rosters on this side: cross off anyone who did not dress, add spares and numbers."
+    - "Shootout: tick the team that shot first; each team's shooters in order, writing Y if a shot scored, N if not."
 blocks: [roster, goals, penalties, goalies, shootout, score]
 # The order of the boxes in a section is the order of the keys in a saved file (the README's: a goal is
 # {period, time, side, num, assists, strength, en, ps}), so a file opened and saved unchanged stays the same.
@@ -29,7 +34,7 @@ sections:
       - {key: num, input: jersey, label: "#", size: 2}
   - id: goals
     kind: log
-    print: {area: left, rows: 22}
+    print: {area: left, rows: 19}
     path: goals
     label: Scoring
     help: "One line per goal, both teams, in the order written. A time is minutes and seconds (412 is 4:12)."
@@ -37,7 +42,7 @@ sections:
     style: flow
     add: Add a goal
     columns:
-      - {key: period, input: choice, values: [1, 2, 3, 4, OT, OT2, OT3], label: Period, short: P, print: {help: &boxes "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."}}
+      - {key: period, input: choice, values: [1, 2, 3, 4, OT, OT2, OT3], label: Period, short: P, print: {help: *boxes}}
       - {key: time, input: time, label: Time, size: 5, print: {help: *boxes}}
       - {key: side, input: side, label: Team, print: {help: *boxes}}
       - {key: num, input: jersey, label: Scorer, short: "#", size: 2}
@@ -47,7 +52,7 @@ sections:
       - {key: ps, input: tick, label: Penalty shot, short: PS}
   - id: penalties
     kind: log
-    print: {area: right, rows: 18, help: "A bench penalty: write B in the # box, and who served it."}
+    print: {area: right, rows: 19, help: "A bench penalty: write B in the # box, and who served it."}
     path: penalties
     label: Penalties
     help: "A bench penalty: press Bench beside the number, and give who served it."
@@ -85,7 +90,7 @@ sections:
     box: {input: side}
   - id: shootout
     kind: rows
-    print: {page: 2, area: right, rows: 5, label: Shots}
+    print: {page: 2, area: right, rows: 5, label: Shots, numbered: true}
     path: shootout
     label: Shootout shots
     help: "Each team's shooters in the order they shot, and whether each shot scored."
@@ -94,7 +99,7 @@ sections:
     add: Add a shot
     columns:
       - {key: num, input: jersey, label: "#", size: 2}
-      - {key: scored, input: choice, values: [true, false], labels: [Scored, Missed], label: Scored, print: {help: *boxes}}
+      - {key: scored, input: choice, values: [true, false], labels: [Scored, Missed], label: Scored, print: {label: "Scored (Y or N)", help: *boxes}}
   - id: periods
     kind: boxes
     print: {area: right}
@@ -106,7 +111,7 @@ sections:
     box: {input: count, size: 2}
   - id: score
     kind: record
-    print: {area: right, label: "Overtime, shootout and final"}
+    print: {join: periods, label: "Overtime, shootout, final"}
     path: score.{side}
     label: Overtime, shootout and final
     help: "OT is the overtime goals (0 for a scoreless one); SO is 1 for the shootout winner and 0 for the other."

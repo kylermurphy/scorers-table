@@ -5,7 +5,7 @@
     "code": "ST-ST1",
     "title": "Stub score sheet"
   },
-  "fingerprint": "58a1d2",
+  "fingerprint": "80e4d1",
   "league": {
     "name": "Example Valley Stub League",
     "code": "EVSL"
@@ -61,8 +61,11 @@
         "print": {
           "page": 1,
           "area": "left",
+          "width": null,
           "label": "Points by half",
           "help": "The points each side scored in each half.",
+          "scale": 1,
+          "join": null,
           "extra": 0
         }
       },
@@ -85,8 +88,11 @@
         "print": {
           "page": 1,
           "area": "right",
+          "width": null,
           "label": "Final",
-          "help": "The Final box, as written."
+          "help": "The Final box, as written.",
+          "scale": 1,
+          "join": null
         }
       },
       {
@@ -104,7 +110,7 @@
             "label": "Player",
             "size": 14,
             "print": {
-              "label": "Player",
+              "label": null,
               "help": null
             }
           },
@@ -116,7 +122,7 @@
             "max": 999,
             "size": 3,
             "print": {
-              "label": "Points",
+              "label": null,
               "help": null
             }
           }
@@ -124,9 +130,12 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Players",
           "help": "Who played, with their points if the sheet has them. A sub writes their name on an empty row.",
+          "scale": 1,
           "rows": 12,
+          "numbered": false,
           "prefill": "players"
         }
       }

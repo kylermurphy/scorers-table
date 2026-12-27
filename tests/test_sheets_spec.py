@@ -53,6 +53,15 @@ GOOD = [
         col(s, 1, 1).update(print={"per_page": [10, 10], "label": "Free throws", "help": "One circle a shot."}),
         sec(s, 2).update(print={"split": [100, 250], "page": 1}),
         sec(s, 3).update(print={"rows": 6, "page": 2}))),
+    ("the layout keys", lambda s: (
+        s["print"].update(how_to=["Plain.", {"text": "Up to {periods} halves.", "page": 1, "when": {"periods": [2]},
+                                             "unless": {"periods": [4]}}]),
+        sec(s, 0).update(print={"area": "left", "width": 0.6, "scale": 1.5, "label": "{periods} halves"}),
+        sec(s, 1).update(print={"area": "right", "width": 0.4, "numbered": True, "scale": 2}),
+        sec(s, 3).update(print={"numbered": False, "help": "One line a note ({periods})."}))),
+    ("a join", lambda s: (s["blocks"].append("total"), s["sections"].insert(1, {
+        "id": "total", "kind": "field", "sides": True, "path": "total", "label": "Total",
+        "box": {"input": "count"}, "print": {"join": "periods", "label": "Final"}}))),
 ]
 
 MISTAKES = [
@@ -95,6 +104,39 @@ MISTAKES = [
      "is not a known key"),
     ("a print that is not a mapping", lambda s: sec(s, 3).update(print=["page", 2]), "sections.3.print",
      "must be a block"),
+    ("a width on a full-width section", lambda s: sec(s, 0).update(print={"width": 0.5}), "sections.0.print.width",
+     "for a left or right area"),
+    ("a width out of range", lambda s: sec(s, 0).update(print={"area": "left", "width": 0.9}),
+     "sections.0.print.width", "from 0.2 to 0.8"),
+    ("left and right widths that disagree", lambda s: (sec(s, 0).update(print={"area": "left", "width": 0.6}),
+                                                      sec(s, 1).update(print={"area": "right", "width": 0.6})),
+     "sections.1.print.width", "must add up to 1"),
+    ("a scale out of range", lambda s: sec(s, 1).update(print={"scale": 3}), "sections.1.print.scale", "from 1 to 2"),
+    ("a scale on a running score", lambda s: sec(s, 2).update(print={"scale": 1.2}), "sections.2.print.scale",
+     "is not a known key"),
+    ("numbered on boxes", lambda s: sec(s, 0).update(print={"numbered": True}), "sections.0.print.numbered",
+     "is not a known key"),
+    ("a join to nothing", lambda s: sec(s, 0).update(print={"join": "nope"}), "sections.0.print.join",
+     "not the id of another section"),
+    ("a join to a table without team lines", lambda s: sec(s, 0).update(print={"join": "players"}),
+     "sections.0.print.join", "has no team lines"),
+    ("a join on rows", lambda s: sec(s, 1).update(print={"join": "periods"}), "sections.1.print.join",
+     "is not a known key"),
+    ("a joined section with its own page", lambda s: s["sections"].insert(1, {
+        "id": "total", "kind": "field", "sides": True, "path": "total", "label": "Total", "box": {"input": "count"},
+        "print": {"join": "periods", "page": 2}}), "sections.1.print.page", "comes from the section it joins"),
+    ("an unknown option in printed words", lambda s: sec(s, 0).update(print={"help": "Up to {innings}."}),
+     "sections.0.print.help", "{innings} is not an option"),
+    ("an unknown option in a box's words", lambda s: col(s, 1, 1).update(print={"label": "FT {fouls}"}),
+     "sections.1.columns.1.print.label", "{fouls} is not an option"),
+    ("an unknown option in a how-to line", lambda s: s["print"].update(how_to=["{ends} ends."]), "print.how_to.0",
+     "{ends} is not an option"),
+    ("a how-to line without text", lambda s: s["print"].update(how_to=[{"page": 1}]), "print.how_to.0.text",
+     "is required"),
+    ("a how-to line past the last page", lambda s: s["print"].update(how_to=[{"text": "x", "page": 3}]),
+     "print.how_to.0.page", "from 1 to 2"),
+    ("a how-to line for an unknown option", lambda s: s["print"].update(how_to=[{"text": "x", "when": {"ends": [8]}}]),
+     "print.how_to.0.when.ends", "not an option"),
 ]
 
 
@@ -116,15 +158,46 @@ def test_the_print_resolver_fills_every_default():
     out = resolve(spec, {"periods": 3}, print=True)
     assert out["print"] == {"orient": "portrait", "pages": 2, "how_to": None}
     periods, players, running, notes = out["sections"]
-    assert periods["print"] == {"page": 1, "area": "full", "label": "Halves", "help": None, "extra": 1}
-    assert players["print"] == {"page": 1, "area": "full", "label": "Players", "help": None, "rows": 15,
-                                "prefill": None}
-    assert players["columns"][0]["print"] == {"label": "Player", "help": None}
-    assert players["columns"][1]["print"] == {"label": "FT", "help": None, "per_page": [10, 10]}
+    assert periods["print"] == {"page": 1, "area": "full", "width": None, "label": "Halves", "help": None, "scale": 1,
+                                "join": None, "extra": 1}
+    assert players["print"] == {"page": 1, "area": "full", "width": None, "label": "Players", "help": None,
+                                "scale": 1, "rows": 15, "numbered": False, "prefill": None}
+    assert players["columns"][0]["print"] == {"label": None, "help": None}
+    assert players["columns"][1]["print"] == {"label": None, "help": None, "per_page": [10, 10]}
     assert running["print"]["split"] == [250] and running["value"]["print"] == {"label": None, "help": None}
     assert notes["print"]["rows"] == 6 and notes["print"]["page"] == 2
     plain = resolve(spec, {"periods": 3})
     assert "print" not in json.dumps(plain)
+
+
+def test_printed_words_take_the_leagues_options_and_how_to_lines_their_page_and_when():
+    spec = copy.deepcopy(SPEC)
+    spec["print"]["how_to"] = ["Always.", {"text": "{periods} halves, front.", "page": 1},
+                               {"text": "Only with 2.", "when": {"periods": [2]}},
+                               {"text": "Not with 4.", "unless": {"periods": [4]}}]
+    spec["sections"][0]["print"] = {"label": "Halves ({periods})"}
+    spec["sections"][1]["columns"][1]["print"] = {"help": "Up to {periods}."}
+    out = resolve(spec, {"periods": 3}, print=True)
+    assert out["print"]["how_to"] == [{"text": "Always.", "page": 2}, {"text": "3 halves, front.", "page": 1},
+                                      {"text": "Not with 4.", "page": 2}]
+    assert out["sections"][0]["print"]["label"] == "Halves (3)"
+    assert out["sections"][1]["columns"][1]["print"]["help"] == "Up to 3."
+    out = resolve(spec, {"periods": 4}, print=True, undecided={"periods"})
+    assert [line["text"] for line in out["print"]["how_to"]] == ["Always.", "[placeholder] halves, front."]
+    assert out["sections"][0]["print"]["label"] == "Halves ([placeholder])"
+    everything = resolve(spec, {"periods": 4}, print=True, all_variants=True)
+    assert len(everything["print"]["how_to"]) == 4
+
+
+def test_a_join_to_a_section_the_league_leaves_out_stands_alone():
+    spec = copy.deepcopy(SPEC)
+    spec["sections"][0]["when"] = {"periods": [2]}
+    spec["sections"].insert(1, {"id": "total", "kind": "field", "sides": True, "path": "total", "label": "Total",
+                                "box": {"input": "count"}, "print": {"join": "periods"}})
+    spec["blocks"].append("total")
+    assert check_sheet_spec(spec, "sheet.yml", OPTIONS) == []
+    assert resolve(spec, {"periods": 2}, print=True)["sections"][1]["print"]["join"] == "periods"
+    assert resolve(spec, {"periods": 3}, print=True)["sections"][0]["print"]["join"] is None
 
 
 def test_rows_from_an_option_count_never_print_more_than_the_league_has():

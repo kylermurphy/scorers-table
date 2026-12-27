@@ -5,7 +5,7 @@
     "code": "ST-SP1",
     "title": "Slo-pitch score sheet"
   },
-  "fingerprint": "2c6406",
+  "fingerprint": "29783d",
   "league": {
     "name": "Maple Park Slo-Pitch",
     "code": "MPSP"
@@ -57,9 +57,11 @@
         },
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "right",
+          "width": null,
           "label": "Batted first",
-          "help": "Only after a coin toss: tap the home team if it batted first. Otherwise leave this empty."
+          "help": "Only after a coin toss: tap the home team if it batted first. Otherwise leave this empty.",
+          "scale": 1
         }
       },
       {
@@ -86,8 +88,11 @@
         "print": {
           "page": 1,
           "area": "left",
+          "width": 0.58,
           "label": "Runs by inning",
           "help": "The runs in each inning played, one box each. X: the bottom half was not needed. Add a box for extra innings.",
+          "scale": 1.4,
+          "join": null,
           "extra": 3
         }
       },
@@ -106,7 +111,7 @@
             "max": 999,
             "size": 3,
             "print": {
-              "label": "Runs",
+              "label": null,
               "help": null
             }
           },
@@ -118,16 +123,19 @@
             "max": 99,
             "size": 2,
             "print": {
-              "label": "Hits",
+              "label": null,
               "help": null
             }
           }
         ],
         "print": {
           "page": 1,
-          "area": "right",
+          "area": "full",
+          "width": null,
           "label": "Totals",
-          "help": "The boxes at the end of the line, as written."
+          "help": "The boxes at the end of the line, as written.",
+          "scale": 1,
+          "join": "runs"
         }
       },
       {
@@ -152,9 +160,11 @@
         },
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "right",
+          "width": null,
           "label": "Called game",
-          "help": "Only for a game shorter than the full innings: why it stopped."
+          "help": "Only for a game shorter than the full innings: why it stopped.",
+          "scale": 1
         }
       },
       {
@@ -186,7 +196,7 @@
             "max": 20,
             "size": 2,
             "print": {
-              "label": "At bats",
+              "label": null,
               "help": "AB at-bats, R runs, H hits, RBI runs batted in, HR home runs, BB walks; write 0 for none."
             }
           },
@@ -198,7 +208,7 @@
             "max": 20,
             "size": 2,
             "print": {
-              "label": "Runs",
+              "label": null,
               "help": null
             }
           },
@@ -210,7 +220,7 @@
             "max": 20,
             "size": 2,
             "print": {
-              "label": "Hits",
+              "label": null,
               "help": null
             }
           },
@@ -222,7 +232,7 @@
             "max": 20,
             "size": 2,
             "print": {
-              "label": "Runs batted in",
+              "label": null,
               "help": null
             }
           },
@@ -234,7 +244,7 @@
             "max": 20,
             "size": 2,
             "print": {
-              "label": "Home runs",
+              "label": null,
               "help": null
             }
           },
@@ -246,7 +256,7 @@
             "max": 20,
             "size": 2,
             "print": {
-              "label": "Walks",
+              "label": null,
               "help": null
             }
           }
@@ -254,9 +264,12 @@
         "print": {
           "page": 1,
           "area": "full",
+          "width": null,
           "label": "Batting order",
           "help": "Top to bottom as batted, subs and spares on their own rows. A spare not on the list: Someone else, then their name.",
+          "scale": 1,
           "rows": 15,
+          "numbered": true,
           "prefill": null
         }
       }
@@ -265,9 +278,26 @@
       "orient": "landscape",
       "pages": 1,
       "how_to": [
-        "The visitors bat first. Tick Batted first only if a coin toss sent the home team up first.",
-        "Innings: one box each, extra innings to the right; circle a box that reached the run limit. Fill in R (and H, E if there are boxes).",
-        "Called game: circle why, only if it stopped short of the full innings. Subs and spares bat on their own rows, as First L."
+        {
+          "text": "The visitors bat first. Tick Batted first only if a coin toss sent the home team up first.",
+          "page": 1
+        },
+        {
+          "text": "Runs by inning: one box each, extra innings to the right. A half-inning stops at [placeholder] runs: circle that box.",
+          "page": 1
+        },
+        {
+          "text": "The last inning and extra innings have no run limit.",
+          "page": 1
+        },
+        {
+          "text": "R: the team's runs. H: its hits.",
+          "page": 1
+        },
+        {
+          "text": "Called game: circle why, only if it stopped short of the full innings. Subs and spares bat on their own rows, as First L.",
+          "page": 1
+        }
       ]
     }
   },
