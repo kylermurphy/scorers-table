@@ -316,7 +316,7 @@ upgrade would break them for nothing); the geometry tests hold the layout.
 
 ## 7. Decisions for the owner
 
-All **recommended, awaiting owner confirmation**.
+**All decided by the owner as recommended (December 2026).**
 
 1. **Paper size.** Recommended: **Letter by default, A4 by one setting**, the layout drawn in the area both share so
    the two are identical apart from the margins. Not five layouts as on Masters.
