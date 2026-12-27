@@ -1,0 +1,59 @@
+"""A game file opened on the entry page and saved unchanged keeps its keys in order (docs/stage-7-spec.md 2.4).
+
+The page writes a sheet's keys in its sheet.yml's order, so a sport's `sheet.yml` must list its boxes in the order
+its files are written: the README's examples and the sample generator's (a row `{player, num, ...}` saved as
+`{num, player, ...}` makes every row of an edited game a changed line on GitHub). For every sport with a `sheet.yml`
+and a `sample.py`, the sample season's game files (as make_sample.py writes them, with the sport's default options)
+are read and written again by the page's writer (tests/js/dump_cases.mjs), and every block of `sheet:` must come
+back with the same keys in the same order. (Flow or block style and the envelope's order may differ: the page's
+writer and make_sample.py's differ there, a line or two of a diff, not every row.) Needs Node; skipped without it
+on a computer, fails in CI (skip_unless_ci).
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from scripts import make_sample
+from scripts.core.config import sport_standings_defaults
+from scripts.core.problems import parse_yaml
+from scripts.core.sports import SPORTS_ROOT, load_sport
+from tests.parity.site import skip_unless_ci
+
+ROOT = Path(__file__).resolve().parent.parent
+SPORTS = sorted(p.parent.name for p in SPORTS_ROOT.glob("*/sheet.yml") if (p.parent / "sample.py").is_file())
+
+
+@pytest.mark.parametrize("sport_id", SPORTS)
+def test_a_game_file_saved_unchanged_by_the_page_is_the_same_file(sport_id, tmp_path):
+    node = shutil.which("node")
+    if node is None:
+        skip_unless_ci("this test needs Node (node --version)")
+    sport, _ = load_sport(sport_id, SPORTS_ROOT, with_sample=True)
+    options = {key: opt["default"] for key, opt in sport.spec["options"].items()}
+    made = make_sample.generate_season(sport, {"id": "sample-2026-27", "as_of": "2026-11-20"}, rules=options,
+                                       standings=sport_standings_defaults(sport.spec))
+    files = {name: text for name, text in sorted(made.items()) if name.startswith(("games/", "drafts/"))}
+    assert files
+    (tmp_path / "files.jsonl").write_text("".join(json.dumps({"sport": sport_id, "options": options, "text": text}) + "\n"
+                                                  for text in files.values()), encoding="utf-8")
+    proc = subprocess.run([node, str(ROOT / "tests" / "js" / "dump_cases.mjs"), str(tmp_path / "files.jsonl")],
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr
+    differ = []
+    for (name, text), line in zip(files.items(), proc.stdout.splitlines()):
+        got = json.loads(line)
+        if "crash" in got:
+            differ.append(f"{name}: {got['crash']}")
+            continue
+        want, have = (json.dumps(parse_yaml(t).get("sheet")) for t in (text, got["text"]))   # json.dumps keeps key order
+        if want != have:
+            first = next(i for i, (a, b) in enumerate(zip(want, have)) if a != b)
+            differ.append(f"{name}: written ...{want[max(0, first - 60):first + 40]}\n"
+                          f"{' ' * len(name)}    saved   ...{have[max(0, first - 60):first + 40]}")
+    assert not differ, "saving these files unchanged reorders their keys (list sheet.yml's boxes in the files' " \
+        "key order):\n" + "\n".join(differ[:3])

@@ -3,6 +3,8 @@
 # rules.py's (and rules.js's) business, not this file's.
 form: {code: ST-BB1, title: Basketball score sheet}
 blocks: [players, running, lines, boxes, notes]
+# The order of the boxes in a section is the order of the keys in a saved file (the README's: a row is
+# {player, num, here, ft, fouls, tech}), so a file opened and saved unchanged stays byte for byte the same.
 sections:
   - id: players
     kind: rows
@@ -13,8 +15,8 @@ sections:
     style: flow
     add: Add a player
     columns:
+      - {key: player, input: player, write_in: name, label: Player, size: 12}
       - {key: num, input: jersey, label: "#", size: 2}
-      - {key: player, input: player, write_in: name, label: Player, size: 14}
       - {key: here, input: tick, label: Here}
       - {key: ft, input: marks, label: Free throws, short: FT, count: 20, symbols: {M: made, X: missed}, omit: ""}
       - {key: fouls, input: tally, label: Fouls, count: {option: foul_limit}, omit: 0}

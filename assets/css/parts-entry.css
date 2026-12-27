@@ -226,6 +226,12 @@
 .st-entry-box__other {
   margin-top: var(--st-space-2xs);
 }
+/* In a table the player list is the fixed first column: as wide as its `size` (the chosen "#23 Mike R."), not as
+   its longest option ("#61 Quin N. (Foxes)"), so the boxes scrolling beside it keep most of a 360 px screen. */
+.st-entry-table .st-entry-box__select {
+  width: calc(var(--st-entry-size, 10) * 1ch + var(--st-space-sm) + var(--st-space-lg));
+  min-width: 0;
+}
 textarea.st-entry-box__input {
   padding: var(--st-space-sm);
 }

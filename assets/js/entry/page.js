@@ -842,6 +842,7 @@
     team ? h("optgroup", { label: "Other teams" }, players.filter((p) => !p.sub && p.team !== team)
       .map((p) => h("option", { value: p.id, text: `${playerLabel(p)} (${teamName(p.team)})` }))) : null,
     boxSpec.write_in ? h("option", { value: "__other", text: "Someone else…" }) : null);
+    sel.style.setProperty("--st-entry-size", String(boxSpec.size || 10));
     const name = isMap(row) && row.has("name") ? pyStr(row.get("name")) : null;
     if (value !== undefined && value !== null && !players.some((p) => p.id === pyStr(value))) {
       sel.appendChild(h("option", { value: pyStr(value), text: `${pyStr(value)} (not in players.yml)` }));
@@ -914,9 +915,9 @@
       const other = $(".st-entry-box__other", info.wrap);
       if (t.value === "__other") {
         write(path, undefined);
-        if (other) { other.hidden = false; other.focus(); if (other.value.trim()) write(rowPath + ".name", other.value.trim()); }
+        if (other) { other.hidden = false; padTables(); other.focus(); if (other.value.trim()) write(rowPath + ".name", other.value.trim()); }
       } else {
-        if (other) { other.hidden = true; write(rowPath + ".name", undefined); }
+        if (other) { other.hidden = true; padTables(); write(rowPath + ".name", undefined); }
         write(path, t.value || undefined);
       }
     } else if (t.tagName === "SELECT") {
@@ -1047,6 +1048,16 @@
     S.side = side;
     $all("[data-side-panel]").forEach((p) => { p.hidden = p.getAttribute("data-side-panel") !== side; });
     $all(".st-entry-switch__side").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)));
+    padTables();
+  }
+
+  /** A box that gets the focus ("Next" on the keyboard, a problem's link) scrolls clear of a table's fixed first
+      column instead of under it: each shown table's scroll padding is that column's width. */
+  function padTables() {
+    for (const wrap of $all("[data-sheet] .st-table-wrap")) {
+      const first = $("tbody td", wrap);
+      if (first && first.offsetWidth) wrap.style.scrollPaddingInlineStart = `${first.offsetWidth}px`;
+    }
   }
 
   // ------------------------------------------------------------------ the envelope (who checked it)

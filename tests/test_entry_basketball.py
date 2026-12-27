@@ -86,6 +86,13 @@ def test_a_whole_basketball_game_typed_in_and_saved_is_what_the_build_accepts(se
                     page.click(f"{base}-ft [data-i='{k}']")
             for k in range(fouls):
                 page.click(f"{base}-fouls [data-i='{k}']")
+    # a box scrolled to (here by Playwright, as by a problem's link) is clear of the fixed Player column, not under it
+    page.evaluate("document.querySelector('[data-section=players] [data-side-panel=away] .st-table-wrap').scrollLeft = 1e4")
+    page.locator("#b-sheet-players-away-0-num").scroll_into_view_if_needed()
+    hidden = page.evaluate("""() => { const el = document.querySelector('#b-sheet-players-away-0-num');
+      const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 4, r.top + r.height / 2);
+      return !(hit === el || el.contains(hit)); }""")
+    assert not hidden, "the # box is under the fixed Player column"
     # a sub not in players.yml, written in by name (a draft only)
     page.click("[data-add-row='sheet.players.away']")
     page.fill("#b-sheet-players-away-1-num", "8")
@@ -142,7 +149,7 @@ def test_a_whole_basketball_game_typed_in_and_saved_is_what_the_build_accepts(se
     assert query["filename"] == [f"{GAME}.yml"]
     text = query["value"][0]
     assert text.startswith(f"game_id: {GAME}\nstatus: final\nhome: herons\naway: comets\nchecked_by: Lee M.\nsheet:\n")
-    assert "{num: 44, player: jax-f, here: true, ft: MX, fouls: 2}" in text and "Sam Q." not in text
+    assert "{player: jax-f, num: 44, here: true, ft: MX, fouls: 2}" in text and "Sam Q." not in text
     # the build takes it as it is
     from scripts import build
     (site.root / "data" / "sample-2026-27" / "games" / f"{GAME}.yml").write_text(text, encoding="utf-8")
