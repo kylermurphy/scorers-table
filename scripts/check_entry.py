@@ -68,7 +68,7 @@ def check_one(browser, origin: str, path: str, *, theme: str, width: int, repo_r
     page.route(lambda u: u.startswith(github), lambda route: route.abort())
     page.on("request", lambda r: None if r.url.startswith((origin, "data:", "blob:") + github) else outside.append(r.url))
     try:
-        for f in load(page, url):
+        for f in load(page, url, ignore=github):
             found.append(f"{f['check']}: {f['sig']} {f['value']}")
         page.wait_for_function("() => document.querySelector('[data-entry-status]').hidden || "
                                "document.querySelector('[data-entry-status]').textContent.includes('not ready')")

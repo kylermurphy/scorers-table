@@ -341,12 +341,16 @@
     const note = $("[data-files-note]");
     if (!gh || S.season.demo) { note.textContent = ""; return; }
     note.textContent = "As of the last build.";
-    const api = `https://api.github.com/repos/${gh.repo}/contents/${S.season.season.folder}/`;
-    const list = (folder) => getJSON(api + folder + "?ref=" + encodeURIComponent(gh.branch)).catch((e) => {
-      if (/^404/.test(e.message)) return [];
-      throw e;
-    });
-    Promise.all([list("games"), list("drafts")]).then(([games, drafts]) => {
+    const api = `https://api.github.com/repos/${gh.repo}/contents/${S.season.season.folder}`;
+    const ref = "?ref=" + encodeURIComponent(gh.branch);
+    // The season folder first: GitHub answers 404 for a private (or misspelt) repository as for a missing folder,
+    // so only a folder the season folder lists may count as empty; a 404 there means "GitHub did not answer".
+    getJSON(api + ref).then((season) => {
+      if (!Array.isArray(season)) throw new Error("not a folder");
+      const has = (name) => season.some((f) => f.name === name && f.type === "dir");
+      const list = (folder) => (has(folder) ? getJSON(`${api}/${folder}${ref}`) : Promise.resolve([]));
+      return Promise.all([list("games"), list("drafts")]);
+    }).then(([games, drafts]) => {
       const ids = (items) => items.filter((f) => /\.yml$/.test(f.name)).map((f) => f.name.slice(0, -4));
       S.files.games = new Set(ids(games));
       const before = S.files.drafts;

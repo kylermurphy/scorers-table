@@ -303,10 +303,11 @@ JS_LOGO = "() => {" + _JS_COMMON + r"""
 }"""
 
 
-def load(page, url: str) -> list[dict]:
+def load(page, url: str, ignore: tuple[str, ...] = ()) -> list[dict]:
     """Open `url`, wait for its fonts. Returns the requests and console findings; a finding with `broken` set
-    means the page is missing a file or its CSS, so nothing else measured on it would mean anything."""
-    requests, console = [], []
+    means the page is missing a file or its CSS, so nothing else measured on it would mean anything. Requests to
+    an address starting with one of `ignore` are not findings (the entry page's GitHub calls, failed on purpose)."""
+    requests, console, ignored = [], [], []
 
     def on_console(msg):
         if msg.type == "error":
@@ -315,8 +316,10 @@ def load(page, url: str) -> list[dict]:
     handlers = {
         "console": on_console,
         "pageerror": lambda e: console.append(str(e)),
-        "requestfailed": lambda r: requests.append((r.url, r.failure or "failed", r.resource_type)),
-        "response": lambda r: r.status >= 400 and requests.append((r.url, f"HTTP {r.status}", r.request.resource_type)),
+        "requestfailed": lambda r: (ignored if r.url.startswith(ignore or "\0") else requests).append(
+            (r.url, r.failure or "failed", r.resource_type)),
+        "response": lambda r: r.status >= 400 and (ignored if r.url.startswith(ignore or "\0") else requests).append(
+            (r.url, f"HTTP {r.status}", r.request.resource_type)),
     }
     for event, handler in handlers.items():
         page.on(event, handler)
@@ -333,7 +336,7 @@ def load(page, url: str) -> list[dict]:
     failures = {u: "stylesheet did not load" for u in unstyled}
     failures.update({u: why for u, why, _ in requests})           # one finding for each address
     found = [{"check": "requests", "sig": path(u), "value": why, "broken": broken} for u, why in failures.items()]
-    if requests:            # Chromium also logs each failed request to the console: one finding is enough
+    if requests or ignored:  # Chromium also logs each failed request to the console: one finding is enough
         console = [c for c in console if not c.startswith("Failed to load resource")]
     found += [{"check": "console", "sig": c[:120], "value": "error", "broken": broken} for c in console]
     return found

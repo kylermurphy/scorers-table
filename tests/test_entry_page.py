@@ -84,6 +84,7 @@ def page(served, playwright_browser):
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
     pg.origin = origin
+    pg.errors = errors
     yield pg
     context.close()
     assert not errors, errors
@@ -228,6 +229,41 @@ def test_rows_are_added_and_removed_and_the_player_list_is_the_sides_team(page):
     page.click("[data-remove='sheet.players.home.0']")
     settle(page)
     assert "players" not in page.evaluate("ST.entryPage.text()")
+
+
+def _offered(pg):
+    return pg.eval_on_selector_all("#entry-game option", "os => os.map(o => o.value).filter(Boolean)")
+
+
+def test_the_live_list_of_files_from_github_and_the_builds_list_when_github_does_not_answer(served, page):
+    """GitHub answers 404 for a private repository exactly as for a missing folder: only a folder the season folder
+    lists may count as empty, else the page keeps the build's list (spec 4.3)."""
+    site, _ = served
+    season = json.loads((site.out / "enter" / "data" / "season.json").read_text(encoding="utf-8"))
+    built = set(season["files"]["games"]) | {d["id"] for d in season["files"]["drafts"]}
+    assert built, "the stub sample should have game files for this test"
+    page.route("https://api.github.com/**", lambda r: r.fulfill(status=404, content_type="application/json",
+                                                               body='{"message": "Not Found"}'))
+    page.goto(f"{page.origin}/enter/")
+    page.wait_for_function("() => document.querySelector('[data-files-note]').textContent.includes('did not answer')")
+    page.errors[:] = [e for e in page.errors if "404" not in e]          # the 404 answers above, logged by Chromium
+    offered = _offered(page)
+    assert not built & set(offered)                                       # the build's list is kept
+    # a public repository: the season folder lists games/ (one file) and no drafts/ folder
+    folder = season["season"]["folder"]
+    one = sorted(set(season["files"]["games"]))[0]
+
+    def answer(route):
+        url = route.request.url
+        body = [{"name": "games", "type": "dir"}, {"name": "teams.yml", "type": "file"}] \
+            if f"/contents/{folder}?" in url else [{"name": f"{one}.yml", "type": "file"}]
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
+    page.unroute("https://api.github.com/**")
+    page.route("https://api.github.com/**", answer)
+    page.goto(f"{page.origin}/enter/")
+    page.wait_for_function("() => document.querySelector('[data-files-note]').textContent.includes('Up to date')")
+    offered = _offered(page)
+    assert one not in offered and set(season["files"]["games"]) - {one} <= set(offered)
 
 
 def test_a_full_check_is_fast_on_a_slow_phone(page):
