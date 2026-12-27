@@ -59,9 +59,10 @@ the same `sheet.yml` as the entry page, so the paper and the page have the same 
 for each game of each game day from today on, with the date, time, sheet and rinks printed in, and a blank one.
 
 From the top: the game's details and the two rinks, with lines for the scorekeeper and whoever checks the card; a
-tick box for the hammer in end 1; one box per end for each rink (as many ends as the league plays) and two extra-end
-boxes; **Shook hands** and **Time called**; the Totals; a lineup table of four rows for each rink (player, position,
-spare for), left off when `rules.lineups` is `none`; and a short how-to. Lineups are never printed in: the row is the
+tick box for the hammer in end 1; the card itself, one line per rink: a box per end (as many ends as the league
+plays), two extra-end boxes and the Total, with room for a pen (boxes about 10 mm high and 11 mm wide or more); **Shook hands** and **Time
+called**; a lineup table of four numbered rows for each rink (player, position, spare for), left off when
+`rules.lineups` is `none`; and a short how-to. Lineups are never printed in: the row is the
 throwing order, which can change from game to game. A forfeit needs no card.
 
 Fill it in with a dark pen. Write 0 for the rink that did not score in an end, and `X` in both rows for an end not

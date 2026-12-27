@@ -52,7 +52,7 @@ option, all described below.
 | `prompt.md` | stage 7 | The sport's part of the chat prompt, starting at its settings line ("**This league:** ..."); `docs/entry-prompt.md` holds the beginning and end every sport shares. `{{options.<name>}}` is filled in. No league data. |
 | `fixtures/paste/` | stage 7 | Made-up chat answers for the importer (`context.yml`; `clean`, `misspelt-and-missing`, `ambiguous`: `.txt` and `.expected.yml`), run by `tests/js/sheet.test.mjs`; `clean.txt` is also pasted by `scripts/check_entry.py` in the browser. A problem a fixture means to put in "Other problems" (an unknown key or side) is listed in that test's `OTHER`, one line each. |
 | `convert_masters.py` | basketball only | A one-off converter: a Masters Basketball League data folder in, a scorers-table `data/` folder out. Not part of the contract; see [the basketball README](../sports/basketball/README.md). |
-| `print:` in `sheet.yml` | later | The printable sheet, drawn from the same spec. |
+| `print:` in `sheet.yml` | score sheets | The printable sheet, drawn from the same spec: a closed list of keys (`docs/score-sheets-spec.md`, section 3, and the docstring of `scripts/core/sheet_spec.py`): `orient`, `pages`, `how_to` (lines with a `page`, `when`, `unless`); on a section `page`, `area`, `width`, `scale`, `join`, `rows`, `numbered`, `extra`, `split`, `prefill`, `label`, `help`; on a box `label`, `help`, `per_page`. Printed words may name an option as `{name}`. |
 
 ## The entry page's files (stage 7)
 

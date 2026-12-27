@@ -7,9 +7,9 @@ rink scores in an end, or nobody does (a blank end). The **hammer** is the last 
 
 **The league's printed card (form ST-CU1).** If the card says "Curling score card" with that code at the foot, it has,
 from the top: the rinks (**Home** is `home`, **Visitors** is `away`); **Hammer in end 1** with a tick box beside each
-rink; the **Ends** table and a small **Extra ends** table, one row per rink; **Shook hands** (the ticked rink is the one
-that conceded) and **Time called** tick boxes; the **Total** table; and a lineup table for each rink (Player, Pos, Spare
-for), lead first. An empty tick box or extra-end box means nothing happened: leave it out.
+rink; the card, one row per rink: the **Ends** boxes, then the **Extra ends** boxes and the **Total** on the same row;
+**Shook hands** (the ticked rink is the one that conceded) and **Time called** tick boxes; and a lineup table for each
+rink (rows numbered 1 to 4: Player, Position, Spare for), lead first. An empty tick box or extra-end box means nothing happened: leave it out.
 
 **1. Game.** The two rink names as written (`home` is the rink listed first on the card, `away` the second; flag it if
 you cannot tell), the date, the game number if printed, and the scorekeeper as "First L.".

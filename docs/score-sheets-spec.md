@@ -179,7 +179,7 @@ into a **closed list of keys**, checked by `sheet_spec.py` with a path for every
 |---|---|---|
 | `orient` | `portrait`, `landscape` | `portrait` |
 | `pages` | 1 or 2 | 1 |
-| `how_to` | a list of short lines for the how-to box, in paper words | built from the sections' `help` |
+| `how_to` | a list of short lines for the how-to box, in paper words; a line is text (last page) or `{text, page, when, unless}`: printed on that page, and only while (`when`) or unless (`unless`) the league's options match | built from the sections' `help` |
 
 **On a section** (`print:` on a section):
 
@@ -187,6 +187,10 @@ into a **closed list of keys**, checked by `sheet_spec.py` with a path for every
 |---|---|---|---|
 | `page` | any | the page it is on | 1 |
 | `area` | any | `full`, `left` or `right` (a two-column grid; sections in one area stack in file order) | `full` |
+| `width` | `left`, `right` | the area's share of the page's width, 0.2 to 0.8; the other area gets the rest (a page's left and right must agree) | 0.5 |
+| `scale` | `record`, `boxes`, `rows`, `log`, `field` with sides | rows that much taller and number boxes that much wider, 1 to 2 (ticks and circles keep their size; a table that would be too wide gives the extra width back, never below the plain size); the fit test holds it to the paper | 1 |
+| `join` | `boxes`, `record`, `field` with sides | the id of another such section: printed as more columns at the end of its table, on the same team lines, under its own title (curling's ends, extra ends and Total; slo-pitch's innings and R H E). Its page, area, width and scale are that table's | none |
+| `numbered` | `rows`, `log` | each row's number printed before it (a batting order) | false |
 | `rows` | `rows`, `log` | rows printed (1 to `count`); the entry page still allows `count` | `count` |
 | `extra` | `boxes` with `more: true` | extra boxes printed after the run | 1 |
 | `split` | `running` | the last total of each page, like `[100, 250]` (the last must equal `to`) | `[to]` |
@@ -194,7 +198,14 @@ into a **closed list of keys**, checked by `sheet_spec.py` with a path for every
 | `label`, `help` | any | the words printed instead of `label` / `help` | `label` / `help` |
 
 **On a box or column:** `print: {per_page: [10, 10]}` for `marks` and `tally` (circles split across pages; must add up
-to the count), and `print: {label: ...}`.
+to the count; the column heading then says which, "FT 1-10" and "FT 11-20"), and `print: {label: ...}` (the printed
+heading, instead of `short` and `label`).
+
+**Options in printed words.** Every `label`, `help` and how-to line may name an option of `sport.yml` as `{name}`:
+the league's value is printed there, or `[placeholder]` while the league has not decided it (slo-pitch's "A
+half-inning stops at {run_limit} runs"). Lines that only hold for some options use `when` / `unless` on the how-to
+line. Tables with no flexible column (no name or text) share the spare width among all their columns; tables with
+one give it to that column. Every printed character must be in the embedded fonts (a test: Barlow has no ✓).
 
 Why print-only words are needed: some `help` lines are written for a phone ("tap the home team if it batted first",
 "press Bench beside the number"). Those sections get a `print.help` in paper words ("Tick the home team only if it

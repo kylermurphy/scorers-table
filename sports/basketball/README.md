@@ -107,8 +107,8 @@ landscape pages: **print on both sides of one sheet** (flip on the short edge). 
 
 | Page | What is on it |
 |---|---|
-| Front | Game details and teams; both rosters (12 lines each: player, #, Here, free-throw circles 1 to 10, fouls, T); running score 1 to 100; score boxes; 3 lines of Notes. |
-| Back | Free-throw circles 11 to 20 (names and numbers printed again); running score 101 to 250; how to fill in the sheet. |
+| Front | Game details and teams; both rosters (12 lines each: player, #, Here, free-throw circles under "FT 1-10", fouls, T); running score 1 to 100; score boxes; 3 lines of Notes. |
+| Back | Free-throw circles under "FT 11-20" (names and numbers printed again); running score 101 to 250; how to fill in the sheet. |
 
 * A game's sheet has each team's regular players printed in, in number order. Write a sub's name on an empty line.
 * There are 12 lines a team, though a game file takes 15 players. A team that dresses more writes the extra

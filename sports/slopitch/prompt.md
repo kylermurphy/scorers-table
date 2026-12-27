@@ -6,8 +6,9 @@ for every batter of a team, or for none; "every_game": a line for every batter);
 
 **The printed form.** If the foot of the page says `ST-SP1`, this is the site's own sheet, one landscape page. The
 teams are at the top, visitors on the left. "Batted first" has a tick box per team. "Runs by inning" has one row per
-team (visitors first), extra innings in the columns after the last inning; "Totals" beside it is R (H, E). "Called game"
-is a reason circled. The two batting orders are side by side (visitors on the left), one row a batter, top to bottom.
+team (visitors first), extra innings in the columns after the last inning; "Totals" at the end of the same rows is R
+(H, E). "Batted first" and "Called game" (a reason circled) are to the right of it. The two batting orders are side by
+side (visitors on the left), one numbered row a batter, top to bottom.
 Ignore the empty boxes and rows, and the how-to lines at the bottom.
 
 **1. Game.** The two team names, the date, and the scorekeeper as "First L." (first name and last initial only). `home`
