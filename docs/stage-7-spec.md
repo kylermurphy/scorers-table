@@ -556,7 +556,7 @@ Option (b) stays possible later as an opt-in for leagues that ask for one-tap sa
 
 ## 10. Decisions for the owner
 
-All **recommended, awaiting owner confirmation**.
+**All decided by the owner as recommended (December 2026).**
 
 1. **How to save to GitHub.** Recommended: **(c) the prefilled github.com link, with Copy and Download always
    beside it** (section 6.2). No token anywhere. Not now: (b) a token in the browser (hard for a volunteer to make and
