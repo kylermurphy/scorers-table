@@ -1,6 +1,11 @@
 **This league:** 4 quarters; overtime: {{options.overtime}} ("overtime": a game level after Q4 goes to overtime;
 "none": it is not played); a player fouls out at {{options.foul_limit}} personal fouls.
 
+**The printed form.** If the footer says `ST-BB1`, it is the site's own sheet, two sides of one page: ask for both.
+Home is the first roster and the left box of each running-score column. Front: rosters with free-throw circles 1 to
+10, running score 1 to 100, score boxes, Notes. Back: circles 11 to 20 (join them to the same player's first ten, in
+order) and running score 101 to 250; the back is often empty. Names printed on a row do not mean the player played.
+
 **1. Game.** The two team names (`home`, `away`: whichever the sheet calls home and visitors; flag it if it does not
 say), the date, the game number if printed, and the scorekeeper as "First L." (first name and last initial only).
 

@@ -12,6 +12,7 @@ JavaScript copy of the rules (for the entry page) is tested against the same fil
 - [Entering a game](#entering-a-game)
 - [The game file](#the-game-file)
 - [The boxes](#the-boxes)
+- [The printed sheet](#the-printed-sheet)
 - [How the numbers come from it](#how-the-numbers-come-from-it)
 - [What is checked](#what-is-checked)
 - [How to](#how-to): overtime, a tie, a sub, a flagrant or technical foul, a forfeit
@@ -98,6 +99,23 @@ the paths below leave that off.
 | `lines.<side>` | The running total each end-of-quarter line was drawn under: `[Q1, Q2, Q3, Q4]`. Write 0 if a team had not scored. |
 | `boxes.<side>` | `q1` to `q4` (the running total at the end of each quarter), `ot` (the total after overtime, or `null`) and `final`. |
 | `notes` | The Notes box: `{side, num, q, kind, text}`. `kind` is `flagrant` or `note`; `q` is 1 to 4 or `OT`. |
+
+## The printed sheet
+
+Form `ST-BB1` comes from the same `sheet.yml` as the entry page, so every box on paper is a box you type. It is two
+landscape pages: **print on both sides of one sheet** (flip on the short edge). Letter by default, A4 by setting.
+
+| Page | What is on it |
+|---|---|
+| Front | Game details and teams; both rosters (12 lines each: player, #, Here, free-throw circles 1 to 10, fouls, T); running score 1 to 100; score boxes; 3 lines of Notes. |
+| Back | Free-throw circles 11 to 20 (names and numbers printed again); running score 101 to 250; how to fill in the sheet. |
+
+* A game's sheet has each team's regular players printed in, in number order. Write a sub's name on an empty line.
+* There are 12 lines a team, though a game file takes 15 players. A team that dresses more writes the extra
+  players in a margin, and they are typed in on the entry page as usual.
+* The paper has 3 Notes lines (the file takes 20). Write more in a margin.
+* The ends of quarters have no boxes: draw a line under the team's total in the running score.
+* A blank sheet (no names, "Home" and "Visitors") is for games that are not in the schedule.
 
 ## How the numbers come from it
 

@@ -5,7 +5,7 @@
     "code": "ST-BB1",
     "title": "Basketball score sheet"
   },
-  "fingerprint": "fe950a",
+  "fingerprint": "21e30b",
   "league": {
     "name": "Riverside Masters Basketball",
     "code": "RMB"
@@ -95,9 +95,10 @@
             "omit": "",
             "print": {
               "label": "Free throws",
-              "help": null,
+              "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
               "per_page": [
-                20
+                10,
+                10
               ]
             }
           },
@@ -109,7 +110,7 @@
             "omit": 0,
             "print": {
               "label": "Fouls",
-              "help": null,
+              "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
               "per_page": [
                 5
               ]
@@ -124,7 +125,7 @@
             "omit": 0,
             "print": {
               "label": "Technical fouls",
-              "help": null,
+              "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
               "per_page": [
                 2
               ]
@@ -133,11 +134,11 @@
         ],
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "left",
           "label": "Players",
           "help": "The roster rows, top to bottom. Tick Here for those who played. A sub who is not on the list: Someone else, then their name.",
-          "rows": 15,
-          "prefill": null
+          "rows": 12,
+          "prefill": "players"
         }
       },
       {
@@ -168,10 +169,11 @@
         },
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "right",
           "label": "Running score",
           "help": "Each box is the team's new total; write the scorer's jersey number in it.",
           "split": [
+            100,
             250
           ]
         }
@@ -246,7 +248,7 @@
         ],
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "right",
           "label": "Score boxes",
           "help": "The running total at the end of each quarter, as written, then the Final."
         }
@@ -266,7 +268,7 @@
             "label": "Team",
             "print": {
               "label": "Team",
-              "help": null
+              "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
             }
           },
           {
@@ -293,7 +295,7 @@
             "short": "Q",
             "print": {
               "label": "Quarter",
-              "help": null
+              "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
             }
           },
           {
@@ -306,7 +308,7 @@
             "label": "Kind",
             "print": {
               "label": "Kind",
-              "help": null
+              "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
             }
           },
           {
@@ -323,17 +325,20 @@
         ],
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "right",
           "label": "Notes",
           "help": "Flagrant fouls, and anything else worth writing down.",
-          "rows": 20
+          "rows": 3
         }
       }
     ],
     "print": {
-      "orient": "portrait",
-      "pages": 1,
-      "how_to": null
+      "orient": "landscape",
+      "pages": 2,
+      "how_to": [
+        "Tick Here for those who played. A sub not listed: write the name on an empty line. Running score: the scorer's number beside the new total.",
+        "Score boxes: the running total at the end of each quarter, then the Final. Notes: flagrant fouls (slash a foul box too) and anything else."
+      ]
     }
   },
   "blank": {
@@ -355,12 +360,80 @@
           "away": {
             "id": "comets",
             "name": "Comets",
-            "code": "COM"
+            "code": "COM",
+            "players": [
+              {
+                "num": "1",
+                "name": "Amy P."
+              },
+              {
+                "num": "36",
+                "name": "Eli F."
+              },
+              {
+                "num": "51",
+                "name": "Pax F."
+              },
+              {
+                "num": "56",
+                "name": "Cal B."
+              },
+              {
+                "num": "61",
+                "name": "Ada M."
+              },
+              {
+                "num": "78",
+                "name": "Nell B."
+              },
+              {
+                "num": "90",
+                "name": "Cal P."
+              },
+              {
+                "num": "",
+                "name": "Ted L."
+              }
+            ]
           },
           "home": {
             "id": "rapids",
             "name": "Rapids",
-            "code": "RAP"
+            "code": "RAP",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "1",
+                "name": "Ada C."
+              },
+              {
+                "num": "25",
+                "name": "Max T."
+              },
+              {
+                "num": "42",
+                "name": "Mae T."
+              },
+              {
+                "num": "49",
+                "name": "Tam C."
+              },
+              {
+                "num": "57",
+                "name": "Eve L."
+              },
+              {
+                "num": "80",
+                "name": "Val J."
+              },
+              {
+                "num": "",
+                "name": "Eve B."
+              }
+            ]
           }
         },
         {
@@ -374,12 +447,80 @@
           "away": {
             "id": "foxes",
             "name": "Foxes",
-            "code": "FOX"
+            "code": "FOX",
+            "players": [
+              {
+                "num": "8",
+                "name": "Dee S."
+              },
+              {
+                "num": "13",
+                "name": "Pax W."
+              },
+              {
+                "num": "18",
+                "name": "Quin M."
+              },
+              {
+                "num": "24",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Kai M."
+              },
+              {
+                "num": "61",
+                "name": "Quin N."
+              },
+              {
+                "num": "80",
+                "name": "Val D."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
           },
           "home": {
             "id": "herons",
             "name": "Herons",
-            "code": "HER"
+            "code": "HER",
+            "players": [
+              {
+                "num": "10",
+                "name": "Noa F."
+              },
+              {
+                "num": "29",
+                "name": "Noa H."
+              },
+              {
+                "num": "41",
+                "name": "Jax D."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Jax F."
+              },
+              {
+                "num": "45",
+                "name": "Kai G."
+              },
+              {
+                "num": "72",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Ben E."
+              }
+            ]
           }
         }
       ]
@@ -399,12 +540,80 @@
           "away": {
             "id": "rapids",
             "name": "Rapids",
-            "code": "RAP"
+            "code": "RAP",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "1",
+                "name": "Ada C."
+              },
+              {
+                "num": "25",
+                "name": "Max T."
+              },
+              {
+                "num": "42",
+                "name": "Mae T."
+              },
+              {
+                "num": "49",
+                "name": "Tam C."
+              },
+              {
+                "num": "57",
+                "name": "Eve L."
+              },
+              {
+                "num": "80",
+                "name": "Val J."
+              },
+              {
+                "num": "",
+                "name": "Eve B."
+              }
+            ]
           },
           "home": {
             "id": "pines",
             "name": "Pines",
-            "code": "PIN"
+            "code": "PIN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Joy N."
+              },
+              {
+                "num": "4",
+                "name": "Oz L."
+              },
+              {
+                "num": "29",
+                "name": "Gwen W."
+              },
+              {
+                "num": "59",
+                "name": "Mae F."
+              },
+              {
+                "num": "77",
+                "name": "Tam K."
+              },
+              {
+                "num": "78",
+                "name": "Finn F."
+              },
+              {
+                "num": "96",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Ola T."
+              }
+            ]
           }
         },
         {
@@ -418,12 +627,80 @@
           "away": {
             "id": "foxes",
             "name": "Foxes",
-            "code": "FOX"
+            "code": "FOX",
+            "players": [
+              {
+                "num": "8",
+                "name": "Dee S."
+              },
+              {
+                "num": "13",
+                "name": "Pax W."
+              },
+              {
+                "num": "18",
+                "name": "Quin M."
+              },
+              {
+                "num": "24",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Kai M."
+              },
+              {
+                "num": "61",
+                "name": "Quin N."
+              },
+              {
+                "num": "80",
+                "name": "Val D."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
           },
           "home": {
             "id": "comets",
             "name": "Comets",
-            "code": "COM"
+            "code": "COM",
+            "players": [
+              {
+                "num": "1",
+                "name": "Amy P."
+              },
+              {
+                "num": "36",
+                "name": "Eli F."
+              },
+              {
+                "num": "51",
+                "name": "Pax F."
+              },
+              {
+                "num": "56",
+                "name": "Cal B."
+              },
+              {
+                "num": "61",
+                "name": "Ada M."
+              },
+              {
+                "num": "78",
+                "name": "Nell B."
+              },
+              {
+                "num": "90",
+                "name": "Cal P."
+              },
+              {
+                "num": "",
+                "name": "Ted L."
+              }
+            ]
           }
         }
       ]
@@ -443,12 +720,80 @@
           "away": {
             "id": "foxes",
             "name": "Foxes",
-            "code": "FOX"
+            "code": "FOX",
+            "players": [
+              {
+                "num": "8",
+                "name": "Dee S."
+              },
+              {
+                "num": "13",
+                "name": "Pax W."
+              },
+              {
+                "num": "18",
+                "name": "Quin M."
+              },
+              {
+                "num": "24",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Kai M."
+              },
+              {
+                "num": "61",
+                "name": "Quin N."
+              },
+              {
+                "num": "80",
+                "name": "Val D."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
           },
           "home": {
             "id": "rapids",
             "name": "Rapids",
-            "code": "RAP"
+            "code": "RAP",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "1",
+                "name": "Ada C."
+              },
+              {
+                "num": "25",
+                "name": "Max T."
+              },
+              {
+                "num": "42",
+                "name": "Mae T."
+              },
+              {
+                "num": "49",
+                "name": "Tam C."
+              },
+              {
+                "num": "57",
+                "name": "Eve L."
+              },
+              {
+                "num": "80",
+                "name": "Val J."
+              },
+              {
+                "num": "",
+                "name": "Eve B."
+              }
+            ]
           }
         },
         {
@@ -462,12 +807,80 @@
           "away": {
             "id": "pines",
             "name": "Pines",
-            "code": "PIN"
+            "code": "PIN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Joy N."
+              },
+              {
+                "num": "4",
+                "name": "Oz L."
+              },
+              {
+                "num": "29",
+                "name": "Gwen W."
+              },
+              {
+                "num": "59",
+                "name": "Mae F."
+              },
+              {
+                "num": "77",
+                "name": "Tam K."
+              },
+              {
+                "num": "78",
+                "name": "Finn F."
+              },
+              {
+                "num": "96",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Ola T."
+              }
+            ]
           },
           "home": {
             "id": "herons",
             "name": "Herons",
-            "code": "HER"
+            "code": "HER",
+            "players": [
+              {
+                "num": "10",
+                "name": "Noa F."
+              },
+              {
+                "num": "29",
+                "name": "Noa H."
+              },
+              {
+                "num": "41",
+                "name": "Jax D."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Jax F."
+              },
+              {
+                "num": "45",
+                "name": "Kai G."
+              },
+              {
+                "num": "72",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Ben E."
+              }
+            ]
           }
         }
       ]
@@ -487,12 +900,80 @@
           "away": {
             "id": "rapids",
             "name": "Rapids",
-            "code": "RAP"
+            "code": "RAP",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "1",
+                "name": "Ada C."
+              },
+              {
+                "num": "25",
+                "name": "Max T."
+              },
+              {
+                "num": "42",
+                "name": "Mae T."
+              },
+              {
+                "num": "49",
+                "name": "Tam C."
+              },
+              {
+                "num": "57",
+                "name": "Eve L."
+              },
+              {
+                "num": "80",
+                "name": "Val J."
+              },
+              {
+                "num": "",
+                "name": "Eve B."
+              }
+            ]
           },
           "home": {
             "id": "herons",
             "name": "Herons",
-            "code": "HER"
+            "code": "HER",
+            "players": [
+              {
+                "num": "10",
+                "name": "Noa F."
+              },
+              {
+                "num": "29",
+                "name": "Noa H."
+              },
+              {
+                "num": "41",
+                "name": "Jax D."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Jax F."
+              },
+              {
+                "num": "45",
+                "name": "Kai G."
+              },
+              {
+                "num": "72",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Ben E."
+              }
+            ]
           }
         }
       ]
@@ -512,12 +993,80 @@
           "away": {
             "id": "pines",
             "name": "Pines",
-            "code": "PIN"
+            "code": "PIN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Joy N."
+              },
+              {
+                "num": "4",
+                "name": "Oz L."
+              },
+              {
+                "num": "29",
+                "name": "Gwen W."
+              },
+              {
+                "num": "59",
+                "name": "Mae F."
+              },
+              {
+                "num": "77",
+                "name": "Tam K."
+              },
+              {
+                "num": "78",
+                "name": "Finn F."
+              },
+              {
+                "num": "96",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Ola T."
+              }
+            ]
           },
           "home": {
             "id": "comets",
             "name": "Comets",
-            "code": "COM"
+            "code": "COM",
+            "players": [
+              {
+                "num": "1",
+                "name": "Amy P."
+              },
+              {
+                "num": "36",
+                "name": "Eli F."
+              },
+              {
+                "num": "51",
+                "name": "Pax F."
+              },
+              {
+                "num": "56",
+                "name": "Cal B."
+              },
+              {
+                "num": "61",
+                "name": "Ada M."
+              },
+              {
+                "num": "78",
+                "name": "Nell B."
+              },
+              {
+                "num": "90",
+                "name": "Cal P."
+              },
+              {
+                "num": "",
+                "name": "Ted L."
+              }
+            ]
           }
         }
       ]
