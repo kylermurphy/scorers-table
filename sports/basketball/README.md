@@ -25,8 +25,8 @@ The entry page at `/enter/` (not linked from the site: bookmark it) draws this s
 type. Pick the game, then copy the paper in this order:
 
 1. **Players**, top to bottom as on the sheet: `#`, the player, the Here tick, the free-throw circles (tap once for
-   made, twice for missed), the foul and T boxes. A sub who is not in the player list: leave the player empty and type
-   their name in **Name, if not listed** (a draft only, until they are added to `players.yml`).
+   made, twice for missed), the foul and T boxes. A sub who is not in the player list: choose **Someone else…** and type
+   their name as written (a draft only, until they are added to `players.yml`).
 2. **Running score**: in each team's boxes, the scorer's jersey number beside the new total. Mark the four
    end-of-quarter lines under the totals they were drawn under.
 3. **Score boxes**: Q1 to Q4 as running totals, the OT box if there was overtime, and Final. A league that plays no
