@@ -126,7 +126,8 @@ sport_previews: true
 
 # --- Optional ----------------------------------------------------------------------------
 
-# Where the repository lives, for the score sheet entry page (a later stage).
+# Where the repository lives, for the score sheet entry page (/enter/): its "Save to GitHub" link opens a new file
+# there, and it lists the files already saved (a public repository). Without it the page saves by Copy and Download.
 # github: {repo: "my-league/website", branch: main}
 
 # The score sheet entry page (/enter/: unlisted, never on search engines). false leaves it out of the site.
