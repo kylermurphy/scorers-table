@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 from scripts.core.entry_data import prompt_text
 from scripts.core.problems import parse_yaml
@@ -42,10 +43,12 @@ def test_the_build_writes_the_entry_data_for_the_active_season(built):
     games = sorted(p.stem for p in (root / "data" / "sample-2026-27" / "games").glob("*.yml"))
     copies = {f"files/games/{g}.yml" for g in games}                                    # no drafts: not a demo
     assert set(files) == {"season.json", "sheet.json", "sport.json", "rules.js"} | copies   # the stub has no prompt.md
-    for g in games:
-        assert files[f"files/games/{g}.yml"] == (root / "data" / "sample-2026-27" / "games" / f"{g}.yml").read_text(
-            encoding="utf-8")
     season = json.loads(files["season.json"])
+    for g in games:                                     # the copy: the same data, without who kept and checked it
+        original = parse_yaml((root / "data" / "sample-2026-27" / "games" / f"{g}.yml").read_text(encoding="utf-8"))
+        lost = [k for k in ("scorekeeper", "checked_by") if original.pop(k, None)]
+        assert "checked_by" in lost and season["stripped"][f"games/{g}"] == lost
+        assert parse_yaml(files[f"files/games/{g}.yml"]) == original
     assert season["season"] == {"id": "sample-2026-27", "label": season["season"]["label"], "folder": "data/sample-2026-27",
                                 "sample": True, "today": "2026-11-20"}
     assert season["sport"] == {"id": "stub", "name": "Stub"}
@@ -63,6 +66,29 @@ def test_the_build_writes_the_entry_data_for_the_active_season(built):
     assert json.loads(files["sheet.json"]) == resolve(spec, {"periods": 2, "overtime": "none"})
     assert json.loads(files["sport.json"])["words"]["period"]["one"] == "Half"
     assert files["rules.js"] == (ROOT / "sports" / "stub" / "rules.js").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("sport", ["basketball", "curling", "hockey", "slopitch"])
+def test_a_public_copy_of_every_sports_game_keeps_all_but_the_names(sport, tmp_path):
+    """Every shared test case that is a game file: the copy reads back to the same data, types included, without the
+    keys; the file itself is not touched."""
+    from scripts.core.entry_data import public_copy
+    seen = 0
+    for fixture in sorted((ROOT / "sports" / sport / "fixtures").rglob("*.yml")):
+        raw = parse_yaml(fixture.read_text(encoding="utf-8"))
+        game = raw.get("file", raw) if isinstance(raw, dict) else None
+        if not isinstance(game, dict) or "sheet" not in game:
+            continue
+        path = tmp_path / "game.yml"
+        text = "# kept by Zed Q.\n" + yaml.safe_dump({**game, "scorekeeper": "Zed Q.", "checked_by": "Zed Q."}, sort_keys=False)
+        path.write_text(text, encoding="utf-8")
+        copy, lost = public_copy(path)
+        assert lost == ["scorekeeper", "checked_by"] and path.read_text(encoding="utf-8") == text
+        assert "Zed" not in copy and "scorekeeper" not in copy and "checked_by" not in copy
+        expected = {k: v for k, v in parse_yaml(text).items() if k not in ("scorekeeper", "checked_by")}
+        assert repr(parse_yaml(copy)) == repr(expected), fixture.name
+        seen += 1
+    assert seen
 
 
 def test_entry_page_false_writes_none_and_removes_an_old_copy(tmp_path):

@@ -374,6 +374,37 @@ def test_with_github_a_filed_game_falls_back_to_the_builds_copy_when_github_does
     assert "sheet:" in page.evaluate("ST.entryPage.text()")
 
 
+def test_a_copy_without_the_names_says_so_and_asks_for_them_before_a_final_save(served, page):
+    site, _ = served
+    built = json.loads((site.out / "enter" / "data" / "season.json").read_text(encoding="utf-8"))
+    filed = sorted(built["files"]["games"])[0]
+    lost = built["stripped"][f"games/{filed}"]
+    assert "checked_by" in lost
+    _season_as(page, site, stripped={f"games/{filed}": ["scorekeeper", "checked_by"]})
+    page.goto(f"{page.origin}/enter/?game={filed}")                  # GitHub is aborted here: the build's copy
+    page.wait_for_selector(".st-entry-section[data-section]")
+    page.errors[:] = [e for e in page.errors if "ERR_FAILED" not in e]
+    assert "checked_by" not in page.evaluate("ST.entryPage.text()")
+    page.click("[data-bar-save]")
+    note = page.inner_text("[data-save-left-out]")
+    assert "Scorekeeper" in note and "Checked against the paper by" in note and "left out" in note
+    assert page.locator("[data-save-final]").is_disabled()
+    page.click("[data-save-close]")
+    page.fill("#entry-checked-by", "Pat S.")
+    settle(page)
+    page.goto(f"{page.origin}/enter/")                                # unsaved work remembers what was left out
+    page.wait_for_selector("[data-local]:not([hidden])")
+    page.click("[data-local-list] button")
+    page.click("[data-bar-save]")
+    assert "Checked" not in page.inner_text("[data-save-left-out]")
+    assert page.locator("[data-save-final]").is_disabled()           # the scorekeeper is still to be given
+    page.click("[data-save-close]")
+    page.fill("#entry-scorekeeper", "Lee M.")
+    settle(page)
+    page.click("[data-bar-save]")
+    assert page.query_selector("[data-save-left-out]") is None and page.locator("[data-save-final]").is_enabled()
+
+
 def test_a_message_under_a_section_or_a_box_is_a_whole_sentence(page):
     """The rules write messages to follow their path ("players.home: is empty. ..."); on the page, where the path is
     not shown, a message gets its subject."""

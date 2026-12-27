@@ -20,20 +20,23 @@ For the active season (the sample season while `sample_data: true`):
     sport.json    the sport's sport.yml as the build reads it (defaults filled in): what ctx.sport is to the rules
     rules.js      a copy of sports/<id>/rules.js                                                  [when there is one]
     prompt.txt    the chat prompt: sports/<id>/prompt.md inside docs/entry-prompt.md          [when there is a prompt.md]
-    files/games/<game_id>.yml   a copy of every finished game file, as written, so `?game=<id>` of a filed game opens
+    files/games/<game_id>.yml   a public copy of every finished game file, so `?game=<id>` of a filed game opens
                   it without GitHub (a league with no `github:`, a private repository, offline from GitHub)
     files/drafts/<game_id>.yml  a copy of every draft: in a sport demo only (made-up data). A real league's drafts
                   are not on the site (they are unchecked and may name someone not yet in players.yml): the page
                   reads them from GitHub (a public repository with `github:` set), or says to download one
+
+A public copy is the file's data written out again (so its comments are not in it) without PRIVATE_KEYS: who kept and
+who checked the sheet. season.json's `stripped` ({"games/<game_id>": [the keys that copy lost]}) tells the page, which
+asks for them again before it saves such a game as final.
 
 The prompt: docs/entry-prompt.md (the shared beginning and end; from the repository root, else this template's) holds
 the line `{{sport}}` where the sport's own prompt goes; in either file `{{options.<name>}}` is replaced by the league's
 value of that option and `{{sport_name}}` by the sport's name. Without docs/entry-prompt.md the sport's prompt is used
 alone. Nothing about the league goes into it but those option values.
 
-Nothing here is new to the public but two "First L." names per game, who kept and who checked the sheet (in the game
-file copies): the same names and numbers are on the site's pages already. A real league's draft is only read for its
-number of flags; a draft that cannot be read never stops the build.
+Nothing here is new to the public: the names and numbers are on the site's pages already. A real league's draft is only
+read for its number of flags; a draft that cannot be read never stops the build.
 """
 from __future__ import annotations
 
@@ -41,6 +44,8 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 from scripts.core.loader import LoadedData, ScheduleRow
 from scripts.core.model import League, Problem
@@ -50,6 +55,7 @@ from scripts.core.sports import REPO_ROOT, SIDES_ORDER
 
 FOLDER = Path("enter") / "data"
 PROMPT_FRAME = Path("docs") / "entry-prompt.md"
+PRIVATE_KEYS = ("scorekeeper", "checked_by")        # game file keys a public copy never carries
 _PLACEHOLDER_RE = re.compile(r"\{\{\s*(sport|sport_name|options\.[a-z][a-z0-9_]*)\s*\}\}")
 
 
@@ -72,6 +78,16 @@ def _drafts(folder: Path) -> list[dict]:
         flags = len(review) if isinstance(review, list) else (0 if not problems and isinstance(raw, dict) else None)
         out.append({"id": path.stem, "flags": flags})
     return out
+
+
+def public_copy(path: Path) -> tuple[str, list[str]] | None:
+    """A game file as the site publishes it, and the PRIVATE_KEYS it lost; None for a file that cannot be read."""
+    raw, problems = read_yaml(path, path.name)
+    if problems or not isinstance(raw, dict):
+        return None
+    lost = [k for k in PRIVATE_KEYS if raw.get(k) not in (None, "")]
+    public = {k: v for k, v in raw.items() if k not in PRIVATE_KEYS}
+    return yaml.safe_dump(public, sort_keys=False, allow_unicode=True, default_flow_style=None, width=100), lost
 
 
 def prompt_text(sport_folder: Path, root: Path, options: dict, sport_name: str) -> str | None:
@@ -110,6 +126,18 @@ def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path 
     if league.github and not demo:
         github = {"repo": league.github["repo"], "branch": league.github.get("branch") or "main"}
     prompt = prompt_text(sport.folder, root, settings.rules, sport.name)
+    copies: dict[str, str] = {}
+    stripped: dict[str, list[str]] = {}
+    paths = [season_folder / "games" / f"{g}.yml" for g in sorted(loaded.games)]
+    if demo and (season_folder / "drafts").is_dir():
+        paths += sorted((season_folder / "drafts").glob("*.yml"))
+    for path in paths:
+        copy = public_copy(path) if path.is_file() else None
+        if copy is not None:
+            name = f"{path.parent.name}/{path.stem}"
+            copies[f"files/{name}.yml"] = copy[0]
+            if copy[1]:
+                stripped[name] = copy[1]
     files["season.json"] = _json({
         "season": {"id": season.id, "label": season.label, "folder": f"data/{season.id}", "sample": season.sample,
                    "today": loaded.today.isoformat()},
@@ -124,6 +152,7 @@ def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path 
         "schedule": [_row(r) for r in loaded.schedule],
         "files": {"games": sorted(loaded.games), "drafts": _drafts(season_folder),
                   "copies": ["games", "drafts"] if demo else ["games"]},
+        "stripped": stripped,
         "github": github,
         "demo": demo,
         "prompt": prompt is not None,
@@ -136,11 +165,5 @@ def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path 
         files["rules.js"] = rules_js.read_text(encoding="utf-8")
     if prompt is not None:
         files["prompt.txt"] = prompt
-    for game_id in sorted(loaded.games):
-        path = season_folder / "games" / f"{game_id}.yml"
-        if path.is_file():
-            files[f"files/games/{game_id}.yml"] = path.read_text(encoding="utf-8")
-    if demo and (season_folder / "drafts").is_dir():
-        for path in sorted((season_folder / "drafts").glob("*.yml")):
-            files[f"files/drafts/{path.name}"] = path.read_text(encoding="utf-8")
+    files.update(copies)
     return files, problems

@@ -166,6 +166,9 @@ The start screen does not list finished games.
 Open `/enter/?game=<game id>`. A public repository with `github:` set gives the newest file, from GitHub; otherwise
 the page opens the copy of the file the site was last built with (the same file, unless someone changed it since).
 
+That public copy leaves out **Scorekeeper** and **Checked against the paper by**, so those boxes are empty and the save
+panel says so. Fill them in again before saving as final (the file in the repository still has the names).
+
 A draft opens from **Drafts to finish** (or with `?game=`) when `github:` is set and the repository is public.
 Otherwise (a private repository, or no `github:`) the page says what to do: on github.com, open the draft in
 `data/<season>/drafts/`, download it, and use **Choose a file** on the start screen.

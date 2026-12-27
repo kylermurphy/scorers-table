@@ -414,8 +414,8 @@ For the person using the page: [`entry.md`](entry.md).
    misread sheets, which is why a pasted answer is always a draft.
 2. **Drafts without `github:`, or in a private repository**, are not copied onto the site (they are unchecked and
    may name someone not yet in `players.yml`), so the page says to download one from GitHub and choose the file.
-   Finished games open by `?game=<id>` from the site's own copy (`enter/data/files/games/`), which also puts who kept
-   and checked each sheet ("First L.") on the site, where no page shows it. The demos copy their drafts too.
+   Finished games open by `?game=<id>` from the site's own copy (`enter/data/files/games/`), which leaves out who kept
+   and checked the sheet. The demos copy their drafts too.
 3. **The running score is a long scroll** on a phone (basketball, 50 boxes a block, for each team).
 4. **Choosing a player does not fill in the jersey number.**
 5. **Printable score sheets** from the same `sheet.yml`, and a second paper form for a league that keeps its own

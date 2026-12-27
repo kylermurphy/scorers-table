@@ -279,8 +279,8 @@
     get(id) {
       try { return JSON.parse(localStorage.getItem(storeKey(id)) || "null"); } catch (e) { return null; }
     },
-    set(id, text) {
-      try { localStorage.setItem(storeKey(id), JSON.stringify({ saved: new Date().toISOString(), text })); } catch (e) { /* full or off */ }
+    set(id, text, leftOut) {
+      try { localStorage.setItem(storeKey(id), JSON.stringify({ saved: new Date().toISOString(), text, leftOut })); } catch (e) { /* full or off */ }
     },
     drop(id) { try { localStorage.removeItem(storeKey(id)); } catch (e) { /* off */ } },
     all() {
@@ -291,7 +291,7 @@
           const k = localStorage.key(i);
           if (k && k.startsWith(prefix)) {
             const v = JSON.parse(localStorage.getItem(k) || "null");
-            if (v && typeof v.text === "string") out.push({ id: k.slice(prefix.length), saved: v.saved, text: v.text });
+            if (v && typeof v.text === "string") out.push({ id: k.slice(prefix.length), saved: v.saved, text: v.text, leftOut: v.leftOut });
           }
         }
       } catch (e) { /* storage off */ }
@@ -384,13 +384,22 @@
     (folder === "games" ? S.season.files.games.includes(id) : S.season.files.drafts.some((d) => d.id === id));
   const canOpen = (folder, id) => fromGithub() || hasCopy(folder, id);
 
-  /** A game file: from raw.githubusercontent.com (a public repository: the newest), else the build's copy. */
+  /** The build's public copies leave out who kept and who checked a sheet (season.json `stripped`). The labels of
+      those envelope boxes: */
+  const LEFT_OUT = { scorekeeper: "Scorekeeper", checked_by: "Checked against the paper by" };
+  /** The keys a game must be given again: left out of the copy it was opened from, and still empty. */
+  const stillLeftOut = () => (S.origin.leftOut || []).filter((k) => !S.file.has(k));
+
+  /** A game file as {text, leftOut}: from raw.githubusercontent.com (a public repository: the newest, whole), else the
+      build's copy. */
   function fetchFile(folder, id) {
-    const copy = () => getText(`${S.base}data/files/${folder}/${encodeURIComponent(id)}.yml`);
+    const copy = () => getText(`${S.base}data/files/${folder}/${encodeURIComponent(id)}.yml`)
+      .then((text) => ({ text, leftOut: (S.season.stripped || {})[`${folder}/${id}`] || [] }));
     if (!fromGithub()) return hasCopy(folder, id) ? copy() : Promise.reject(new Error("no copy on the site"));
     const gh = S.season.github;
     return getText(`https://raw.githubusercontent.com/${gh.repo}/${encodeURIComponent(gh.branch)}/` +
-      `${S.season.season.folder}/${folder}/${id}.yml`).catch((e) => (hasCopy(folder, id) ? copy() : Promise.reject(e)));
+      `${S.season.season.folder}/${folder}/${id}.yml`).then((text) => ({ text, leftOut: [] }),
+      (e) => (hasCopy(folder, id) ? copy() : Promise.reject(e)));
   }
 
   /** What to do with a draft or game the page cannot open itself (no `github:`, or not in the build's copies). */
@@ -531,11 +540,11 @@
 
   function openStored(folder, id) {
     status(fromGithub() ? "Reading the file from GitHub…" : "Reading the file…");
-    fetchFile(folder, id).then((text) => {
+    fetchFile(folder, id).then(({ text, leftOut }) => {
       status("");
       const { data, problems } = C.readYaml(text);
       if (problems.length || !isMap(data)) throw new Error(problems.length ? problems[0].message : "not a game file");
-      open(data, { folder, label: folder === "drafts" ? "The draft" : "The game file" });
+      open(data, { folder, label: folder === "drafts" ? "The draft" : "The game file", leftOut });
     }).catch((e) => {
       status("");
       showStart();
@@ -549,7 +558,7 @@
   function openLocal(item) {
     const { data, problems } = C.readYaml(item.text);
     if (problems.length || !isMap(data)) { startMessage("That unsaved copy can no longer be read."); return; }
-    open(data, { folder: folderOf(item.id), label: "Your unsaved work", local: true });
+    open(data, { folder: folderOf(item.id), label: "Your unsaved work", local: true, leftOut: item.leftOut });
   }
 
   /** A file chosen or dropped, or pasted text: a game file, or a chat answer (always a draft then). */
@@ -604,7 +613,7 @@
     if (saved && saved.text !== dumpFile(file)) {
       resume.hidden = false;
       $("[data-resume-text]").textContent = `This device has unsaved work on this game from ${when(saved.saved)}.`;
-      $("[data-resume-use]").onclick = () => openLocal({ id, saved: saved.saved, text: saved.text });
+      $("[data-resume-use]").onclick = () => openLocal({ id, saved: saved.saved, text: saved.text, leftOut: saved.leftOut });
       $("[data-resume-drop]").onclick = () => { store.drop(id); resume.hidden = true; };
     }
     renderWork();
@@ -1144,7 +1153,7 @@
     updateBar();
     if (!immediate || S.origin.pasted || S.origin.local) {
       const id = fileId();
-      if (id) store.set(id, dumpFile(S.file));
+      if (id) store.set(id, dumpFile(S.file), S.origin.leftOut);
     }
     announce();
   }
@@ -1549,10 +1558,18 @@
     const flags = flagsOf().length;
     const blockers = [];
     for (const p of S.final.problems) blockers.push(`${describeWhere(p.at) || p.at}: ${p.message}`);
+    const leftOut = stillLeftOut();
+    if (leftOut.includes("scorekeeper")) blockers.push("Fill in Scorekeeper again: the game file has a name, which the public copy leaves out.");
     if (!S.file.has("checked_by") && !S.final.problems.some((p) => p.at === "checked_by")) blockers.push("Fill in Checked by (First L.): who checked the file against the paper.");
     if (flags) blockers.push(`Clear the ${flags === 1 ? "flag" : `${flags} flags`}: check each flagged box, then Clear.`);
     const finalOk = !blockers.length && !!id;
     body.appendChild(h("p", { class: "st-note", text: "A draft can be saved any time: the site never reads drafts. A final file is what the site shows." }));
+    if (leftOut.length) {
+      body.appendChild(h("p", { class: "st-entry-save__why", "data-save-left-out": "",
+        text: `${leftOut.map((k) => `“${LEFT_OUT[k]}”`).join(" and ")} ${leftOut.length === 1 ? "was" : "were"} left out of ` +
+          "the public copy this game was opened from. Fill " + (leftOut.length === 1 ? "it" : "them") +
+          " in again, or the file you save will not have " + (leftOut.length === 1 ? "that name." : "those names.") }));
+    }
     if (!finalOk) {
       body.appendChild(h("p", { class: "st-entry-save__why", text: "To save as final:" }));
       body.appendChild(h("ul", { class: "st-entry-save__blockers" }, blockers.slice(0, 8).map((b) => h("li", { text: b })),

@@ -223,6 +223,10 @@ sheet:
 | `notes` | Optional. Shown on the game page: `notes: [{text: "Started ten minutes late."}]`. |
 | `sheet` | The sport's boxes. Sides are always `home` and `away`, never team ids. |
 
+No page shows `scorekeeper` or `checked_by`. The entry page's public copies of finished games
+(`enter/data/files/games/`) leave both out, and comments too. `notes` are public: don't name anyone there you would not
+put on the site.
+
 Only files in `games/` count. If a file in `games/` has an error, the whole build stops, so a half-finished
 file does not belong there.
 
