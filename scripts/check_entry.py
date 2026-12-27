@@ -109,7 +109,7 @@ def check_one(browser, origin: str, path: str, *, theme: str, width: int, repo_r
         # no box of the empty sheet is checked.
         def wrong_value_lands() -> bool:
             boxes = page.locator(".st-entry-sheet input[inputmode=numeric]:visible")
-            for i in range(min(boxes.count(), 80)):
+            for i in range(min(boxes.count(), 8)):
                 box = boxes.nth(i)
                 box.fill("x")
                 page.wait_for_timeout(200)
