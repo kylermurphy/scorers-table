@@ -11,7 +11,7 @@ For each entry page that has a sheet (enter/data/sheet.json), in light and dark 
   * it carries the noindex tag, and with JavaScript off it says it needs JavaScript;
   * an empty game opens (the first schedule game with no file, by ?game=; in a demo, where every played game has its
     file, the first game the start screen's schedule list offers), its sections are drawn, a box takes the number keyboard,
-    a wrong value shows a problem on its box (aria-invalid, the message tied to it) and in the list at the top;
+    a wrong value ("x" in the first number box the rules check) shows a problem on that box (aria-invalid, the message tied to it) and in the list at the top;
   * no sideways page scroll, every button, link, box and list at least 44 px, text contrast (the sweep's checks);
   * the sport's clean paste fixture (sports/<id>/fixtures/paste/clean.txt) opens as a draft with no error (the page
     is given the fixture's own league, paste/context.yml, in place of season.json);
@@ -104,7 +104,25 @@ def check_one(browser, origin: str, path: str, *, theme: str, width: int, repo_r
         first = page.locator(".st-entry-sheet input[inputmode=numeric]").first
         if first.get_attribute("inputmode") != "numeric":
             found.append("keyboard: the first box does not ask for the number keyboard")
-        first.fill("x")
+        # a wrong value in a box: the first visible number box that the rules check on this sheet must get the
+        # problem on itself. Basketball checks nothing else before a roster row exists, so a row is added first when
+        # no box of the empty sheet is checked.
+        def wrong_value_lands() -> bool:
+            boxes = page.locator(".st-entry-sheet input[inputmode=numeric]:visible")
+            for i in range(min(boxes.count(), 80)):
+                box = boxes.nth(i)
+                box.fill("x")
+                page.wait_for_timeout(200)
+                if box.get_attribute("aria-invalid") == "true":
+                    return True
+                box.fill("")
+            return False
+        if not wrong_value_lands():
+            add = page.locator(".st-entry-sheet [data-add-row]:visible")
+            if add.count():
+                add.first.click()
+            if not wrong_value_lands():
+                found.append("problems: no number box showed a problem on itself after typing 'x'")
         page.wait_for_selector("#entry-problems a")
         untied = page.evaluate("""() => [...document.querySelectorAll('.st-entry-sheet [aria-invalid=true]')].filter(i => {
           const m = document.getElementById(i.getAttribute('aria-describedby') || ''); return !m || !m.textContent; }).length""")
