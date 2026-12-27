@@ -399,3 +399,7 @@ None of these breaks a page. Details: [`docs/qa/layouts.md`](qa/layouts.md).
 3. **An empty season in the Scoreboard layout** looks sparse: a placeholder line under each heading.
 4. **Text over a gradient or image is not contrast-measured** by the sweep (header and title text, line score cells
    and others; the report lists them), so it is checked only by eye.
+5. **Minor wraps seen on the contact sheets** (Slo-pitch and Scoreboard layouts): "Diamond 1" can break over two
+   lines, and a long team name in a Home header can leave one word alone.
+6. **Team, player and archive pages were not looked at by eye**: the sweep checks them by machine but only
+   screenshots Home, Schedule, Stats and a game.
