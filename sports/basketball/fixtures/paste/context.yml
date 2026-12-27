@@ -1,0 +1,17 @@
+# Made-up teams, players and games for the paste fixtures.
+options: {overtime: overtime, foul_limit: 5}
+teams:
+  - {id: rapids, name: Rapids, code: RAP}
+  - {id: pines, name: Pines, code: PIN}
+players:
+  - {id: dave-m, name: Dave M., team: rapids, number: "23"}
+  - {id: greg-t, name: Greg T., team: rapids, number: "11"}
+  - {id: al-b, name: Al B., team: rapids, number: "5"}
+  - {id: mike-r, name: Mike R., team: pines, number: "7"}
+  - {id: jim-f, name: Jim F., team: pines, number: "12"}
+  - {id: chris-b, name: Chris B., team: pines, number: "4"}
+  - {id: chris-b-2, name: Chris B., team: null, number: "14", sub: true}
+  - {id: sam-p, name: Sam P., team: null, number: "8", sub: true}
+schedule:
+  - {game_id: 2026-11-05-1, date: 2026-11-05, home: rapids, away: pines, type: regular}
+  - {game_id: 2026-11-12-1, date: 2026-11-12, home: rapids, away: pines, type: regular}

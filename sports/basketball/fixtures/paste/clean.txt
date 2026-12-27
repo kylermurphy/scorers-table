@@ -1,0 +1,32 @@
+I straightened the photo and read one section at a time. Both rosters and the running score are clear; the Notes box
+is empty. The only thing I settled by the arithmetic is flagged.
+
+```yaml
+date: 2026-11-05
+status: draft
+home: RAPIDS
+away: pines
+scorekeeper: Pat S.
+sheet:
+  players:
+    home:
+      - {name: Dave M., num: 23, here: true, ft: MX, fouls: 2}
+      - {name: Greg T., num: 11, here: true}
+      - {name: Al B., num: 5, here: false}
+    away:
+      - {name: Mike R., num: 7, here: true, fouls: 1, tech: 1}
+      - {name: Sam P., num: 8, here: true}
+  running:
+    home: {2: 23, 4: 11, 5: 23, 7: 23}
+    away: {3: 7, 5: 8}
+  lines:
+    home: [2, 4, 5, 7]
+    away: [3, 3, 3, 5]
+  boxes:
+    home: {q1: 2, q2: 4, q3: 5, q4: 7, ot: null, final: 7}
+    away: {q1: 3, q2: 3, q3: 3, q4: 5, ot: null, final: 5}
+review:
+  - {at: sheet.running.home.5, note: "1 or 7? Looks like 1"}
+```
+
+Everything else is as written.

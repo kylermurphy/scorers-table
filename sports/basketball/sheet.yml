@@ -1,0 +1,55 @@
+# sports/basketball/sheet.yml: the basketball score sheet, box by box (the README's "The boxes", as data). The entry
+# page draws it, the PDF stage will print it (docs/stage-7-spec.md, section 2). Whether a value is right is
+# rules.py's (and rules.js's) business, not this file's.
+form: {code: ST-BB1, title: Basketball score sheet}
+blocks: [players, running, lines, boxes, notes]
+sections:
+  - id: players
+    kind: rows
+    path: players
+    label: Players
+    help: "The roster rows, top to bottom. Tick Here for those who played. A sub who is not listed goes in the Name box."
+    count: 15
+    style: flow
+    add: Add a player
+    columns:
+      - {key: num, input: jersey, label: "#", size: 2}
+      - {key: player, input: player, label: Player, size: 14}
+      - {key: name, input: text, label: "Name, if not listed", short: Name, max: 20, size: 14}
+      - {key: here, input: tick, label: Here}
+      - {key: ft, input: marks, label: Free throws, short: FT, count: 20, symbols: {M: made, X: missed}, omit: ""}
+      - {key: fouls, input: tally, label: Fouls, count: {option: foul_limit}, omit: 0}
+      - {key: tech, input: tally, label: Technical fouls, short: T, count: 2, omit: 0}
+  - id: running
+    kind: running
+    path: running
+    label: Running score
+    help: "Each box is the team's new total; write the scorer's jersey number in it."
+    to: 250
+    value: {input: jersey, size: 2}
+    markers: {path: lines, label: End of quarter, count: 4, labels: [Q1, Q2, Q3, Q4]}
+  - id: boxes
+    kind: record
+    path: boxes
+    label: Score boxes
+    help: "The running total at the end of each quarter, as written, then the Final."
+    fields:
+      - {key: q1, input: count, label: Q1, size: 3}
+      - {key: q2, input: count, label: Q2, size: 3}
+      - {key: q3, input: count, label: Q3, size: 3}
+      - {key: q4, input: count, label: Q4, size: 3}
+      - {key: ot, input: count, label: OT, size: 3}
+      - {key: final, input: count, label: Final, size: 3}
+  - id: notes
+    kind: log
+    path: notes
+    label: Notes
+    help: "Flagrant fouls, and anything else worth writing down."
+    count: 20
+    add: Add a note
+    columns:
+      - {key: side, input: side, label: Team}
+      - {key: num, input: jersey, label: "#", size: 2}
+      - {key: q, input: choice, values: [1, 2, 3, 4, OT], label: Quarter, short: Q}
+      - {key: kind, input: choice, values: [flagrant, note], label: Kind}
+      - {key: text, input: text, label: Note, max: 80, size: 20}

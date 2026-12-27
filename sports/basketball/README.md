@@ -9,6 +9,7 @@ This page is for whoever types the game files. How the files fit into a season i
 is the `sheet:` part. The checks live in `rules.py`; `fixtures/` holds one game for every check below, and the
 JavaScript copy of the rules (for the entry page) is tested against the same files.
 
+- [Entering a game](#entering-a-game)
 - [The game file](#the-game-file)
 - [The boxes](#the-boxes)
 - [How the numbers come from it](#how-the-numbers-come-from-it)
@@ -17,6 +18,30 @@ JavaScript copy of the rules (for the entry page) is tested against the same fil
 - [Settings the league may change](#settings-the-league-may-change)
 - [The Masters preset](#the-masters-preset)
 - [What the site shows](#what-the-site-shows)
+
+## Entering a game
+
+The entry page at `/enter/` (not linked from the site: bookmark it) draws this sheet box by box and checks it as you
+type. Pick the game, then copy the paper in this order:
+
+1. **Players**, top to bottom as on the sheet: `#`, the player, the Here tick, the free-throw circles (tap once for
+   made, twice for missed), the foul and T boxes. A sub who is not in the player list: leave the player empty and type
+   their name in **Name, if not listed** (a draft only, until they are added to `players.yml`).
+2. **Running score**: in each team's boxes, the scorer's jersey number beside the new total. Mark the four
+   end-of-quarter lines under the totals they were drawn under.
+3. **Score boxes**: Q1 to Q4 as running totals, the OT box if there was overtime, and Final. A league that plays no
+   overtime leaves OT empty.
+4. **Notes**: flagrant fouls (and slash the player's foul box too).
+
+Fix or flag every error the page shows. Save as a draft whenever you like; save as final once nothing is wrong and
+`checked_by` is filled in. A forfeit has no sheet: use the Forfeit button.
+
+**From a photo, with a chat assistant.** Press **Copy the prompt**, attach close-up photos of the two rosters, the
+running score and the score boxes, send, and paste the whole answer back into the page. It opens as a draft with the
+boxes to check flagged. Check them against the paper before you save it as final. The prompt is
+`prompt.md`; it holds nothing about your league.
+
+You can also write the file by hand, as below.
 
 ## The game file
 

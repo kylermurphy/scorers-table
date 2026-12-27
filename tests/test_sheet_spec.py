@@ -24,7 +24,7 @@ from scripts.core.sports import SPORTS_ROOT, discover_sports, load_sport
 
 # Sports whose sheet.yml comes with their own stage 7 package. Take a sport off this list when its sheet.yml lands
 # (the test below fails until then, so the list cannot go stale).
-SHEET_PENDING = {"basketball", "curling", "hockey", "slopitch"}
+SHEET_PENDING = {"curling", "hockey", "slopitch"}
 
 SPORTS = discover_sports(SPORTS_ROOT)
 WITH_SHEET = [s for s in SPORTS if (SPORTS_ROOT / s / "sheet.yml").is_file()]
