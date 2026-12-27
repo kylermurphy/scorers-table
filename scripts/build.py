@@ -129,7 +129,7 @@ def build(args: argparse.Namespace) -> int:
                                 sport_previews=banner_links)
         problems = problems + found
     if league.entry_page and not (plain and league.landing_page) and not has_errors(problems):
-        output.entry, found = entry_files(league, data, root=root, data_dir=data_dir)   # enter/data/ (stage 7)
+        output.entry, found = entry_files(league, data, root=root, data_dir=data_dir, demo=bool(sport_preview))   # enter/data/ (stage 7)
         problems = problems + found
     if words is not None and not has_errors(problems) and not args.check:      # each demo league, about 2 s each
         page, found = landing.build_page(league, words, root, today=today)

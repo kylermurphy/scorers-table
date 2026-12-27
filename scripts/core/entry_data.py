@@ -12,7 +12,9 @@ For the active season (the sample season while `sample_data: true`):
                   number, sub, position) and the schedule rows (game_id, date, time, surface, venue, home, away, type,
                   round, week, status, teams_known); the files there are (`games`: the game ids of games/,
                   `drafts`: [{id, flags}], flags being the length of the draft's `review:` list, or null when the draft
-                  cannot be read); `github` ({repo, branch}) from league.yml, or null
+                  cannot be read); `github` ({repo, branch}) from league.yml, or null; `demo`: true in a sport demo
+                  (/<sport>/enter/, the "try it" page: Copy and Download only, never GitHub); `prompt`: whether
+                  prompt.txt is written
     sheet.json    sports/<id>/sheet.yml resolved for those options (scripts/core/sheet_spec.py)   [when there is one]
     sport.json    the sport's sport.yml as the build reads it (defaults filled in): what ctx.sport is to the rules
     rules.js      a copy of sports/<id>/rules.js                                                  [when there is one]
@@ -85,7 +87,7 @@ def prompt_text(sport_folder: Path, root: Path, options: dict, sport_name: str) 
     return _PLACEHOLDER_RE.sub(fill, text).rstrip("\n") + "\n"
 
 
-def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path | None = None
+def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path | None = None, demo: bool = False
                 ) -> tuple[dict[str, str], list[Problem]]:
     """The files of enter/data/ for the active season ({name: text}), and the problems of sheet.yml."""
     sport = league.sport_def
@@ -98,8 +100,9 @@ def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path 
         return {}, problems
     season_folder = Path(data_dir or Path(root) / "data") / season.id
     github = None
-    if league.github:
+    if league.github and not demo:
         github = {"repo": league.github["repo"], "branch": league.github.get("branch") or "main"}
+    prompt = prompt_text(sport.folder, root, settings.rules, sport.name)
     files["season.json"] = _json({
         "season": {"id": season.id, "label": season.label, "folder": f"data/{season.id}", "sample": season.sample,
                    "today": loaded.today.isoformat()},
@@ -114,6 +117,8 @@ def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path 
         "schedule": [_row(r) for r in loaded.schedule],
         "files": {"games": sorted(loaded.games), "drafts": _drafts(season_folder)},
         "github": github,
+        "demo": demo,
+        "prompt": prompt is not None,
     })
     if sheet is not None:
         files["sheet.json"] = _json(resolve(sheet, settings.rules))
@@ -121,7 +126,6 @@ def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path 
     rules_js = sport.folder / "rules.js"
     if rules_js.is_file():
         files["rules.js"] = rules_js.read_text(encoding="utf-8")
-    prompt = prompt_text(sport.folder, root, settings.rules, sport.name)
     if prompt is not None:
         files["prompt.txt"] = prompt
     return files, problems

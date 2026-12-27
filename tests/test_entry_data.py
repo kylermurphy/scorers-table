@@ -65,8 +65,24 @@ def test_entry_page_false_writes_none_and_removes_an_old_copy(tmp_path):
     assert run(root, out)[0] == 0 and entry(out)
     text = (root / "league.yml").read_text(encoding="utf-8")
     (root / "league.yml").write_text(text + "\nentry_page: false\n", encoding="utf-8")
+    assert (out / "enter" / "index.html").read_text(encoding="utf-8").startswith('---\nlayout: "entry"')
     assert run(root, out)[0] == 0
-    assert not (out / "enter" / "data").exists()
+    assert not (out / "enter").exists()                    # neither the page nor its data
+
+
+def test_the_demo_try_it_page_never_names_github(tmp_path):
+    from scripts.core.config import load_league
+    from scripts.core.entry_data import entry_files
+    from scripts.core.loader import load_data
+    root = make_repo(tmp_path)
+    text = (root / "league.yml").read_text(encoding="utf-8")
+    (root / "league.yml").write_text(text + '\ngithub: {repo: "a-league/site"}\n', encoding="utf-8")
+    league, problems = load_league(root / "league.yml", sports_root=root / "sports", root=root)
+    data = load_data(root, league, league.sport_def)
+    for demo, github in ((False, {"repo": "a-league/site", "branch": "main"}), (True, None)):
+        files, _ = entry_files(league, data, root=root, demo=demo)
+        season = json.loads(files["season.json"])
+        assert season["demo"] is demo and season["github"] == github and season["prompt"] is False
 
 
 def test_a_landing_page_root_has_no_entry_data_but_check_mode_writes_nothing_at_all(tmp_path):

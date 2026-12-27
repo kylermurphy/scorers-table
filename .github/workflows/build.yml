@@ -201,6 +201,13 @@ jobs:
         if: github.event_name != 'schedule'
         run: python scripts/sweep_layouts.py --built _site --checks overflow,requests --widths 360
 
+      # The score sheet entry page of each demo (/<sport>/enter/) in Chromium: open a game, type, see a problem on its
+      # box, paste a clean chat answer, the save panel, 360 and 390 px in both themes, JavaScript off. A sport whose
+      # sheet.yml is not written yet is skipped. Skipped at night with the Chromium install it needs.
+      - name: Check the entry pages
+        if: github.event_name != 'schedule'
+        run: python scripts/check_entry.py
+
       # 9. Main only: hand the built site to the deploy job.
       - name: Upload the site
         if: env.ON_MAIN == 'true'

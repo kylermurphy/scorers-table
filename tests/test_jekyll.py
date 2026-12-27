@@ -328,8 +328,12 @@ def test_nothing_is_loaded_from_another_site(site):
             assert is_local(link.get("href", "")), (name, link)
         for src in page.srcs:
             assert is_local(src), (name, src)
-        # the only off-site link on a page is the scorers-table credit
-        assert [h for h in page.hrefs if not is_local(h)] == [CREDIT], name
+        # the only off-site link on a page is the scorers-table credit (and, on the entry page, the two files its
+        # note for a browser with JavaScript off points to, in the template's repository)
+        off = [h for h in page.hrefs if not is_local(h)]
+        if name == "enter/index.html":
+            off = [h for h in off if not h.startswith(CREDIT + "/blob/main/")]
+        assert off == [CREDIT], name
         assert "fonts.googleapis" not in page.html and "<iframe" not in page.html
 
 
@@ -345,7 +349,8 @@ def test_the_site_is_marked_noindex_unless_the_league_allows_search_engines(site
         assert Page(file.read_text(encoding="utf-8")).robots() == ["noindex, nofollow"], file
     on = make_site(tmp_path_factory.mktemp("search"), jekyll, league="search_engines: true")
     for file in on.pages():
-        assert Page(file.read_text(encoding="utf-8")).robots() == [], file
+        always = file.relative_to(on.out).as_posix() == "enter/index.html"      # the entry page is never listed
+        assert Page(file.read_text(encoding="utf-8")).robots() == (["noindex, nofollow"] if always else []), file
 
 
 def test_the_league_colour_is_an_attribute_and_an_inline_style_only_when_set(site, tmp_path_factory, jekyll):

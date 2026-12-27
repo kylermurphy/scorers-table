@@ -1,0 +1,153 @@
+{%- comment -%}
+  The score sheet entry page, /enter/ (docs/stage-7-spec.md, section 4). scripts/build.py writes enter/index.html (a
+  front-matter stub with `layout: entry`) and enter/data/ while league.yml's `entry_page` is on, so a league that turns
+  it off has no page at all. Unlisted (no link in the menu or footer) and always noindex, whatever `search_engines` says.
+
+  The one page that needs JavaScript: with it off, the <noscript> note says so and links the sport's README and
+  docs/data.md for typing a file by hand. Everything else is drawn by assets/js/entry/page.js from enter/data/
+  (season.json, sheet.json, sport.json, rules.js, prompt.txt), with the shell (header, footer, banner) of every page.
+
+  The Content-Security-Policy allows scripts, styles, images and data from this site only (plus the one inline theme
+  script of shell/head.html, by its hash, and blob: images for the photo, which never leaves the browser), and network
+  requests to this site, api.github.com and raw.githubusercontent.com (the list of files and a draft, in a public
+  repository). A pasted file can never make the page load anything. tests/test_entry_page.py checks the hash.
+{%- endcomment -%}
+{%- include core/context.html -%}
+{%- if site.live_baseurl == nil -%}
+  {%- assign _live_base = site.baseurl | default: "" -%}
+{%- else -%}
+  {%- assign _live_base = site.live_baseurl -%}
+{%- endif -%}
+{%- assign _live_root = site.url | default: "" | append: _live_base -%}
+{%- assign _live_url = _live_root | append: "/" -%}
+{%- assign _live_label = "Go to the live site" -%}
+{%- if site.live_landing -%}{%- assign _live_label = "All sports" -%}{%- endif -%}
+{%- assign _en_readme = "https://github.com/kylermurphy/scorers-table/blob/main/sports/" | append: league.sport | append: "/README.md" -%}
+<!doctype html>
+<html lang="{{ league.lang | default: 'en' | escape }}" data-layout="{{ league.layout | escape }}"{% if league.colour.size > 0 %} data-league-colour style="--st-league-color:{{ league.colour | escape }}{% if league.colour_dark.size > 0 %};--st-league-color-dark:{{ league.colour_dark | escape }}{% endif %}"{% endif %}>
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7pna2nWW4WUhT75UINxTjkw60kHxothUGptvbgCkl5w='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+{% include shell/head.html %}
+{%- if league.search_engines %}
+<meta name="robots" content="noindex, nofollow">
+{%- endif %}
+<link rel="stylesheet" href="{{ '/assets/css/parts-entry.css' | relative_url }}">
+<script src="{{ '/assets/js/lib/js-yaml.min.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/entry/core.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/entry/sheet.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/entry/import.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/entry/page.js' | relative_url }}" defer></script>
+</head>
+<body class="st-page st-entry-page">
+{% include shell/skip-link.html %}
+{% include shell/sample-banner.html live_url=_live_url live_label=_live_label live_root=_live_root %}
+{% include shell/header.html current="" %}
+<main class="st-main st-entry" id="main" data-entry data-base="{{ '/enter/' | relative_url }}">
+{% include shell/page-title.html title="Enter a game" sub="Type a score sheet up, check it against the paper, and save it to the league's repository." %}
+<noscript><p class="st-card st-entry-note">This page needs JavaScript, and it is off. Without it, type the game file by hand: the boxes are described in <a href="{{ _en_readme }}">the sport's README</a> and the file in <a href="https://github.com/kylermurphy/scorers-table/blob/main/docs/data.md">docs/data.md</a>.</p></noscript>
+<p class="st-entry-status" data-entry-status role="status">Loading the score sheet…</p>
+
+<div class="st-entry-start" data-start hidden>
+  <p class="st-card st-entry-note" data-demo-note hidden><strong>Try it.</strong> This is a made-up demo league: type a game, see the checks, then Copy or Download the file. Nothing you type leaves this browser.</p>
+  <p class="st-card st-entry-note" data-sample-note hidden>The site shows the sample season (made-up data): a file saved here goes in its own folder, <code data-sample-folder></code>.</p>
+  <p class="st-card st-entry-note st-entry-note--error" data-start-msg role="alert" hidden></p>
+
+  <section class="st-card st-entry-card" data-local hidden aria-labelledby="entry-local-title">
+    <h2 class="st-entry-card__title" id="entry-local-title">Unsaved work on this device</h2>
+    <ul class="st-entry-picks" data-local-list></ul>
+  </section>
+
+  <section class="st-card st-entry-card" aria-labelledby="entry-drafts-title">
+    <h2 class="st-entry-card__title" id="entry-drafts-title">Drafts to finish</h2>
+    <p class="st-note" data-files-note></p>
+    <p class="st-note" data-drafts-empty>No drafts.</p>
+    <ul class="st-entry-picks" data-drafts></ul>
+  </section>
+
+  <section class="st-card st-entry-card" aria-labelledby="entry-game-title">
+    <h2 class="st-entry-card__title" id="entry-game-title"><label for="entry-game">A game from the schedule</label></h2>
+    <p class="st-note">Played games with no file yet, newest first. A game that is not on the schedule cannot be entered: add it to schedule.csv first.</p>
+    <select class="st-entry-box__input st-entry-box__select st-entry-wide" id="entry-game" data-game-pick></select>
+    <button class="st-button" type="button" data-game-open>Start an empty sheet</button>
+  </section>
+
+  <section class="st-card st-entry-card st-entry-drop" data-drop aria-labelledby="entry-file-title">
+    <h2 class="st-entry-card__title" id="entry-file-title">Open a file, or paste one</h2>
+    <p class="st-note">A game file (.yml) from your computer or phone, or a whole answer from a chat assistant: the page finds the file in it, matches the names to the players and opens it as a draft.</p>
+    <input class="st-visually-hidden" type="file" id="entry-file" accept=".yml,.yaml,text/yaml,text/plain" data-file>
+    <label class="st-button st-button--quiet" for="entry-file">Choose a file</label>
+    <label class="st-entry-box__label" for="entry-paste">Paste a game file or a chat answer</label>
+    <textarea class="st-entry-box__input st-entry-paste" id="entry-paste" rows="5" spellcheck="false" autocomplete="off" data-paste></textarea>
+    <button class="st-button st-button--quiet" type="button" data-paste-open>Open what I pasted</button>
+  </section>
+
+  <section class="st-card st-entry-card" data-prompt hidden aria-labelledby="entry-prompt-title">
+    <h2 class="st-entry-card__title" id="entry-prompt-title">Read a photo with a chat assistant</h2>
+    <p class="st-note">Copy the prompt and paste it into a chat assistant (ChatGPT or Claude) with close-up photos of the sheet. Paste its answer above. It only ever opens as a draft with flags to check.</p>
+    <button class="st-button st-button--quiet" type="button" data-prompt-copy>Copy the prompt</button>
+    <p class="st-note" data-prompt-note role="status"></p>
+    <p class="st-note" data-prompt-link></p>
+  </section>
+</div>
+
+<div class="st-entry-work" data-work hidden>
+  <div class="st-entry-head">
+    <h2 class="st-entry-head__title" data-work-title>Game</h2>
+    <p class="st-note" data-work-sub></p>
+    <p class="st-label" data-form></p>
+    <div class="st-entry-tools">
+      <input class="st-visually-hidden" type="file" id="entry-photo-file" accept="image/*" data-photo-file>
+      <label class="st-button st-button--quiet" for="entry-photo-file">Open the photo</label>
+      <button class="st-button st-button--quiet" type="button" data-forfeit>Forfeit</button>
+      <button class="st-button st-button--quiet" type="button" data-change-game>Another game</button>
+    </div>
+  </div>
+  <section class="st-card st-entry-photo" data-photo hidden aria-label="The photo of the sheet">
+    <div class="st-entry-photo__tools">
+      <span class="st-note">On this device only: never uploaded</span>
+      <button class="st-entry-icon-button" type="button" data-zoom-out aria-label="Zoom out">−</button>
+      <button class="st-entry-icon-button" type="button" data-zoom-in aria-label="Zoom in">+</button>
+      <button class="st-entry-icon-button" type="button" data-rotate aria-label="Turn a quarter turn">⟳</button>
+      <button class="st-entry-icon-button" type="button" data-photo-close aria-label="Close the photo">✕</button>
+    </div>
+    <div class="st-entry-photo__view" data-photo-view tabindex="0" role="region" aria-label="The photo. Drag or use the arrow keys to move it; + and − zoom."></div>
+  </section>
+  <div class="st-card st-entry-note" data-resume hidden>
+    <p data-resume-text></p>
+    <button class="st-button" type="button" data-resume-use>Use my unsaved work</button>
+    <button class="st-button st-button--quiet" type="button" data-resume-drop>Start from the file</button>
+  </div>
+  <div class="st-card st-entry-card" data-matches hidden></div>
+  <div data-problems></div>
+  <div data-other></div>
+  <div class="st-card st-entry-card" data-flags hidden></div>
+  <div class="st-card st-entry-note" data-forfeit-card hidden></div>
+  <div class="st-entry-sheet" data-sheet></div>
+  <section class="st-card st-entry-section" data-envelope aria-labelledby="entry-env-title">
+    <div class="st-entry-section__head"><h2 class="st-entry-section__title" id="entry-env-title">Who kept and checked it</h2></div>
+    <div class="st-entry-grid st-entry-grid--wide">
+      <div class="st-entry-box st-entry-box--text" data-at="scorekeeper"><label class="st-entry-box__label" for="entry-scorekeeper">Scorekeeper (First L.)</label><input class="st-entry-box__input" id="entry-scorekeeper" type="text" autocomplete="off" spellcheck="false" enterkeyhint="next" data-env="scorekeeper" style="--st-entry-size: 10;"></div>
+      <div class="st-entry-box st-entry-box--text" data-at="checked_by"><label class="st-entry-box__label" for="entry-checked-by">Checked against the paper by (First L.)</label><input class="st-entry-box__input" id="entry-checked-by" type="text" autocomplete="off" spellcheck="false" enterkeyhint="next" data-env="checked_by" style="--st-entry-size: 10;"></div>
+    </div>
+  </section>
+  <section class="st-card st-entry-section" aria-labelledby="entry-reading-title">
+    <div class="st-entry-section__head"><h2 class="st-entry-section__title" id="entry-reading-title">What the site will show</h2></div>
+    <div class="st-list" data-reading></div>
+  </section>
+</div>
+<p class="st-visually-hidden" data-announce role="status" aria-live="polite"></p>
+</main>
+<div class="st-entry-bar-slot" data-bar-slot hidden></div>
+{% include shell/footer.html %}
+
+<dialog class="st-entry-dialog" data-ask aria-labelledby="entry-ask-title">
+  <div class="st-entry-dialog__head"><h2 class="st-entry-card__title" id="entry-ask-title" data-ask-title></h2><button class="st-entry-icon-button" type="button" data-ask-close aria-label="Close">✕</button></div>
+  <p class="st-note" data-ask-text></p>
+  <div class="st-entry-dialog__body" data-ask-body></div>
+</dialog>
+<dialog class="st-entry-dialog" data-save aria-labelledby="entry-save-title">
+  <div class="st-entry-dialog__head"><h2 class="st-entry-card__title" id="entry-save-title">Save</h2><button class="st-entry-icon-button" type="button" data-save-close aria-label="Close">✕</button></div>
+  <div class="st-entry-dialog__body" data-save-body></div>
+</dialog>
+</body>
+</html>
