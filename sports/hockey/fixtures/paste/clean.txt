@@ -1,0 +1,37 @@
+I straightened the photo and read one section at a time. Everything is clear; the only thing I was unsure of is one time, flagged.
+
+```yaml
+date: 2026-11-05
+status: draft
+home: RAPIDS
+away: pines
+scorekeeper: Pat S.
+sheet:
+  roster:
+    home:
+      - {name: Len T., num: 31}
+      - {name: Barry S., num: 4}
+      - {name: Gord P., num: 12}
+      - {name: Ken L., num: 17}
+    away:
+      - {name: Murray B., num: 1}
+      - {name: Wayne K., num: 9}
+      - {name: Rod B., num: 14}
+      - {name: Stu G., num: 35}
+  goals:
+    - {period: 1, time: "4:12", side: home, num: 12, assists: [4, 17]}
+    - {period: 2, time: "9:38", side: away, num: 9, assists: [14], strength: PP}
+    - {period: 3, time: "12:09", side: home, num: 4}
+  penalties:
+    - {period: 2, time: "8:00", side: home, num: 17, infraction: Tripping, minutes: 2}
+  goalies:
+    home: [{num: 31, ga: 1}]
+    away: [{num: 1, ga: 2}]
+  score:
+    home: {periods: [1, 0, 1], ot: ~, so: ~, final: 2}
+    away: {periods: [0, 1, 0], ot: ~, so: ~, final: 1}
+review:
+  - {at: sheet.goals.0.time, note: "4:12 or 4:17? Looks like 4:12"}
+```
+
+Everything else is as written.

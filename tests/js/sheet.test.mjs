@@ -57,6 +57,18 @@ const OTHER = new Set([
   "slopitch/totals-unknown-key: sheet.totals.away.hr",
   "slopitch/totals-unknown-side: sheet.totals.zzz",
   "slopitch/unknown-keys: sheet.umpire",
+  "hockey/goal-unknown-key: sheet.goals.7.ref",
+  "hockey/goalie-unknown-key: sheet.goalies.home.0.saves",
+  "hockey/goalies-unknown-side: sheet.goalies.zzz",
+  "hockey/penalty-unknown-key: sheet.penalties.3.ref",
+  "hockey/roster-unknown-key: sheet.roster.home.2.pos",
+  "hockey/roster-unknown-side: sheet.roster.zzz",
+  "hockey/score-unknown-key: sheet.score.home.shots",
+  "hockey/score-unknown-side: sheet.score.zzz",
+  "hockey/shootout-attempt-unknown-key: sheet.shootout.home.0.move",
+  "hockey/shootout-unknown-key: sheet.shootout.judge",
+  "hockey/shots-when-none: sheet.goalies.home.0.shots",
+  "hockey/unknown-keys: sheet.referee",
 ]);
 
 function yamlFile(file) {

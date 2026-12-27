@@ -1,0 +1,25 @@
+Here is what I could read. The away team's second number was smudged, so I left it out.
+
+```yaml
+game_id: 2026-11-12-1
+status: draft
+home: Rapids
+away: Pines
+sheet:
+  roster:
+    home:
+      - {name: Len T., num: 31}
+      - {name: Brary S., num: 4}
+    away:
+      - {name: Murray B., num: 1}
+      - {name: Wayne K.}
+      - {name: Rodney B., num: 14}
+  goals:
+    - {period: 1, time: "4:12", side: home, num: 4}
+  goalies:
+    home: [{num: 31, ga: 0}]
+    away: [{num: 1, ga: 1}]
+  score:
+    home: {periods: [1, 0, 0], ot: ~, so: ~, final: 1}
+    away: {periods: [0, 0, 0], ot: ~, so: ~, final: 0}
+```
