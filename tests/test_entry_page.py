@@ -328,7 +328,7 @@ def test_the_demo_try_it_page_offers_every_played_game_and_opens_its_drafts(serv
                                                                     r.fulfill(status=200, body=draft)))
     page.goto(f"{page.origin}/enter/")
     page.wait_for_selector("[data-start]:not([hidden])")
-    assert not page.is_hidden("[data-game-demo]")
+    assert not page.is_hidden("[data-game-demo]") and page.is_hidden("[data-game-note]")
     assert filed in _offered(page)                                   # a game with a file can be typed again
     page.select_option("#entry-game", filed)
     page.click("[data-game-open]")

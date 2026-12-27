@@ -458,6 +458,7 @@
     for (const r of games) pick.appendChild(h("option", { value: r.game_id, text: gameText(r) }));
     $("[data-game-open]").disabled = !games.length;
     $("[data-game-demo]").hidden = !S.season.demo;
+    $("[data-game-note]").hidden = !!S.season.demo;
   }
 
   function showPrompt() {
