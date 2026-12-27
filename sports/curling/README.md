@@ -10,6 +10,7 @@ the `sheet:` part. The checks live in `rules.py`; `fixtures/` holds one game for
 JavaScript copy of the rules (for the entry page, stage 7) is tested against the same files.
 
 - [Entering a game](#entering-a-game)
+- [The printed sheet](#the-printed-sheet)
 - [The game file](#the-game-file)
 - [The boxes](#the-boxes)
 - [The hammer](#the-hammer)
@@ -50,6 +51,21 @@ flagged. Curlers wear no numbers, so every name the page matches is marked for y
 it holds nothing about your league.
 
 You can also write the file by hand, as below.
+
+## The printed sheet
+
+The site also makes a **curling score card** as a PDF (form ST-CU1: black only, one portrait page on Letter or A4), from
+the same `sheet.yml` as the entry page, so the paper and the page have the same boxes in the same order. There is one
+for each game of each game day from today on, with the date, time, sheet and rinks printed in, and a blank one.
+
+From the top: the game's details and the two rinks, with lines for the scorekeeper and whoever checks the card; a
+tick box for the hammer in end 1; one box per end for each rink (as many ends as the league plays) and two extra-end
+boxes; **Shook hands** and **Time called**; the Totals; a lineup table of four rows for each rink (player, position,
+spare for), left off when `rules.lineups` is `none`; and a short how-to. Lineups are never printed in: the row is the
+throwing order, which can change from game to game. A forfeit needs no card.
+
+Fill it in with a dark pen. Write 0 for the rink that did not score in an end, and `X` in both rows for an end not
+played. If a game runs to a third extra end, write it beside the two boxes and add it by hand on the entry page.
 
 ## The game file
 

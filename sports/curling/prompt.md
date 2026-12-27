@@ -5,6 +5,12 @@ after the last end goes on to an extra end, a regular-season game is a tie; "alw
 A **curling score card** has a box per end for each rink. A rink is a team of four (lead, second, vice, skip). Only one
 rink scores in an end, or nobody does (a blank end). The **hammer** is the last stone of an end.
 
+**The league's printed card (form ST-CU1).** If the card says "Curling score card" with that code at the foot, it has,
+from the top: the rinks (**Home** is `home`, **Visitors** is `away`); **Hammer in end 1** with a tick box beside each
+rink; the **Ends** table and a small **Extra ends** table, one row per rink; **Shook hands** (the ticked rink is the one
+that conceded) and **Time called** tick boxes; the **Total** table; and a lineup table for each rink (Player, Pos, Spare
+for), lead first. An empty tick box or extra-end box means nothing happened: leave it out.
+
 **1. Game.** The two rink names as written (`home` is the rink listed first on the card, `away` the second; flag it if
 you cannot tell), the date, the game number if printed, and the scorekeeper as "First L.".
 

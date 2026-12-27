@@ -5,7 +5,7 @@
     "code": "ST-CU1",
     "title": "Curling score card"
   },
-  "fingerprint": "98fcbb",
+  "fingerprint": "3cffbc",
   "league": {
     "name": "Pine Lake Curling Club",
     "code": "PLCC"
@@ -61,7 +61,7 @@
           "page": 1,
           "area": "full",
           "label": "Hammer in end 1",
-          "help": "The rink that threw the last stone of the first end (the LSFE box on the card)."
+          "help": "Tick the rink that threw the last stone of the first end (LSFE: last stone, first end)."
         }
       },
       {
@@ -81,14 +81,14 @@
           "size": 2,
           "print": {
             "label": null,
-            "help": null
+            "help": "An end not played: write X in both rows."
           }
         },
         "print": {
           "page": 1,
           "area": "full",
           "label": "Ends",
-          "help": "The points each rink scored in each end: 0 if nobody did, X for an end not played.",
+          "help": "Each rink's points in each end. The rink that did not score gets 0; a blank end is 0 for both.",
           "extra": 0
         }
       },
@@ -114,7 +114,7 @@
           "page": 1,
           "area": "full",
           "label": "Extra ends",
-          "help": "Only when the game was level after the last end: one box per rink for each extra end.",
+          "help": "Only for a game still level after the last end: one box for each rink for each extra end.",
           "extra": 1
         }
       },
@@ -135,7 +135,7 @@
           "page": 1,
           "area": "full",
           "label": "Shook hands",
-          "help": "The rink that conceded, if one did. Write X in the ends not played."
+          "help": "If the rinks shook hands early, tick the rink that conceded."
         }
       },
       {
@@ -155,7 +155,7 @@
           "page": 1,
           "area": "full",
           "label": "Time called",
-          "help": "Tick if ice time ran out. Write X in the ends not played."
+          "help": "Tick if ice time ran out before the last end."
         }
       },
       {
@@ -177,7 +177,7 @@
           "page": 1,
           "area": "full",
           "label": "Total",
-          "help": "The Total box, as written."
+          "help": "Add up each rink's ends and extra ends."
         }
       },
       {
@@ -214,7 +214,7 @@
             "short": "Pos",
             "print": {
               "label": "Position",
-              "help": null
+              "help": "Position: write lead, second, vice (third) or skip."
             }
           },
           {
@@ -224,7 +224,7 @@
             "size": 12,
             "print": {
               "label": "Spare for",
-              "help": null
+              "help": "Spare for: beside a spare's name, the regular player they replaced."
             }
           }
         ],
@@ -232,7 +232,7 @@
           "page": 1,
           "area": "full",
           "label": "Lineups",
-          "help": "In throwing order, lead first. A spare who is not on the list: Someone else, then their name.",
+          "help": "Each rink in throwing order, lead first. Write names as First L. (like Pat S.).",
           "rows": 4,
           "prefill": null
         }
