@@ -59,6 +59,6 @@ description: Every game day of the season, with results and upcoming games.
 {%- if _blank.size > 0 %}
 <section class="st-section" id="score-sheet">
 {% include shell/section-head.html title="Print a score sheet" %}
-{{ _blank }}
+<div class="st-list">{{ _blank }}</div>
 </section>
 {%- endif %}
