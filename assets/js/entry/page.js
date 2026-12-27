@@ -114,6 +114,14 @@
     return el;
   }
 
+  /** A number box with words beside it (`words:` in sheet.yml): the input, then one button per word, pressed while
+      the box holds that word (hockey's penalty "Bench": a phone's number keyboard cannot type it). */
+  function inputWords({ input: field, id, label, words, value }) {
+    return h("div", { class: "st-entry-choice st-entry-words", role: "group", "aria-label": label, id: id + "-words" },
+      field, words.map((w) => h("button", { class: "st-entry-choice__opt", type: "button", "data-word": w.value,
+        "aria-pressed": String(value === w.value), text: w.label })));
+  }
+
   /** Circles (`marks`): one button per circle; each tap cycles empty, then each symbol. */
   function marks({ label, symbols, count, value }) {
     const order = Object.keys(symbols);
@@ -209,7 +217,7 @@
             MATCH_ICON[r.status] ? svg(ICONS[MATCH_ICON[r.status]]) : null, MATCH_WORD[r.status])))))));
   }
 
-  ST.entryParts = { h, msgList, flagMark, decorate, box, input, marks, tally, sideSwitch, countChip, problemList, bar,
+  ST.entryParts = { h, msgList, flagMark, decorate, box, input, inputWords, marks, tally, sideSwitch, countChip, problemList, bar,
     savePanel, matchList, ICONS };
 
   // ------------------------------------------------------------------ the page's state
@@ -787,6 +795,10 @@
       ctl = input_({ id, value: SH.showValue(value), size: boxSpec.size || (input === "text" ? 14 : 3),
         numeric: input !== "text", label: o.cell || aria !== label ? aria : null,
         max: input === "text" ? boxSpec.max : null });
+      if (boxSpec.words) {
+        ctl = inputWords({ input: ctl, id, label: aria, value: SH.showValue(value),
+          words: Object.entries(boxSpec.words).map(([w, text]) => ({ value: w, label: text })) });
+      }
     } else if (input === "tick") {
       ctl = h("input", { class: "st-entry-box__tick", id, type: "checkbox", "aria-label": aria });
       if (value === true) ctl.setAttribute("checked", "");
@@ -899,6 +911,8 @@
       write(path, items.length ? items : undefined);
     } else {
       write(path, SH.parseValue(info.box, t.value));
+      if (info.box.words) $all("[data-word]", info.ctl).forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-word") === t.value.trim())));
     }
     changed();
   }
@@ -981,7 +995,13 @@
     if (!info) return;
     const path = info.wrap.getAttribute("data-at");
     const input = info.box.input;
-    if (t.classList.contains("st-entry-choice__opt")) {
+    if (t.hasAttribute("data-word")) {                 // a word beside a number box: it goes in the box
+      const word = t.getAttribute("data-word");
+      const was = t.getAttribute("aria-pressed") === "true";
+      write(path, was ? undefined : word);
+      $("input", info.ctl).value = was ? "" : word;
+      $all("[data-word]", info.ctl).forEach((b) => b.setAttribute("aria-pressed", String(!was && b === t)));
+    } else if (t.classList.contains("st-entry-choice__opt")) {
       const values = input === "side" ? SH.SIDES : info.box.values;
       const v = values.find((x) => pyStr(x) === t.getAttribute("data-value"));
       const was = t.getAttribute("aria-pressed") === "true";

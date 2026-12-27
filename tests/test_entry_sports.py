@@ -178,3 +178,21 @@ def test_the_reading_shows_overtime_and_the_shootout(hockey_page):
     table = score_table(hockey_page)
     assert table[0] == ["Team", "P1", "P2", "P3", "OT", "SO", "Final"]
     assert [row[4:] for row in table[1:]] == [["0", "1", "3"], ["0", "0", "2"]]
+
+
+def test_a_bench_penalty_is_one_press_beside_the_number_box(hockey_page):
+    pg = hockey_page
+    open_empty(pg)
+    pg.click("[data-add-row='sheet.penalties']")
+    box = pg.locator("#b-sheet-penalties-0-num")
+    assert box.get_attribute("inputmode") == "numeric"
+    bench = pg.locator(".st-entry-box[data-at='sheet.penalties.0.num'] button[data-word=bench]")
+    assert bench.inner_text() == "Bench" and bench.get_attribute("aria-pressed") == "false"
+    bench.press("Enter")                              # a key press: the bar at the foot may cover it
+    pg.wait_for_timeout(250)
+    assert box.input_value() == "bench" and bench.get_attribute("aria-pressed") == "true"
+    assert "- {num: bench}" in pg.evaluate("ST.entryPage.text()")
+    box.fill("12")
+    pg.wait_for_timeout(250)
+    assert bench.get_attribute("aria-pressed") == "false"
+    assert "- {num: 12}" in pg.evaluate("ST.entryPage.text()")

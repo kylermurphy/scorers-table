@@ -34,7 +34,9 @@ side that does not name it gets `.{side}` at the end. A box is `{input, ...}` wi
 record, rows or log it also has a `key` and a `label`. Counts (`count` of boxes, rows, log, tally, marks, numbers;
 `markers.count`) are a number or `{option: <name>}` (an int option of sport.yml). `when: {<option>: [values]}` (as in
 sport.yml) on a section, a record field or a column keeps it only while the league's option is one of those values.
-`omit: <value>` leaves the key out of a saved file when it holds that value. A `player` column with `write_in: name` (rows, log) also
+`omit: <value>` leaves the key out of a saved file when it holds that value. A number box (`count`, `int`, `jersey`)
+may take `words: {<word>: <button label>}`: words the box also holds, each a button beside it, as a phone's number
+keyboard cannot type them (hockey's penalty `num: bench`). A `player` column with `write_in: name` (rows, log) also
 has the box `<row>.name` (text: the name of someone not in players.yml, drafts only), right after the player box. `print:` is reserved for the PDF stage.
 
 The resolved sheet has the same shape with every `when` applied and removed, every `{option: x}` replaced by its
@@ -78,8 +80,8 @@ KIND_REQUIRED = {"field": ("box",), "record": ("fields",), "boxes": ("count", "b
                  "log": ("count", "columns"), "running": ("to", "value")}
 BOX_KEYS = ("input", "label", "short", "help", "size", "omit", "print")
 INPUT_KEYS = {
-    "count": ("allow", "max"), "int": ("min", "max"), "jersey": (), "player": ("write_in",), "side": (),
-    "choice": ("values",), "tick": (), "tally": ("count",), "marks": ("count", "symbols"), "time": (),
+    "count": ("allow", "max", "words"), "int": ("min", "max", "words"), "jersey": ("words",), "player": ("write_in",),
+    "side": (), "choice": ("values",), "tick": (), "tally": ("count",), "marks": ("count", "symbols"), "time": (),
     "text": ("max",), "numbers": ("count",),
 }
 INPUT_REQUIRED = {"int": ("min", "max"), "choice": ("values",), "tally": ("count",), "marks": ("count", "symbols"),
@@ -331,6 +333,16 @@ def _check_box(c: Checker, box: Any, at: str, options: dict, *, keyed: bool) -> 
                 c.error(join_path(at, "values", i), f"must be one value, not {value!r}.")
             elif values.index(value) != i:
                 c.error(join_path(at, "values", i), f"{value!r} is listed twice.")
+    if kind in ("count", "int", "jersey") and "words" in box:
+        words = c.mapping(box["words"], join_path(at, "words"), any_keys=True)
+        if words is not None and not words:
+            c.error(join_path(at, "words"), "must name at least one word, like {bench: Bench}.")
+        for word, label in (words or {}).items():
+            w_at = join_path(at, "words", word)
+            if not isinstance(word, str) or not KEY_RE.fullmatch(word):
+                c.error(w_at, f"{word!r} must be a lower-case word, like bench.")
+            else:
+                c.text(label, w_at)
     if kind == "marks" and "symbols" in box:
         symbols = c.mapping(box["symbols"], join_path(at, "symbols"), any_keys=True)
         if symbols is not None and not symbols:

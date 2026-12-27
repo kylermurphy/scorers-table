@@ -38,7 +38,7 @@ sections:
     kind: log
     path: penalties
     label: Penalties
-    help: "A bench penalty has bench as its number, with who served it."
+    help: "A bench penalty: press Bench beside the number, and give who served it."
     count: 40
     style: flow
     add: Add a penalty
@@ -46,7 +46,7 @@ sections:
       - {key: period, input: choice, values: [1, 2, 3, 4, OT, OT2, OT3], label: Period, short: P}
       - {key: time, input: time, label: Time, size: 5}
       - {key: side, input: side, label: Team}
-      - {key: num, input: jersey, label: "#", size: 5}
+      - {key: num, input: jersey, label: "#", size: 5, words: {bench: Bench}}
       - {key: served_by, input: jersey, label: Served by, size: 2}
       - {key: infraction, input: text, label: Infraction, size: 14}
       - {key: minutes, input: count, label: Minutes, short: Min, size: 2}

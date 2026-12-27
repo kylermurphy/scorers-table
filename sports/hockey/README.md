@@ -39,8 +39,8 @@ type. Pick the game, then copy the paper in this order:
    list: choose **Someone else…** and type their name as written (a draft only, until they are added to `players.yml`).
 2. **Scoring**: one line per goal, both teams, in the order written: period, time (type `412` for 4:12), team,
    scorer, assists, and the strength, empty-net and penalty-shot marks when the sheet has them.
-3. **Penalties**, the same way. A bench penalty has `bench` as its number and who served it (on a phone's number
-   keyboard `bench` cannot be typed: paste it from a chat answer or write the file by hand).
+3. **Penalties**, the same way. A bench penalty: press **Bench** beside the number box (it writes `bench`), and give
+   who served it.
 4. **Goalies**: each one who played, with goals against (and shots, if the league records them). With two, tick the
    one who got the win or loss.
 5. **Shootout**, only if there was one: who shot first, then each shot and whether it scored (**True** or **False**).

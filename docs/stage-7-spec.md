@@ -91,6 +91,7 @@ one-off.
 | `count` | a whole number from 0 (`allow: [X]` adds "not played") | number keyboard |
 | `int` | a whole number in a range (`min`, `max`) | number keyboard |
 | `jersey` | 0 to 99, or `"00"` (written in quotes) | number keyboard |
+| (any of the three above) | `words: {bench: Bench}` adds words the box also holds | a button per word beside the box (a number keyboard cannot type them) |
 | `player` | a `players.yml` id, chosen from the side's players ("#7 Ann B."); `write_in: name` allows a name not yet in `players.yml` (drafts only, as today) | a list, then a text box for "Someone else" |
 | `side` | `home` or `away`, shown as the two team names | two buttons |
 | `choice` | one of `values` | buttons (up to 4) or a list |

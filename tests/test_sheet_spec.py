@@ -127,6 +127,10 @@ MISTAKES = [
     ("marks with a long symbol", lambda s: section(s, 1).update(box={"input": "marks", "count": 3,
                                                                        "symbols": {"MM": "made"}}),
      "sections.1.box.symbols.MM", "must be one character"),
+    ("words on a box that is not a number", lambda s: section(s, 1).update(box={"input": "tick", "words": {"x": "X"}}),
+     "sections.1.box.words", "'words' is not a known key here"),
+    ("a word that is not a word", lambda s: section(s, 1)["box"].update(words={"Bench!": "Bench"}),
+     "sections.1.box.words.Bench!", "must be a lower-case word"),
 ]
 
 

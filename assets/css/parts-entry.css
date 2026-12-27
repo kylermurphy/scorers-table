@@ -321,6 +321,9 @@ textarea.st-entry-box__input {
   flex-wrap: wrap;
   gap: var(--st-space-2xs);
 }
+.st-entry-words {                     /* a number box with words beside it (hockey's Bench) */
+  align-items: center;
+}
 .st-entry-marks {                     /* five circles to a line, as on paper; a table cell never squeezes them */
   width: calc(var(--st-tap) * 5 + var(--st-space-2xs) * 4 + 4px);
 }

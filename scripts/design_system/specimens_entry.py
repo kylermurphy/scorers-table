@@ -95,6 +95,14 @@ def input_(id=None, value="", size=3, numeric=False, label=None, max=None, disab
                         "style": f"--st-entry-size: {size or 3};", "value": value or ""})
 
 
+def input_words(input, id, label, words, value=""):
+    """A number box with words beside it: `input` is the box's markup, `words` [{value, label}]."""
+    return el("div", {"class": "st-entry-choice st-entry-words", "role": "group", "aria-label": label, "id": f"{id}-words"},
+              input, *[el("button", {"class": "st-entry-choice__opt", "type": "button", "data-word": w["value"],
+                                     "aria-pressed": "true" if value == w["value"] else "false"}, esc(w["label"]))
+                       for w in words])
+
+
 def marks(label, symbols, count, value):
     order = list(symbols)
     buttons = []
@@ -209,6 +217,8 @@ def render(call) -> str | tuple:
         return box(**args)
     if part == "input":
         return input_(**args)
+    if part == "inputWords":
+        return input_words(**{**args, "input": render(args["input"])})
     if part == "marks":
         return marks(**args)
     if part == "tally":
@@ -260,6 +270,10 @@ SPECIMENS: dict[str, list[dict]] = {
         {"part": "box", "args": {"at": "sheet.overtime.home", "id": "sx-off", "label": "Disabled", "extra": "st-entry-box--count",
                                  "disabled": True, "control": {"part": "input", "args": {"id": "sx-off", "value": "",
                                                                                           "numeric": True, "disabled": True}}}},
+        {"part": "box", "args": {"at": "sheet.penalties.0.num", "id": "sx-words", "label": "# (a word beside the number)",
+                                 "control": {"part": "inputWords", "args": {
+                                     "input": _num("sx-words", "bench", size=5), "id": "sx-words", "label": "Penalty 1, #",
+                                     "value": "bench", "words": [{"value": "bench", "label": "Bench"}]}}}},
         {"part": "box", "args": {"at": "sheet.time_called", "id": "sx-tick", "label": "Time called",
                                  "control": {"el": "input", "attrs": {"class": "st-entry-box__tick", "id": "sx-tick",
                                                                      "type": "checkbox", "aria-label": "Time called"}}}},
@@ -328,7 +342,7 @@ PARTS = [
     Part(id="entry-box", title="Entry box", group="Entry", render=_render_part("entry-box"), sports=("basketball",),
          note="New in stage 7 (the entry page). A box at least 44 px with 16 px text: normal, focused (the focus ring), "
               "error (solid hot outline, an icon and 'Error:'), warning (dashed accent outline, 'Check:'), flagged "
-              "(the flag mark, its note for screen readers), disabled, and a tick box (16 px like the rest)."),
+              "(the flag mark, its note for screen readers), disabled, a number box with a word beside it (hockey's Bench) and a tick box."),
     Part(id="entry-marks", title="Circles and tally boxes", group="Entry", render=_render_part("entry-marks"),
          sports=("basketball",),
          note="Circles (free throws): each tap cycles empty, made (filled), missed (outlined X). Tally boxes (fouls): "

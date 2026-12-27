@@ -298,6 +298,7 @@ HARNESS = """(calls) => { const P = ST.entryParts, h = P.h;
         switch (c.part) {
           case 'box': a.control = build(a.control); return P.box(a);
           case 'input': return P.input(a);
+          case 'inputWords': a.input = build(a.input); return P.inputWords(a);
           case 'marks': return P.marks(a);
           case 'tally': return P.tally(a);
           case 'sideSwitch': return P.sideSwitch(a);
