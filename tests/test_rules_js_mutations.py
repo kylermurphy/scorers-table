@@ -8,14 +8,17 @@ that same text: the problems (level, path, message, in order) and, when `readabl
 must be the same, and rules.js must never throw. A new sport's port is found by itself.
 
 Cases are sampled (a fixed seed, MAX_CASES a sport, of basketball's 81,000) to keep the run to seconds;
-`MUTATIONS=all` runs every one (a port's own check before review). Needs Node (CI sets it up before
+`MUTATIONS=all` runs every one (a port's own check before review), in chunks of CHUNK cases, one test each, so no
+single test runs for long and `pytest -n auto` spreads them over the cores. Needs Node (CI sets it up before
 the tests); without it on a computer the test is skipped, in CI it fails (skip_unless_ci).
 """
 from __future__ import annotations
 
 import copy
+import functools
 import os
 import json
+import math
 import random
 import shutil
 import subprocess
@@ -32,6 +35,8 @@ from tests.parity.site import skip_unless_ci
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_CASES = 2500
+CHUNK = 2500                                    # cases a test with MUTATIONS=all
+ALL = os.environ.get("MUTATIONS") == "all"
 VALUES = (("none", None), ("minus", -1), ("text", "x"), ("block", {}), ("list", []), ("float", 2.5), ("true", True),
           ("long", "M" * 30), ("deep", {"a": [1]}))
 SPORTS = sorted(p.parent.name for p in SPORTS_ROOT.glob("*/rules.js") if (p.parent / "fixtures" / "context.yml").is_file())
@@ -80,7 +85,10 @@ def broken(sheet, how, path):
     return out
 
 
+@functools.lru_cache(maxsize=None)
 def cases(sport_id):
+    """(sport, teams, players, sides, every) with `every` the sport's mutations, shuffled by a fixed seed, as
+    (what, sheet, how, path, options, game_type, folder): built lazily by `broken`."""
     sport, _ = load_sport(sport_id, SPORTS_ROOT)
     folder = SPORTS_ROOT / sport_id / "fixtures"
     raw = parse_yaml((folder / "context.yml").read_text(encoding="utf-8"))
@@ -100,20 +108,38 @@ def cases(sport_id):
         every += [(f"{file.stem}: {what}", case.get("sheet"), how, path, options, fixture["game_type"], fixture["folder"])
                   for what, how, path in mutations(case.get("sheet"))]
     random.Random(sport_id).shuffle(every)
-    found = [(what, broken(sheet, how, path), options, game_type, folder)
-             for what, sheet, how, path, options, game_type, folder in every[:None if os.environ.get("MUTATIONS") == "all" else MAX_CASES]]
-    return sport, teams, players, raw["sides"], found, len(every)
+    return sport, teams, players, raw["sides"], every
 
 
-@pytest.mark.parametrize("sport_id", SPORTS)
-def test_rules_js_answers_as_rules_py_does_on_broken_sheets(sport_id, tmp_path):
+def chunk_count(total, everything):
+    """How many tests a sport's `total` cases make: 1 (the sample), or every case in chunks of CHUNK."""
+    return max(1, math.ceil(total / CHUNK)) if everything else 1
+
+
+def part_of(every, chunk, everything):
+    """The cases test number `chunk` runs: the first MAX_CASES, or its chunk of every case."""
+    return every[chunk * CHUNK:(chunk + 1) * CHUNK] if everything else every[:MAX_CASES]
+
+
+def chunks(sport_id):
+    return chunk_count(len(cases(sport_id)[4]), ALL) if ALL else 1
+
+
+PARAMS = [(sport_id, i) for sport_id in SPORTS for i in range(chunks(sport_id))]
+
+
+@pytest.mark.parametrize("sport_id, chunk", PARAMS, ids=[f"{s}-{i}" if ALL else s for s, i in PARAMS])
+def test_rules_js_answers_as_rules_py_does_on_broken_sheets(sport_id, chunk, tmp_path):
     node = shutil.which("node")
     if node is None:
         skip_unless_ci("this test needs Node (node --version)")
-    sport, teams, players, sides, found, _ = cases(sport_id)
+    sport, teams, players, sides, every = cases(sport_id)
+    part = part_of(every, chunk, ALL)
+    found = [(what, broken(sheet, how, path), options, game_type, folder)
+             for what, sheet, how, path, options, game_type, folder in part]
     lines, expected = [], []
-    for what, broken, options, game_type, folder in found:
-        text = yaml.safe_dump(broken, sort_keys=False, allow_unicode=True, width=10_000)
+    for what, bad, options, game_type, folder in found:
+        text = yaml.safe_dump(bad, sort_keys=False, allow_unicode=True, width=10_000)
         sheet = parse_yaml(text)                           # both sides read the same text with their strict reader
         ctx = SportContext(sport=sport.spec, options=options, teams=teams, players=players, sides=sides,
                            game_type=game_type, folder=folder)
@@ -135,3 +161,13 @@ def test_rules_js_answers_as_rules_py_does_on_broken_sheets(sport_id, tmp_path):
             differ.append(f"{what}\n  rules.py: {want}\n  rules.js: {have}")
     assert not differ, f"{len(differ)} of {len(found)} broken sheets answered differently; the first ones:\n" + \
         "\n".join(differ[:5])
+
+
+def test_mutations_all_runs_every_case_once_in_chunks():
+    """MUTATIONS=all used to run hockey's quarter of a million cases as one test, past Node's timeout."""
+    for sport_id in SPORTS:
+        every = cases(sport_id)[4]
+        parts = [part_of(every, i, True) for i in range(chunk_count(len(every), True))]
+        assert max(map(len, parts)) <= CHUNK
+        assert [c[0] for p in parts for c in p] == [c[0] for c in every]
+        assert part_of(every, 0, False) == every[:MAX_CASES] and chunk_count(len(every), False) == 1
