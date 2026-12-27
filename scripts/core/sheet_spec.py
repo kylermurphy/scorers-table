@@ -2,7 +2,9 @@
 
     check_sheet_spec(spec, file, sport_spec) -> problems         the schema (each problem names its path in sheet.yml)
     load_sheet_spec(folder, shown, sport_spec) -> (spec, problems)
-    resolve(spec, options, *, all_variants=False) -> dict         the sheet for one league: counts filled in, `when` applied
+    resolve(spec, options, *, all_variants=False, print=False) -> dict   the sheet for one league: counts filled in,
+                                                                  `when` applied; `print` keys left out, or (print=True,
+                                                                  the PDF) kept with their defaults filled in
     box_patterns(resolved) -> [BoxPattern]                        every box of a resolved sheet, as a path pattern
     find_box(patterns, path) -> BoxPattern | None                 the box a concrete path (relative to `sheet`) names
 
@@ -38,7 +40,22 @@ sport.yml) on a section, a record field or a column keeps it only while the leag
 may take `words: {<word>: <button label>}`: words the box also holds, each a button beside it, as a phone's number
 keyboard cannot type them (hockey's penalty `num: bench`). A `choice` may take `labels:`, one per value, for its
 buttons (hockey's shootout `scored: [true, false]` shows Scored and Missed). A `player` column with `write_in: name` (rows, log) also
-has the box `<row>.name` (text: the name of someone not in players.yml, drafts only), right after the player box. `print:` is reserved for the PDF stage.
+has the box `<row>.name` (text: the name of someone not in players.yml, drafts only), right after the player box.
+
+`print:` (docs/score-sheets-spec.md, 3) says how the printed sheet differs from the page; a closed list of keys:
+
+    top level   orient: portrait | landscape (portrait)    pages: 1 | 2 (1)
+                how_to: [lines]     the how-to box, in paper words (default: "<label>: <help>" for each section)
+    a section   page: 1..pages (1)  area: full | left | right (full; left and right sections stack in file order)
+                label, help         the words printed instead of the section's own (paper words: no "tap", "press")
+                rows: 1..count      rows/log: the rows printed (count); the page still allows count
+                extra: 0..20        boxes with more: true: boxes printed after the run (1)
+                split: [n, ..., to] running: the last total on each page from the section's page on ([to])
+                prefill: players    rows: each team's regular players printed in (none)
+    a box       label, help         the printed column heading, and its how-to line instead of the generated one
+                per_page: [n, ...]  marks, tally: how many of `count` on each page from the section's page on ([count])
+
+The entry page reads the sheet resolved without them (`enter/data/sheet.json` is the same with and without them).
 
 The resolved sheet has the same shape with every `when` applied and removed, every `{option: x}` replaced by its
 number and every `path` naming `{side}` for the kinds drawn once per side.
@@ -89,6 +106,18 @@ INPUT_REQUIRED = {"int": ("min", "max"), "choice": ("values",), "tally": ("count
                   "numbers": ("count",)}
 MARKER_KEYS = ("path", "label", "count", "labels")
 
+# `print:` (docs/score-sheets-spec.md, 3): closed lists, like the rest of the file
+ORIENTS = ("portrait", "landscape")
+MAX_PAGES = 2
+AREAS = ("full", "left", "right")
+PREFILLS = ("players",)
+SHEET_PRINT_KEYS = ("orient", "pages", "how_to")
+SECTION_PRINT_KEYS = {"*": ("page", "area", "label", "help"), "rows": ("rows", "prefill"), "log": ("rows",),
+                      "boxes": ("extra",), "running": ("split",)}
+BOX_PRINT_KEYS = ("label", "help", "per_page")
+PER_PAGE_INPUTS = ("marks", "tally")
+MAX_EXTRA = 20
+
 
 # ------------------------------------------------------------------ the schema
 
@@ -108,8 +137,7 @@ def check_sheet_spec(spec: Any, file: str, sport_spec: dict | None) -> list[Prob
             c.pattern(spec["form"]["code"], "form.code", CODE_RE, "a form code like 'ST-BB1'")
         if "title" in spec["form"]:
             c.text(spec["form"]["title"], "form.title")
-    if "print" in spec:
-        c.mapping(spec["print"], "print", any_keys=True)
+    pages = _check_sheet_print(c, spec["print"]) if "print" in spec else 1
     blocks: list[str] = []
     for i, block in enumerate(c.sequence(spec["blocks"], "blocks") or [] if "blocks" in spec else []):
         if c.pattern(block, join_path("blocks", i), KEY_RE, "a key of the sheet, like 'players'") is not None:
@@ -125,7 +153,7 @@ def check_sheet_spec(spec: Any, file: str, sport_spec: dict | None) -> list[Prob
     covered: list[str] = []
     for i, section in enumerate(sections or []):
         at = join_path("sections", i)
-        for template, where in _check_section(c, section, at, options, blocks, ids, i):
+        for template, where in _check_section(c, section, at, options, blocks, ids, i, pages):
             covered.append(template.split(".")[0])
             _check_unique_box(c, boxes, template, where)
     if blocks and sections and not any(p.level == "error" and p.at.startswith("sections") for p in c.problems):
@@ -148,7 +176,7 @@ def _check_unique_box(c: Checker, boxes: dict[str, str], template: str, where: s
 
 
 def _check_section(c: Checker, section: Any, at: str, options: dict, blocks: list[str], ids: dict[str, int],
-                   index: int) -> list[tuple[str, str]]:
+                   index: int, pages: int = 1) -> list[tuple[str, str]]:
     """Check one section; returns its box templates (paths with {side}, {row}, {n}, {number}) and where each is."""
     kind = section.get("kind") if isinstance(section, dict) else None
     allowed = SECTION_KEYS + KIND_KEYS.get(kind, ())
@@ -169,8 +197,8 @@ def _check_section(c: Checker, section: Any, at: str, options: dict, blocks: lis
             c.text(section[key], join_path(at, key))
     if "when" in section:
         check_when(c, section["when"], join_path(at, "when"), options)
-    if "print" in section:
-        c.mapping(section["print"], join_path(at, "print"), any_keys=True)
+    page = _check_section_print(c, section, at, kind, options, pages) if "print" in section else 1
+    left = max(pages - page + 1, 1)                 # pages from the section's own on (split, per_page)
     per_side = kind in PER_SIDE
     if kind == "field" and "sides" in section:
         per_side = bool(c.boolean(section["sides"], join_path(at, "sides")))
@@ -188,16 +216,16 @@ def _check_section(c: Checker, section: Any, at: str, options: dict, blocks: lis
         _check_labels(c, section["labels"], join_path(at, "labels"))
     found: list[tuple[str, str]] = []
     if kind in ("field", "boxes") and "box" in section:
-        _check_box(c, section["box"], join_path(at, "box"), options, keyed=False)
+        _check_box(c, section["box"], join_path(at, "box"), options, keyed=False, pages_left=left)
         if path:
             found.append((path if kind == "field" else join_path(path, "{n}"), join_path(at, "box")))
     elif kind == "record" and "fields" in section:
-        for key, where in _check_box_list(c, section["fields"], join_path(at, "fields"), options):
+        for key, where in _check_box_list(c, section["fields"], join_path(at, "fields"), options, left):
             if path:
                 found.append((join_path(path, key), where))
     elif kind in ("rows", "log") and "columns" in section:
         word = "{row}" if kind == "rows" else "{n}"
-        for key, where in _check_box_list(c, section["columns"], join_path(at, "columns"), options):
+        for key, where in _check_box_list(c, section["columns"], join_path(at, "columns"), options, left):
             if path:
                 found.append((join_path(path, word, key), where))
                 column = next((col for col in section["columns"] if isinstance(col, dict) and col.get("key") == key), {})
@@ -207,7 +235,7 @@ def _check_section(c: Checker, section: Any, at: str, options: dict, blocks: lis
         if "to" in section:
             c.integer(section["to"], join_path(at, "to"), 1, 999)
         if "value" in section:
-            _check_box(c, section["value"], join_path(at, "value"), options, keyed=False)
+            _check_box(c, section["value"], join_path(at, "value"), options, keyed=False, pages_left=left)
         if path:
             found.append((join_path(path, "{number}"), join_path(at, "value")))
         if "markers" in section:
@@ -264,7 +292,7 @@ def _check_labels(c: Checker, value: Any, at: str) -> None:
         c.text(label, join_path(at, i))
 
 
-def _check_box_list(c: Checker, items: Any, at: str, options: dict) -> list[tuple[str, str]]:
+def _check_box_list(c: Checker, items: Any, at: str, options: dict, pages_left: int = 1) -> list[tuple[str, str]]:
     """Fields or columns: each a keyed box; keys are unique. Returns [(key, where)]."""
     found: list[tuple[str, str]] = []
     seen: dict[str, int] = {}
@@ -273,7 +301,7 @@ def _check_box_list(c: Checker, items: Any, at: str, options: dict) -> list[tupl
         c.error(at, "must list at least one box.")
     for i, box in enumerate(items or []):
         b_at = join_path(at, i)
-        key = _check_box(c, box, b_at, options, keyed=True)
+        key = _check_box(c, box, b_at, options, keyed=True, pages_left=pages_left)
         if key is None:
             continue
         if key in seen:
@@ -284,7 +312,7 @@ def _check_box_list(c: Checker, items: Any, at: str, options: dict) -> list[tupl
     return found
 
 
-def _check_box(c: Checker, box: Any, at: str, options: dict, *, keyed: bool) -> str | None:
+def _check_box(c: Checker, box: Any, at: str, options: dict, *, keyed: bool, pages_left: int = 1) -> str | None:
     """One box. Returns its key (keyed boxes) or "" (unkeyed) when it is good enough to place."""
     kind = box.get("input") if isinstance(box, dict) else None
     allowed = BOX_KEYS + INPUT_KEYS.get(kind, ()) + (("key", "when") if keyed else ())
@@ -304,7 +332,7 @@ def _check_box(c: Checker, box: Any, at: str, options: dict, *, keyed: bool) -> 
     if "when" in box:
         check_when(c, box["when"], join_path(at, "when"), options)
     if "print" in box:
-        c.mapping(box["print"], join_path(at, "print"), any_keys=True)
+        _check_box_print(c, box, join_path(at, "print"), pages_left)
     if "omit" in box and isinstance(box["omit"], (dict, list)):
         c.error(join_path(at, "omit"), "must be one value (like 0 or \"\"), not a block or a list.")
     if "count" in box:
@@ -380,6 +408,114 @@ def _check_markers(c: Checker, markers: Any, at: str, options: dict, blocks: lis
     return _check_path(c, markers["path"], join_path(at, "path"), blocks, per_side=True) if "path" in markers else None
 
 
+def _check_sheet_print(c: Checker, value: Any) -> int:
+    """The top-level `print:`. Returns the number of pages (1 when it is not a good number)."""
+    if c.mapping(value, "print", allowed=SHEET_PRINT_KEYS) is None:
+        return 1
+    if "orient" in value:
+        c.choice(value["orient"], "print.orient", ORIENTS)
+    pages = c.integer(value["pages"], "print.pages", 1, MAX_PAGES) if "pages" in value else 1
+    if "how_to" in value:
+        lines = c.sequence(value["how_to"], "print.how_to")
+        if lines is not None and not lines:
+            c.error("print.how_to", "must list at least one line (leave how_to out for the lines built from the help).")
+        for i, line in enumerate(lines or []):
+            c.text(line, join_path("print.how_to", i))
+    return pages or 1
+
+
+def _check_section_print(c: Checker, section: dict, at: str, kind: str | None, options: dict, pages: int) -> int:
+    """A section's `print:`. Returns its page (1 when it is not a good number)."""
+    p_at = join_path(at, "print")
+    value = section["print"]
+    if kind == "boxes" and not section.get("more"):
+        allowed = SECTION_PRINT_KEYS["*"]                  # extra boxes need a run the page can extend
+    else:
+        allowed = SECTION_PRINT_KEYS["*"] + SECTION_PRINT_KEYS.get(kind, ())
+    if c.mapping(value, p_at, allowed=allowed) is None:
+        return 1
+    page = c.integer(value["page"], join_path(p_at, "page"), 1, pages) if "page" in value else 1
+    page = page or 1
+    if "area" in value:
+        c.choice(value["area"], join_path(p_at, "area"), AREAS)
+    for key in ("label", "help"):
+        if key in value:
+            c.text(value[key], join_path(p_at, key))
+    if "rows" in value and c.integer(value["rows"], join_path(p_at, "rows"), 1, 999) is not None:
+        count = section.get("count")
+        most = count if isinstance(count, int) and not isinstance(count, bool) else _option_max(count, options)
+        if most is not None and value["rows"] > most:
+            c.error(join_path(p_at, "rows"), f"more than count ({most}).")
+    if "extra" in value:
+        c.integer(value["extra"], join_path(p_at, "extra"), 0, MAX_EXTRA)
+    if "split" in value:
+        _check_split(c, value["split"], join_path(p_at, "split"), section.get("to"), pages - page + 1)
+    if "prefill" in value and c.choice(value["prefill"], join_path(p_at, "prefill"), PREFILLS) is not None:
+        columns = section.get("columns") if isinstance(section.get("columns"), list) else []
+        if not any(isinstance(col, dict) and col.get("input") == "player" for col in columns):
+            c.error(join_path(p_at, "prefill"), "needs a player column to print the names in.")
+    return page
+
+
+def _option_max(count: Any, options: dict) -> int | None:
+    """The largest value a `{option: x}` count can take (its `max` in sport.yml), or None."""
+    if isinstance(count, dict) and isinstance(options.get(count.get("option")), dict):
+        most = options[count["option"]].get("max")
+        return most if isinstance(most, int) else None
+    return None
+
+
+def _check_split(c: Checker, value: Any, at: str, to: Any, pages_left: int) -> None:
+    items = c.sequence(value, at)
+    if items is None:
+        return
+    if not items:
+        c.error(at, "must list the last total of each page, like [100, 250].")
+        return
+    if len(items) > pages_left:
+        c.error(at, f"lists {len(items)} pages, but the sheet has {pages_left} from this section's page on.")
+    last = 0
+    for i, n in enumerate(items):
+        if c.integer(n, join_path(at, i), 1, 999) is None:
+            return
+        if n <= last:
+            c.error(join_path(at, i), f"must be more than the total before it ({last}).")
+            return
+        last = n
+    if isinstance(to, int) and last != to:
+        c.error(join_path(at, len(items) - 1), f"must be the last total, {to} (to).")
+
+
+def _check_box_print(c: Checker, box: dict, at: str, pages_left: int) -> None:
+    value = box["print"]
+    if c.mapping(value, at, allowed=BOX_PRINT_KEYS) is None:
+        return
+    for key in ("label", "help"):
+        if key in value:
+            c.text(value[key], join_path(at, key))
+    if "per_page" not in value:
+        return
+    p_at = join_path(at, "per_page")
+    if box.get("input") not in PER_PAGE_INPUTS:
+        c.error(p_at, f"is only for {' and '.join(PER_PAGE_INPUTS)} boxes (circles or boxes split across pages).")
+        return
+    count = box.get("count")
+    if not isinstance(count, int) or isinstance(count, bool):
+        c.error(p_at, "needs a count that is a number, not an option.")
+        return
+    items = c.sequence(value["per_page"], p_at)
+    if items is None:
+        return
+    if not items:
+        c.error(p_at, f"must list how many on each page, like [{count}].")
+        return
+    if len(items) > pages_left:
+        c.error(p_at, f"lists {len(items)} pages, but the sheet has {pages_left} from this section's page on.")
+    if all(c.integer(n, join_path(p_at, i), 0, 999) is not None for i, n in enumerate(items)) \
+            and sum(items) != count:
+        c.error(p_at, f"adds up to {sum(items)}, not the count ({count}).")
+
+
 def load_sheet_spec(folder: Path, shown: str, sport_spec: dict | None) -> tuple[dict | None, list[Problem]]:
     """Read and check `<folder>/sheet.yml` (`shown` is the folder as problems name it). (None, []) when there is
     none; (None, problems) when it has an error."""
@@ -397,10 +533,12 @@ def load_sheet_spec(folder: Path, shown: str, sport_spec: dict | None) -> tuple[
 
 # ------------------------------------------------------------------ resolving for one league
 
-def resolve(spec: dict, options: dict, *, all_variants: bool = False) -> dict:
+def resolve(spec: dict, options: dict, *, all_variants: bool = False, print: bool = False) -> dict:   # noqa: A002
     """The sheet for these league options: every `when` applied and removed, every `{option: x}` replaced by the
     option's number, every per-side path naming {side}. With `all_variants` nothing is left out for its `when`
-    (every box any league could have; the tests use it). `spec` must have passed `check_sheet_spec`."""
+    (every box any league could have; the tests use it). Without `print` every `print:` key is left out (the entry
+    page's copy); with it every `print:` is kept with its defaults filled in (the PDF's). `spec` must have passed
+    `check_sheet_spec`."""
     def keep(item: dict) -> bool:
         return all_variants or when_matches(item.get("when"), options)
 
@@ -413,16 +551,18 @@ def resolve(spec: dict, options: dict, *, all_variants: bool = False) -> dict:
         return value
 
     def box(item: dict) -> dict:
-        out = {k: copy.deepcopy(v) for k, v in item.items() if k != "when"}
+        out = {k: copy.deepcopy(v) for k, v in item.items() if k not in ("when", "print")}
         if "count" in out:
             out["count"] = count(out["count"])
+        if print:
+            out["print"] = _box_print(out, item.get("print") or {})
         return out
 
     sections = []
     for section in spec["sections"]:
         if not keep(section):
             continue
-        out = {k: copy.deepcopy(v) for k, v in section.items() if k != "when"}
+        out = {k: copy.deepcopy(v) for k, v in section.items() if k not in ("when", "print")}
         kind = out["kind"]
         per_side = kind in PER_SIDE or (kind == "field" and out.get("sides") is True)
         if per_side and SIDE_SEGMENT not in out["path"].split("."):
@@ -431,20 +571,50 @@ def resolve(spec: dict, options: dict, *, all_variants: bool = False) -> dict:
             out["count"] = count(out["count"])
         for key in ("box", "value"):
             if key in out:
-                out[key] = box(out[key])
+                out[key] = box(section[key])
         for key in ("fields", "columns"):
             if key in out:
-                out[key] = [box(b) for b in out[key] if keep(b)]
+                out[key] = [box(b) for b in section[key] if keep(b)]
         if "markers" in out:
             markers = out["markers"]
             markers["count"] = count(markers["count"])
             if SIDE_SEGMENT not in markers["path"].split("."):
                 markers["path"] = join_path(markers["path"], SIDE_SEGMENT)
+        if print:
+            out["print"] = _section_print(out, section.get("print") or {})
         sections.append(out)
     resolved = {"form": copy.deepcopy(spec["form"]), "blocks": list(spec["blocks"]), "sections": sections}
-    if "print" in spec:
-        resolved["print"] = copy.deepcopy(spec["print"])
+    if print:
+        given = spec.get("print") or {}
+        resolved["print"] = {"orient": given.get("orient", "portrait"), "pages": given.get("pages", 1),
+                             "how_to": copy.deepcopy(given.get("how_to"))}
     return resolved
+
+
+def _section_print(section: dict, given: dict) -> dict:
+    """A resolved section's `print:` with every default filled in (docs/score-sheets-spec.md, 3)."""
+    out = {"page": given.get("page", 1), "area": given.get("area", "full"),
+           "label": given.get("label", section["label"]), "help": given.get("help", section.get("help"))}
+    kind = section["kind"]
+    if kind in ("rows", "log"):
+        out["rows"] = min(given.get("rows", section["count"]), section["count"])
+    if kind == "rows":
+        out["prefill"] = given.get("prefill")
+    if kind == "boxes":
+        out["extra"] = given.get("extra", 1) if section.get("more") else 0
+    if kind == "running":
+        out["split"] = list(given.get("split", [section["to"]]))
+    return out
+
+
+def _box_print(box: dict, given: dict) -> dict:
+    out = {"label": given.get("label", box.get("label")), "help": given.get("help")}
+    if box["input"] in PER_PAGE_INPUTS:
+        per_page = list(given.get("per_page", [box["count"]]))
+        if sum(per_page) != box["count"]:
+            raise ValueError(f"print.per_page {per_page} does not add up to the count {box['count']}")
+        out["per_page"] = per_page
+    return out
 
 
 # ------------------------------------------------------------------ boxes as path patterns

@@ -1,0 +1,807 @@
+{
+  "format": 1,
+  "paper": "letter",
+  "form": {
+    "code": "ST-ST1",
+    "title": "Stub score sheet"
+  },
+  "fingerprint": "58a1d2",
+  "league": {
+    "name": "Example Valley Stub League",
+    "code": "EVSL"
+  },
+  "sport": {
+    "id": "stub",
+    "name": "Stub"
+  },
+  "words": {
+    "surface": "Court",
+    "visitors": "Visitors",
+    "home": "Home"
+  },
+  "sides_order": [
+    "home",
+    "away"
+  ],
+  "matchup": "vs",
+  "season": {
+    "id": "sample-2026-27",
+    "label": "2026–27",
+    "today": "2026-11-20"
+  },
+  "sheet": {
+    "form": {
+      "code": "ST-ST1",
+      "title": "Stub score sheet"
+    },
+    "blocks": [
+      "periods",
+      "overtime",
+      "final",
+      "players"
+    ],
+    "sections": [
+      {
+        "id": "periods",
+        "kind": "boxes",
+        "path": "periods.{side}",
+        "label": "Points by half",
+        "short": "Halves",
+        "help": "The points each side scored in each half.",
+        "count": 2,
+        "box": {
+          "input": "count",
+          "max": 99,
+          "size": 2,
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "left",
+          "label": "Points by half",
+          "help": "The points each side scored in each half.",
+          "extra": 0
+        }
+      },
+      {
+        "id": "final",
+        "kind": "field",
+        "sides": true,
+        "path": "final.{side}",
+        "label": "Final",
+        "help": "The Final box, as written.",
+        "box": {
+          "input": "count",
+          "max": 999,
+          "size": 3,
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "right",
+          "label": "Final",
+          "help": "The Final box, as written."
+        }
+      },
+      {
+        "id": "players",
+        "kind": "rows",
+        "path": "players.{side}",
+        "label": "Players",
+        "help": "Who played, with their points if the sheet has them.",
+        "count": 15,
+        "add": "Add a player",
+        "columns": [
+          {
+            "key": "player",
+            "input": "player",
+            "label": "Player",
+            "size": 14,
+            "print": {
+              "label": "Player",
+              "help": null
+            }
+          },
+          {
+            "key": "pts",
+            "input": "count",
+            "label": "Points",
+            "short": "PTS",
+            "max": 999,
+            "size": 3,
+            "print": {
+              "label": "Points",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Players",
+          "help": "Who played, with their points if the sheet has them. A sub writes their name on an empty row.",
+          "rows": 12,
+          "prefill": "players"
+        }
+      }
+    ],
+    "print": {
+      "orient": "portrait",
+      "pages": 1,
+      "how_to": null
+    }
+  },
+  "blank": {
+    "file": "blank.pdf"
+  },
+  "days": [
+    {
+      "date": "2026-11-26",
+      "file": "2026-11-26.pdf",
+      "games": [
+        {
+          "game_id": "2026-11-26-1",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "lynx",
+            "name": "Lynx",
+            "code": "LYN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Eli F."
+              },
+              {
+                "num": "4",
+                "name": "Tam K."
+              },
+              {
+                "num": "29",
+                "name": "Ola T."
+              },
+              {
+                "num": "59",
+                "name": "Dax D."
+              },
+              {
+                "num": "77",
+                "name": "Amy P."
+              },
+              {
+                "num": "78",
+                "name": "Joy N."
+              },
+              {
+                "num": "",
+                "name": "Cal B."
+              }
+            ]
+          },
+          "home": {
+            "id": "otters",
+            "name": "Otters",
+            "code": "OTT",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "5",
+                "name": "Val J."
+              },
+              {
+                "num": "33",
+                "name": "Mae T."
+              },
+              {
+                "num": "37",
+                "name": "Eve L."
+              },
+              {
+                "num": "64",
+                "name": "Max T."
+              },
+              {
+                "num": "90",
+                "name": "Ada C."
+              },
+              {
+                "num": "",
+                "name": "Tam C."
+              }
+            ]
+          }
+        },
+        {
+          "game_id": "2026-11-26-2",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "badgers",
+            "name": "Badgers",
+            "code": "BAD",
+            "players": [
+              {
+                "num": "10",
+                "name": "Val D."
+              },
+              {
+                "num": "29",
+                "name": "Pax W."
+              },
+              {
+                "num": "41",
+                "name": "Ben E."
+              },
+              {
+                "num": "42",
+                "name": "Quin M."
+              },
+              {
+                "num": "45",
+                "name": "Quin N."
+              },
+              {
+                "num": "72",
+                "name": "Noa F."
+              },
+              {
+                "num": "",
+                "name": "Dee S."
+              }
+            ]
+          },
+          "home": {
+            "id": "ravens",
+            "name": "Ravens",
+            "code": "RAV",
+            "players": [
+              {
+                "num": "1",
+                "name": "Eve B."
+              },
+              {
+                "num": "14",
+                "name": "Alf G."
+              },
+              {
+                "num": "42",
+                "name": "Jax F."
+              },
+              {
+                "num": "49",
+                "name": "Kai G."
+              },
+              {
+                "num": "57",
+                "name": "Jax D."
+              },
+              {
+                "num": "80",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Noa H."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "file": "2026-12-03.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-03-1",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "otters",
+            "name": "Otters",
+            "code": "OTT",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "5",
+                "name": "Val J."
+              },
+              {
+                "num": "33",
+                "name": "Mae T."
+              },
+              {
+                "num": "37",
+                "name": "Eve L."
+              },
+              {
+                "num": "64",
+                "name": "Max T."
+              },
+              {
+                "num": "90",
+                "name": "Ada C."
+              },
+              {
+                "num": "",
+                "name": "Tam C."
+              }
+            ]
+          },
+          "home": {
+            "id": "moose",
+            "name": "Moose",
+            "code": "MOO",
+            "players": [
+              {
+                "num": "8",
+                "name": "Mae F."
+              },
+              {
+                "num": "13",
+                "name": "Cleo A."
+              },
+              {
+                "num": "18",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Oz L."
+              },
+              {
+                "num": "61",
+                "name": "Kai M."
+              },
+              {
+                "num": "80",
+                "name": "Finn F."
+              },
+              {
+                "num": "",
+                "name": "Gwen W."
+              }
+            ]
+          }
+        },
+        {
+          "game_id": "2026-12-03-2",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "badgers",
+            "name": "Badgers",
+            "code": "BAD",
+            "players": [
+              {
+                "num": "10",
+                "name": "Val D."
+              },
+              {
+                "num": "29",
+                "name": "Pax W."
+              },
+              {
+                "num": "41",
+                "name": "Ben E."
+              },
+              {
+                "num": "42",
+                "name": "Quin M."
+              },
+              {
+                "num": "45",
+                "name": "Quin N."
+              },
+              {
+                "num": "72",
+                "name": "Noa F."
+              },
+              {
+                "num": "",
+                "name": "Dee S."
+              }
+            ]
+          },
+          "home": {
+            "id": "lynx",
+            "name": "Lynx",
+            "code": "LYN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Eli F."
+              },
+              {
+                "num": "4",
+                "name": "Tam K."
+              },
+              {
+                "num": "29",
+                "name": "Ola T."
+              },
+              {
+                "num": "59",
+                "name": "Dax D."
+              },
+              {
+                "num": "77",
+                "name": "Amy P."
+              },
+              {
+                "num": "78",
+                "name": "Joy N."
+              },
+              {
+                "num": "",
+                "name": "Cal B."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "file": "2026-12-10.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-10-1",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "badgers",
+            "name": "Badgers",
+            "code": "BAD",
+            "players": [
+              {
+                "num": "10",
+                "name": "Val D."
+              },
+              {
+                "num": "29",
+                "name": "Pax W."
+              },
+              {
+                "num": "41",
+                "name": "Ben E."
+              },
+              {
+                "num": "42",
+                "name": "Quin M."
+              },
+              {
+                "num": "45",
+                "name": "Quin N."
+              },
+              {
+                "num": "72",
+                "name": "Noa F."
+              },
+              {
+                "num": "",
+                "name": "Dee S."
+              }
+            ]
+          },
+          "home": {
+            "id": "otters",
+            "name": "Otters",
+            "code": "OTT",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "5",
+                "name": "Val J."
+              },
+              {
+                "num": "33",
+                "name": "Mae T."
+              },
+              {
+                "num": "37",
+                "name": "Eve L."
+              },
+              {
+                "num": "64",
+                "name": "Max T."
+              },
+              {
+                "num": "90",
+                "name": "Ada C."
+              },
+              {
+                "num": "",
+                "name": "Tam C."
+              }
+            ]
+          }
+        },
+        {
+          "game_id": "2026-12-10-2",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "moose",
+            "name": "Moose",
+            "code": "MOO",
+            "players": [
+              {
+                "num": "8",
+                "name": "Mae F."
+              },
+              {
+                "num": "13",
+                "name": "Cleo A."
+              },
+              {
+                "num": "18",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Oz L."
+              },
+              {
+                "num": "61",
+                "name": "Kai M."
+              },
+              {
+                "num": "80",
+                "name": "Finn F."
+              },
+              {
+                "num": "",
+                "name": "Gwen W."
+              }
+            ]
+          },
+          "home": {
+            "id": "ravens",
+            "name": "Ravens",
+            "code": "RAV",
+            "players": [
+              {
+                "num": "1",
+                "name": "Eve B."
+              },
+              {
+                "num": "14",
+                "name": "Alf G."
+              },
+              {
+                "num": "42",
+                "name": "Jax F."
+              },
+              {
+                "num": "49",
+                "name": "Kai G."
+              },
+              {
+                "num": "57",
+                "name": "Jax D."
+              },
+              {
+                "num": "80",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Noa H."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "file": "2026-12-17.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-1",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "otters",
+            "name": "Otters",
+            "code": "OTT",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "5",
+                "name": "Val J."
+              },
+              {
+                "num": "33",
+                "name": "Mae T."
+              },
+              {
+                "num": "37",
+                "name": "Eve L."
+              },
+              {
+                "num": "64",
+                "name": "Max T."
+              },
+              {
+                "num": "90",
+                "name": "Ada C."
+              },
+              {
+                "num": "",
+                "name": "Tam C."
+              }
+            ]
+          },
+          "home": {
+            "id": "ravens",
+            "name": "Ravens",
+            "code": "RAV",
+            "players": [
+              {
+                "num": "1",
+                "name": "Eve B."
+              },
+              {
+                "num": "14",
+                "name": "Alf G."
+              },
+              {
+                "num": "42",
+                "name": "Jax F."
+              },
+              {
+                "num": "49",
+                "name": "Kai G."
+              },
+              {
+                "num": "57",
+                "name": "Jax D."
+              },
+              {
+                "num": "80",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Noa H."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "file": "2026-12-22.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-2",
+          "date": "2026-12-22",
+          "date_label": "Tue Dec 22, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "moose",
+            "name": "Moose",
+            "code": "MOO",
+            "players": [
+              {
+                "num": "8",
+                "name": "Mae F."
+              },
+              {
+                "num": "13",
+                "name": "Cleo A."
+              },
+              {
+                "num": "18",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Oz L."
+              },
+              {
+                "num": "61",
+                "name": "Kai M."
+              },
+              {
+                "num": "80",
+                "name": "Finn F."
+              },
+              {
+                "num": "",
+                "name": "Gwen W."
+              }
+            ]
+          },
+          "home": {
+            "id": "lynx",
+            "name": "Lynx",
+            "code": "LYN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Eli F."
+              },
+              {
+                "num": "4",
+                "name": "Tam K."
+              },
+              {
+                "num": "29",
+                "name": "Ola T."
+              },
+              {
+                "num": "59",
+                "name": "Dax D."
+              },
+              {
+                "num": "77",
+                "name": "Amy P."
+              },
+              {
+                "num": "78",
+                "name": "Joy N."
+              },
+              {
+                "num": "",
+                "name": "Cal B."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -7,3 +7,6 @@
 playwright==1.63.0
 # Runs the tests in parallel in CI (`pytest -n auto`); the same rule: 3.8.0 came out on 2025-07-01.
 pytest-xdist==3.8.0
+# Reads the score sheet PDFs in tests/test_sheets_pdf.py (pages, fonts, text); pure Python. The same rule: 7.3.1 came
+# out on 2026-12-08.
+pypdf==7.3.1

@@ -1,0 +1,764 @@
+{
+  "format": 1,
+  "paper": "letter",
+  "form": {
+    "code": "ST-HO1",
+    "title": "Hockey game sheet"
+  },
+  "fingerprint": "642d9f",
+  "league": {
+    "name": "Northside Old-Timers Hockey",
+    "code": "NOTH"
+  },
+  "sport": {
+    "id": "hockey",
+    "name": "Hockey"
+  },
+  "words": {
+    "surface": "Pad",
+    "visitors": "Visitors",
+    "home": "Home"
+  },
+  "sides_order": [
+    "home",
+    "away"
+  ],
+  "matchup": "vs",
+  "season": {
+    "id": "sample-2026-27",
+    "label": "2026–27",
+    "today": "2026-11-20"
+  },
+  "sheet": {
+    "form": {
+      "code": "ST-HO1",
+      "title": "Hockey game sheet"
+    },
+    "blocks": [
+      "roster",
+      "goals",
+      "penalties",
+      "goalies",
+      "shootout",
+      "score"
+    ],
+    "sections": [
+      {
+        "id": "roster",
+        "kind": "rows",
+        "path": "roster.{side}",
+        "label": "Rosters",
+        "help": "Who dressed, with the jersey number on the sheet. A spare who is not on the list: Someone else, then their name.",
+        "count": 25,
+        "style": "flow",
+        "add": "Add a player",
+        "columns": [
+          {
+            "key": "player",
+            "input": "player",
+            "write_in": "name",
+            "label": "Player",
+            "size": 12,
+            "print": {
+              "label": "Player",
+              "help": null
+            }
+          },
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "#",
+            "size": 2,
+            "print": {
+              "label": "#",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Rosters",
+          "help": "Who dressed, with the jersey number on the sheet. A spare who is not on the list: Someone else, then their name.",
+          "rows": 25,
+          "prefill": null
+        }
+      },
+      {
+        "id": "goals",
+        "kind": "log",
+        "path": "goals",
+        "label": "Scoring",
+        "help": "One line per goal, both teams, in the order written. A time is minutes and seconds (412 is 4:12).",
+        "count": 40,
+        "style": "flow",
+        "add": "Add a goal",
+        "columns": [
+          {
+            "key": "period",
+            "input": "choice",
+            "values": [
+              1,
+              2,
+              3,
+              4,
+              "OT",
+              "OT2",
+              "OT3"
+            ],
+            "label": "Period",
+            "short": "P",
+            "print": {
+              "label": "Period",
+              "help": null
+            }
+          },
+          {
+            "key": "time",
+            "input": "time",
+            "label": "Time",
+            "size": 5,
+            "print": {
+              "label": "Time",
+              "help": null
+            }
+          },
+          {
+            "key": "side",
+            "input": "side",
+            "label": "Team",
+            "print": {
+              "label": "Team",
+              "help": null
+            }
+          },
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "Scorer",
+            "short": "#",
+            "size": 2,
+            "print": {
+              "label": "Scorer",
+              "help": null
+            }
+          },
+          {
+            "key": "assists",
+            "input": "numbers",
+            "count": 2,
+            "label": "Assists",
+            "size": 2,
+            "print": {
+              "label": "Assists",
+              "help": null
+            }
+          },
+          {
+            "key": "strength",
+            "input": "choice",
+            "values": [
+              "EV",
+              "PP",
+              "SH"
+            ],
+            "label": "Strength",
+            "short": "Str",
+            "print": {
+              "label": "Strength",
+              "help": null
+            }
+          },
+          {
+            "key": "en",
+            "input": "tick",
+            "label": "Empty net",
+            "short": "EN",
+            "print": {
+              "label": "Empty net",
+              "help": null
+            }
+          },
+          {
+            "key": "ps",
+            "input": "tick",
+            "label": "Penalty shot",
+            "short": "PS",
+            "print": {
+              "label": "Penalty shot",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Scoring",
+          "help": "One line per goal, both teams, in the order written. A time is minutes and seconds (412 is 4:12).",
+          "rows": 40
+        }
+      },
+      {
+        "id": "penalties",
+        "kind": "log",
+        "path": "penalties",
+        "label": "Penalties",
+        "help": "A bench penalty: press Bench beside the number, and give who served it.",
+        "count": 40,
+        "style": "flow",
+        "add": "Add a penalty",
+        "columns": [
+          {
+            "key": "period",
+            "input": "choice",
+            "values": [
+              1,
+              2,
+              3,
+              4,
+              "OT",
+              "OT2",
+              "OT3"
+            ],
+            "label": "Period",
+            "short": "P",
+            "print": {
+              "label": "Period",
+              "help": null
+            }
+          },
+          {
+            "key": "time",
+            "input": "time",
+            "label": "Time",
+            "size": 5,
+            "print": {
+              "label": "Time",
+              "help": null
+            }
+          },
+          {
+            "key": "side",
+            "input": "side",
+            "label": "Team",
+            "print": {
+              "label": "Team",
+              "help": null
+            }
+          },
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "#",
+            "size": 5,
+            "words": {
+              "bench": "Bench"
+            },
+            "print": {
+              "label": "#",
+              "help": null
+            }
+          },
+          {
+            "key": "served_by",
+            "input": "jersey",
+            "label": "Served by",
+            "size": 2,
+            "print": {
+              "label": "Served by",
+              "help": null
+            }
+          },
+          {
+            "key": "infraction",
+            "input": "text",
+            "label": "Infraction",
+            "size": 14,
+            "print": {
+              "label": "Infraction",
+              "help": null
+            }
+          },
+          {
+            "key": "minutes",
+            "input": "count",
+            "label": "Minutes",
+            "short": "Min",
+            "size": 2,
+            "print": {
+              "label": "Minutes",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Penalties",
+          "help": "A bench penalty: press Bench beside the number, and give who served it.",
+          "rows": 40
+        }
+      },
+      {
+        "id": "goalies",
+        "kind": "rows",
+        "path": "goalies.{side}",
+        "label": "Goalies",
+        "help": "Each goalie who played, with goals against. With two, tick the one who got the win or loss.",
+        "count": 2,
+        "style": "inline",
+        "add": "Add a goalie",
+        "columns": [
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "#",
+            "size": 2,
+            "print": {
+              "label": "#",
+              "help": null
+            }
+          },
+          {
+            "key": "ga",
+            "input": "count",
+            "label": "Goals against",
+            "short": "GA",
+            "size": 2,
+            "print": {
+              "label": "Goals against",
+              "help": null
+            }
+          },
+          {
+            "key": "decision",
+            "input": "tick",
+            "label": "Got the decision",
+            "short": "Dec",
+            "print": {
+              "label": "Got the decision",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Goalies",
+          "help": "Each goalie who played, with goals against. With two, tick the one who got the win or loss.",
+          "rows": 2,
+          "prefill": null
+        }
+      },
+      {
+        "id": "shootout_first",
+        "kind": "field",
+        "path": "shootout.first",
+        "label": "Shootout, shot first",
+        "help": "Only after a shootout.",
+        "box": {
+          "input": "side",
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Shootout, shot first",
+          "help": "Only after a shootout."
+        }
+      },
+      {
+        "id": "shootout",
+        "kind": "rows",
+        "path": "shootout.{side}",
+        "label": "Shootout shots",
+        "help": "Each team's shooters in the order they shot, and whether each shot scored.",
+        "count": 20,
+        "style": "inline",
+        "add": "Add a shot",
+        "columns": [
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "#",
+            "size": 2,
+            "print": {
+              "label": "#",
+              "help": null
+            }
+          },
+          {
+            "key": "scored",
+            "input": "choice",
+            "values": [
+              true,
+              false
+            ],
+            "labels": [
+              "Scored",
+              "Missed"
+            ],
+            "label": "Scored",
+            "print": {
+              "label": "Scored",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Shootout shots",
+          "help": "Each team's shooters in the order they shot, and whether each shot scored.",
+          "rows": 20,
+          "prefill": null
+        }
+      },
+      {
+        "id": "periods",
+        "kind": "boxes",
+        "path": "score.{side}.periods",
+        "label": "Score by period",
+        "help": "The score-by-periods boxes, as written.",
+        "count": 3,
+        "labels": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "box": {
+          "input": "count",
+          "size": 2,
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Score by period",
+          "help": "The score-by-periods boxes, as written.",
+          "extra": 0
+        }
+      },
+      {
+        "id": "score",
+        "kind": "record",
+        "path": "score.{side}",
+        "label": "Overtime, shootout and final",
+        "help": "OT is the overtime goals (0 for a scoreless one); SO is 1 for the shootout winner and 0 for the other.",
+        "fields": [
+          {
+            "key": "ot",
+            "input": "count",
+            "label": "OT",
+            "size": 2,
+            "print": {
+              "label": "OT",
+              "help": null
+            }
+          },
+          {
+            "key": "so",
+            "input": "count",
+            "label": "SO",
+            "size": 1,
+            "print": {
+              "label": "SO",
+              "help": null
+            }
+          },
+          {
+            "key": "final",
+            "input": "count",
+            "label": "Final",
+            "size": 2,
+            "print": {
+              "label": "Final",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Overtime, shootout and final",
+          "help": "OT is the overtime goals (0 for a scoreless one); SO is 1 for the shootout winner and 0 for the other."
+        }
+      }
+    ],
+    "print": {
+      "orient": "portrait",
+      "pages": 1,
+      "how_to": null
+    }
+  },
+  "blank": {
+    "file": "blank.pdf"
+  },
+  "days": [
+    {
+      "date": "2026-11-26",
+      "file": "2026-11-26.pdf",
+      "games": [
+        {
+          "game_id": "2026-11-26-1",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "8:00 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "grey-owls",
+            "name": "Grey Owls",
+            "code": "OWL"
+          },
+          "home": {
+            "id": "blades",
+            "name": "Blades",
+            "code": "BLA"
+          }
+        },
+        {
+          "game_id": "2026-11-26-2",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "8:00 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "huskies",
+            "name": "Huskies",
+            "code": "HUS"
+          },
+          "home": {
+            "id": "ice-dogs",
+            "name": "Ice Dogs",
+            "code": "ICE"
+          }
+        },
+        {
+          "game_id": "2026-11-26-3",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "9:15 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "lumberjacks",
+            "name": "Lumberjacks",
+            "code": "LUM"
+          },
+          "home": {
+            "id": "wolves",
+            "name": "Wolves",
+            "code": "WOL"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "file": "2026-12-03.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-03-1",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "8:00 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "blades",
+            "name": "Blades",
+            "code": "BLA"
+          },
+          "home": {
+            "id": "ice-dogs",
+            "name": "Ice Dogs",
+            "code": "ICE"
+          }
+        },
+        {
+          "game_id": "2026-12-03-2",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "8:00 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "lumberjacks",
+            "name": "Lumberjacks",
+            "code": "LUM"
+          },
+          "home": {
+            "id": "grey-owls",
+            "name": "Grey Owls",
+            "code": "OWL"
+          }
+        },
+        {
+          "game_id": "2026-12-03-3",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "9:15 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "huskies",
+            "name": "Huskies",
+            "code": "HUS"
+          },
+          "home": {
+            "id": "wolves",
+            "name": "Wolves",
+            "code": "WOL"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "file": "2026-12-10.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-10-1",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "8:00 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "lumberjacks",
+            "name": "Lumberjacks",
+            "code": "LUM"
+          },
+          "home": {
+            "id": "blades",
+            "name": "Blades",
+            "code": "BLA"
+          }
+        },
+        {
+          "game_id": "2026-12-10-2",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "8:00 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "ice-dogs",
+            "name": "Ice Dogs",
+            "code": "ICE"
+          },
+          "home": {
+            "id": "wolves",
+            "name": "Wolves",
+            "code": "WOL"
+          }
+        },
+        {
+          "game_id": "2026-12-10-3",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "9:15 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "huskies",
+            "name": "Huskies",
+            "code": "HUS"
+          },
+          "home": {
+            "id": "grey-owls",
+            "name": "Grey Owls",
+            "code": "OWL"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "file": "2026-12-17.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-1",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "8:00 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "blades",
+            "name": "Blades",
+            "code": "BLA"
+          },
+          "home": {
+            "id": "wolves",
+            "name": "Wolves",
+            "code": "WOL"
+          }
+        },
+        {
+          "game_id": "2026-12-17-2",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "8:00 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "huskies",
+            "name": "Huskies",
+            "code": "HUS"
+          },
+          "home": {
+            "id": "lumberjacks",
+            "name": "Lumberjacks",
+            "code": "LUM"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "file": "2026-12-22.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-3",
+          "date": "2026-12-22",
+          "date_label": "Tue Dec 22, 2026",
+          "time": "9:15 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "ice-dogs",
+            "name": "Ice Dogs",
+            "code": "ICE"
+          },
+          "home": {
+            "id": "grey-owls",
+            "name": "Grey Owls",
+            "code": "OWL"
+          }
+        }
+      ]
+    }
+  ]
+}

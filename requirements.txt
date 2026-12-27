@@ -3,3 +3,7 @@ pytest>=8
 # Time zone data for zoneinfo (league.yml `timezone`, calendar times). Linux and macOS have it on the system,
 # but Windows and some slim containers do not, and a missing zone would fail the build in a confusing way.
 tzdata
+# Draws the printable score sheets (scripts/make_sheets.py, run by the deploy after build.py). build.py never imports
+# it. Pinned to a release more than two weeks old (5.1.3 came out on 2026-12-01): the PDFs are the same bytes on every
+# run only within one version, so raise it on purpose, not by accident. It brings pillow and charset-normalizer.
+reportlab==5.1.3

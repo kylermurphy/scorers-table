@@ -1,0 +1,526 @@
+{
+  "format": 1,
+  "paper": "letter",
+  "form": {
+    "code": "ST-BB1",
+    "title": "Basketball score sheet"
+  },
+  "fingerprint": "fe950a",
+  "league": {
+    "name": "Riverside Masters Basketball",
+    "code": "RMB"
+  },
+  "sport": {
+    "id": "basketball",
+    "name": "Basketball"
+  },
+  "words": {
+    "surface": null,
+    "visitors": "Visitors",
+    "home": "Home"
+  },
+  "sides_order": [
+    "home",
+    "away"
+  ],
+  "matchup": "vs",
+  "season": {
+    "id": "sample-2026-27",
+    "label": "2026–27",
+    "today": "2026-11-20"
+  },
+  "sheet": {
+    "form": {
+      "code": "ST-BB1",
+      "title": "Basketball score sheet"
+    },
+    "blocks": [
+      "players",
+      "running",
+      "lines",
+      "boxes",
+      "notes"
+    ],
+    "sections": [
+      {
+        "id": "players",
+        "kind": "rows",
+        "path": "players.{side}",
+        "label": "Players",
+        "help": "The roster rows, top to bottom. Tick Here for those who played. A sub who is not on the list: Someone else, then their name.",
+        "count": 15,
+        "style": "flow",
+        "add": "Add a player",
+        "columns": [
+          {
+            "key": "player",
+            "input": "player",
+            "write_in": "name",
+            "label": "Player",
+            "size": 12,
+            "print": {
+              "label": "Player",
+              "help": null
+            }
+          },
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "#",
+            "size": 2,
+            "print": {
+              "label": "#",
+              "help": null
+            }
+          },
+          {
+            "key": "here",
+            "input": "tick",
+            "label": "Here",
+            "print": {
+              "label": "Here",
+              "help": null
+            }
+          },
+          {
+            "key": "ft",
+            "input": "marks",
+            "label": "Free throws",
+            "short": "FT",
+            "count": 20,
+            "symbols": {
+              "M": "made",
+              "X": "missed"
+            },
+            "omit": "",
+            "print": {
+              "label": "Free throws",
+              "help": null,
+              "per_page": [
+                20
+              ]
+            }
+          },
+          {
+            "key": "fouls",
+            "input": "tally",
+            "label": "Fouls",
+            "count": 5,
+            "omit": 0,
+            "print": {
+              "label": "Fouls",
+              "help": null,
+              "per_page": [
+                5
+              ]
+            }
+          },
+          {
+            "key": "tech",
+            "input": "tally",
+            "label": "Technical fouls",
+            "short": "T",
+            "count": 2,
+            "omit": 0,
+            "print": {
+              "label": "Technical fouls",
+              "help": null,
+              "per_page": [
+                2
+              ]
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Players",
+          "help": "The roster rows, top to bottom. Tick Here for those who played. A sub who is not on the list: Someone else, then their name.",
+          "rows": 15,
+          "prefill": null
+        }
+      },
+      {
+        "id": "running",
+        "kind": "running",
+        "path": "running.{side}",
+        "label": "Running score",
+        "help": "Each box is the team's new total; write the scorer's jersey number in it.",
+        "to": 250,
+        "value": {
+          "input": "jersey",
+          "size": 2,
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "markers": {
+          "path": "lines.{side}",
+          "label": "End of quarter",
+          "count": 4,
+          "labels": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4"
+          ]
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Running score",
+          "help": "Each box is the team's new total; write the scorer's jersey number in it.",
+          "split": [
+            250
+          ]
+        }
+      },
+      {
+        "id": "boxes",
+        "kind": "record",
+        "path": "boxes.{side}",
+        "label": "Score boxes",
+        "help": "The running total at the end of each quarter, as written, then the Final.",
+        "fields": [
+          {
+            "key": "q1",
+            "input": "count",
+            "label": "Q1",
+            "size": 3,
+            "print": {
+              "label": "Q1",
+              "help": null
+            }
+          },
+          {
+            "key": "q2",
+            "input": "count",
+            "label": "Q2",
+            "size": 3,
+            "print": {
+              "label": "Q2",
+              "help": null
+            }
+          },
+          {
+            "key": "q3",
+            "input": "count",
+            "label": "Q3",
+            "size": 3,
+            "print": {
+              "label": "Q3",
+              "help": null
+            }
+          },
+          {
+            "key": "q4",
+            "input": "count",
+            "label": "Q4",
+            "size": 3,
+            "print": {
+              "label": "Q4",
+              "help": null
+            }
+          },
+          {
+            "key": "ot",
+            "input": "count",
+            "label": "OT",
+            "size": 3,
+            "print": {
+              "label": "OT",
+              "help": null
+            }
+          },
+          {
+            "key": "final",
+            "input": "count",
+            "label": "Final",
+            "size": 3,
+            "print": {
+              "label": "Final",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Score boxes",
+          "help": "The running total at the end of each quarter, as written, then the Final."
+        }
+      },
+      {
+        "id": "notes",
+        "kind": "log",
+        "path": "notes",
+        "label": "Notes",
+        "help": "Flagrant fouls, and anything else worth writing down.",
+        "count": 20,
+        "add": "Add a note",
+        "columns": [
+          {
+            "key": "side",
+            "input": "side",
+            "label": "Team",
+            "print": {
+              "label": "Team",
+              "help": null
+            }
+          },
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "#",
+            "size": 2,
+            "print": {
+              "label": "#",
+              "help": null
+            }
+          },
+          {
+            "key": "q",
+            "input": "choice",
+            "values": [
+              1,
+              2,
+              3,
+              4,
+              "OT"
+            ],
+            "label": "Quarter",
+            "short": "Q",
+            "print": {
+              "label": "Quarter",
+              "help": null
+            }
+          },
+          {
+            "key": "kind",
+            "input": "choice",
+            "values": [
+              "flagrant",
+              "note"
+            ],
+            "label": "Kind",
+            "print": {
+              "label": "Kind",
+              "help": null
+            }
+          },
+          {
+            "key": "text",
+            "input": "text",
+            "label": "Note",
+            "max": 80,
+            "size": 20,
+            "print": {
+              "label": "Note",
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "label": "Notes",
+          "help": "Flagrant fouls, and anything else worth writing down.",
+          "rows": 20
+        }
+      }
+    ],
+    "print": {
+      "orient": "portrait",
+      "pages": 1,
+      "how_to": null
+    }
+  },
+  "blank": {
+    "file": "blank.pdf"
+  },
+  "days": [
+    {
+      "date": "2026-11-26",
+      "file": "2026-11-26.pdf",
+      "games": [
+        {
+          "game_id": "2026-11-26-1",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "comets",
+            "name": "Comets",
+            "code": "COM"
+          },
+          "home": {
+            "id": "rapids",
+            "name": "Rapids",
+            "code": "RAP"
+          }
+        },
+        {
+          "game_id": "2026-11-26-2",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "foxes",
+            "name": "Foxes",
+            "code": "FOX"
+          },
+          "home": {
+            "id": "herons",
+            "name": "Herons",
+            "code": "HER"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "file": "2026-12-03.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-03-1",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "rapids",
+            "name": "Rapids",
+            "code": "RAP"
+          },
+          "home": {
+            "id": "pines",
+            "name": "Pines",
+            "code": "PIN"
+          }
+        },
+        {
+          "game_id": "2026-12-03-2",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "foxes",
+            "name": "Foxes",
+            "code": "FOX"
+          },
+          "home": {
+            "id": "comets",
+            "name": "Comets",
+            "code": "COM"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "file": "2026-12-10.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-10-1",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "foxes",
+            "name": "Foxes",
+            "code": "FOX"
+          },
+          "home": {
+            "id": "rapids",
+            "name": "Rapids",
+            "code": "RAP"
+          }
+        },
+        {
+          "game_id": "2026-12-10-2",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "pines",
+            "name": "Pines",
+            "code": "PIN"
+          },
+          "home": {
+            "id": "herons",
+            "name": "Herons",
+            "code": "HER"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "file": "2026-12-17.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-1",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "rapids",
+            "name": "Rapids",
+            "code": "RAP"
+          },
+          "home": {
+            "id": "herons",
+            "name": "Herons",
+            "code": "HER"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "file": "2026-12-22.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-2",
+          "date": "2026-12-22",
+          "date_label": "Tue Dec 22, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "pines",
+            "name": "Pines",
+            "code": "PIN"
+          },
+          "home": {
+            "id": "comets",
+            "name": "Comets",
+            "code": "COM"
+          }
+        }
+      ]
+    }
+  ]
+}

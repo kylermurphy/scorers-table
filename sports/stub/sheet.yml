@@ -1,6 +1,8 @@
 # sports/stub/sheet.yml: the stub's score sheet, box by box (docs/stage-7-spec.md, section 2; the format is in
-# scripts/core/sheet_spec.py). The core's test sport: small, but it uses three of the six kinds.
+# scripts/core/sheet_spec.py). The core's test sport: small, but it uses three of the six kinds. Its `print:` keys
+# (docs/score-sheets-spec.md, 3) are the printed sheet's: the entry page never reads them.
 form: {code: ST-ST1, title: Stub score sheet}
+print: {orient: portrait, pages: 1}
 blocks: [periods, overtime, final, players]
 sections:
   - id: periods
@@ -11,6 +13,7 @@ sections:
     help: "The points each side scored in each half."
     count: {option: periods}
     box: {input: count, max: 99, size: 2}
+    print: {area: left}
   - id: overtime
     kind: field
     sides: true
@@ -20,6 +23,7 @@ sections:
     help: "Only when the halves end level: the points each side scored in overtime."
     when: {overtime: [overtime]}
     box: {input: count, max: 99, size: 2}
+    print: {area: left}
   - id: final
     kind: field
     sides: true
@@ -27,6 +31,7 @@ sections:
     label: Final
     help: "The Final box, as written."
     box: {input: count, max: 999, size: 3}
+    print: {area: right}
   - id: players
     kind: rows
     path: players
@@ -34,6 +39,7 @@ sections:
     help: "Who played, with their points if the sheet has them."
     count: 15
     add: Add a player
+    print: {rows: 12, prefill: players, help: "Who played, with their points if the sheet has them. A sub writes their name on an empty row."}
     columns:
       - {key: player, input: player, label: Player, size: 14}
       - {key: pts, input: count, label: Points, short: PTS, max: 999, size: 3}
