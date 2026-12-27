@@ -233,3 +233,21 @@ def test_every_box_the_page_draws_is_accepted_somewhere(sport_id):
     unused = [b.template for b in every if b.template not in seen]
     assert not unused, "no fixture fills these boxes with a value the rules accept (add a case, or fix sheet.yml):\n" \
         + "\n".join(unused)
+
+
+def test_a_player_box_with_write_in_has_the_name_box_beside_it():
+    """`write_in: name` (spec 2.2): the row's `name` (someone not in players.yml) is a box of the sheet too, so a
+    problem on it lands on the page and the box-coverage tests count it; a separate `name` column clashes with it."""
+    sport = {"options": {}}
+    spec = {"form": {"code": "ST-X1", "title": "X"}, "blocks": ["players"], "sections": [
+        {"id": "players", "kind": "rows", "path": "players", "label": "Players", "count": 3, "columns": [
+            {"key": "player", "input": "player", "label": "Player", "write_in": "name"},
+            {"key": "pts", "input": "count", "label": "Points"}]}]}
+    assert check_sheet_spec(spec, "sheet.yml", sport) == []
+    patterns = box_patterns(resolve(spec, {}))
+    assert [p.template for p in patterns] == ["players.{side}.{row}.player", "players.{side}.{row}.name",
+                                              "players.{side}.{row}.pts"]
+    assert find_box(patterns, "players.home.2.name").input == "text"
+    clash = copy.deepcopy(spec)
+    clash["sections"][0]["columns"].append({"key": "name", "input": "text", "label": "Name"})
+    assert any("same box" in p.message for p in check_sheet_spec(clash, "sheet.yml", sport))

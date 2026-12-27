@@ -914,7 +914,10 @@
       else if (s.kind === "boxes") walk(path + ".{n}", s.box);
       else if (s.kind === "rows" || s.kind === "log") {
         const word = s.kind === "rows" ? "{row}" : "{n}";
-        s.columns.forEach((col) => walk(path + "." + word + "." + col.key, col));
+        s.columns.forEach((col) => {
+          walk(path + "." + word + "." + col.key, col);
+          if (col.input === "player" && col.write_in) walk(path + "." + word + "." + col.write_in);   // right after it
+        });
         walk(path).style = s.style || "flow";
       } else if (s.kind === "running") {
         walk(path + ".{number}", s.value);

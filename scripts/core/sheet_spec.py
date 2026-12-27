@@ -34,7 +34,8 @@ side that does not name it gets `.{side}` at the end. A box is `{input, ...}` wi
 record, rows or log it also has a `key` and a `label`. Counts (`count` of boxes, rows, log, tally, marks, numbers;
 `markers.count`) are a number or `{option: <name>}` (an int option of sport.yml). `when: {<option>: [values]}` (as in
 sport.yml) on a section, a record field or a column keeps it only while the league's option is one of those values.
-`omit: <value>` leaves the key out of a saved file when it holds that value. `print:` is reserved for the PDF stage.
+`omit: <value>` leaves the key out of a saved file when it holds that value. A `player` column with `write_in: name` (rows, log) also
+has the box `<row>.name` (text: the name of someone not in players.yml, drafts only), right after the player box. `print:` is reserved for the PDF stage.
 
 The resolved sheet has the same shape with every `when` applied and removed, every `{option: x}` replaced by its
 number and every `path` naming `{side}` for the kinds drawn once per side.
@@ -192,9 +193,13 @@ def _check_section(c: Checker, section: Any, at: str, options: dict, blocks: lis
             if path:
                 found.append((join_path(path, key), where))
     elif kind in ("rows", "log") and "columns" in section:
+        word = "{row}" if kind == "rows" else "{n}"
         for key, where in _check_box_list(c, section["columns"], join_path(at, "columns"), options):
             if path:
-                found.append((join_path(path, "{row}" if kind == "rows" else "{n}", key), where))
+                found.append((join_path(path, word, key), where))
+                column = next((col for col in section["columns"] if isinstance(col, dict) and col.get("key") == key), {})
+                if column.get("input") == "player" and column.get("write_in") in WRITE_IN:
+                    found.append((join_path(path, word, column["write_in"]), join_path(where, "write_in")))
     elif kind == "running":
         if "to" in section:
             c.integer(section["to"], join_path(at, "to"), 1, 999)
@@ -465,6 +470,9 @@ def box_patterns(resolved: dict) -> list[BoxPattern]:
             word = "{row}" if kind == "rows" else "{n}"
             for col in s["columns"]:
                 add(base + [("index", 0, s["count"] - 1), ("key", col["key"])], join_path(path, word, col["key"]), col, sid)
+                if col["input"] == "player" and col.get("write_in"):       # the name of someone not in players.yml
+                    add(base + [("index", 0, s["count"] - 1), ("key", col["write_in"])],
+                        join_path(path, word, col["write_in"]), {"input": "text"}, sid)
         elif kind == "running":
             add(base + [("index", 1, s["to"])], join_path(path, "{number}"), s["value"], sid)
             if "markers" in s:
