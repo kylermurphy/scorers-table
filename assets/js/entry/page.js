@@ -126,6 +126,13 @@
       }));
   }
 
+  /** How many circles of a `marks` box to draw: the filled ones and the rest of their row of five, plus one empty
+      row while there is room (at least five), never more than the spec's count. Twenty circles at 44 px would make
+      every roster row four circles tall; the paper's other circles appear as the volunteer fills them. */
+  const MARKS_ROW = 5;
+  const marksShown = (count, value) => Math.min(count, Math.max(MARKS_ROW,
+    Math.ceil((value.length + 1) / MARKS_ROW) * MARKS_ROW));
+
   /** Tally boxes: N buttons; the count is how many are slashed. */
   function tally({ label, count, value }) {
     return h("div", { class: "st-entry-tally", role: "group", "aria-label": label },
@@ -797,7 +804,8 @@
       ctl = tally({ label: aria, count: boxSpec.count, value: Number.isInteger(value) ? value : 0 });
       ctl.id = id;
     } else if (input === "marks") {
-      ctl = marks({ label: aria, symbols: boxSpec.symbols, count: boxSpec.count, value: typeof value === "string" ? value : "" });
+      const v = typeof value === "string" ? value : "";
+      ctl = marks({ label: aria, symbols: boxSpec.symbols, count: marksShown(boxSpec.count, v), value: v });
       ctl.id = id;
     } else if (input === "numbers") {
       const list = isList(value) ? value : [];
@@ -1002,7 +1010,7 @@
         s = k >= 0 && k < order.length - 1 ? s.slice(0, i) + order[k + 1] + s.slice(i + 1) : s.slice(0, i) + s.slice(i + 1);
       }
       write(path, s ? s : undefined);
-      const fresh = marks({ label: info.label, symbols: info.box.symbols, count: info.box.count, value: s });
+      const fresh = marks({ label: info.label, symbols: info.box.symbols, count: marksShown(info.box.count, s), value: s });
       fresh.id = info.ctl.id;
       for (const a of ["aria-invalid", "aria-describedby"]) if (info.ctl.hasAttribute(a)) fresh.setAttribute(a, info.ctl.getAttribute(a));
       info.ctl.replaceWith(fresh);
