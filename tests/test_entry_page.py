@@ -113,6 +113,33 @@ def test_check_entry_finds_nothing_on_the_stub(served, playwright_browser):
     assert found == []
 
 
+def test_check_entry_serves_a_site_built_for_a_base_path_where_its_links_point(tmp_path):
+    """On main the workflow builds a project site for "/<repo>" (BASE_PATH); check_entry.py must serve it there."""
+    from scripts.check_entry import mount_prefix
+    for base in ("", "/my-repo"):
+        page = tmp_path / base.strip("/") / "basketball" / "enter" / "index.html"
+        page.parent.mkdir(parents=True)
+        page.write_text(f'<main data-entry data-base="{base}/basketball/enter/">', encoding="utf-8")
+        assert mount_prefix(page.parents[2], ["/basketball/enter/"]) == base
+
+
+def test_check_entry_finds_nothing_on_a_site_built_for_a_base_path(tmp_path_factory, playwright_browser):
+    command = jekyll_command()
+    if command is None:
+        skip_unless_ci("the entry page tests need Ruby, Bundler and the gems (bundle install)")
+    from scripts import check_entry
+    from scripts.sweep_layouts import serve
+    from tests.test_jekyll import make_site
+    site = make_site(tmp_path_factory.mktemp("entry-base"), command, baseurl="/my-repo")
+    prefix = check_entry.mount_prefix(site.out, check_entry.entry_pages(site.out))      # as main() does
+    assert prefix == "/my-repo"
+    server, origin = serve(site.out, prefix)
+    try:
+        assert check_entry.check_one(playwright_browser, origin, prefix + "/enter/", theme="light", width=360) == []
+    finally:
+        server.shutdown()
+
+
 def test_the_page_is_unlisted_and_noindex_even_when_search_engines_may_list_the_site(served):
     site, _ = served
     html = site.html("/enter/")

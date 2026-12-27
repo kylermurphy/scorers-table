@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -203,6 +204,20 @@ def check_js_off(browser, origin: str, path: str) -> list[str]:
         context.close()
 
 
+def mount_prefix(site: Path, paths: list[str]) -> str:
+    """The base path the site was built for ("" or "/repo", the workflow's BASE_PATH), read from each entry page's
+    own address (`data-base`), so the pages are served where their links point."""
+    prefixes = set()
+    for path in paths:
+        page = site / _clean_path(path).strip("/") / "index.html"
+        found = re.search(r'data-base="([^"]*)"', page.read_text(encoding="utf-8")) if page.is_file() else None
+        if found and found.group(1).endswith(_clean_path(path)):
+            prefixes.add(found.group(1)[:-len(_clean_path(path))])
+    if len(prefixes) > 1:
+        raise SystemExit(f"the entry pages in {site} are built for different base paths: {sorted(prefixes)}")
+    return prefixes.pop() if prefixes else ""
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--site", type=Path, default=ROOT / "_site", help="the built site (default: _site)")
@@ -215,7 +230,8 @@ def main(argv: list[str] | None = None) -> int:
     if not paths:
         print(f"No entry page under {args.site}.")
         return 0
-    server, origin = serve(args.site)
+    prefix = mount_prefix(args.site, paths)
+    server, origin = serve(args.site, prefix)
     failures = 0
     try:
         with sync_playwright() as pw:
@@ -225,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
                 skipped = False
                 for theme in args.themes.split(","):
                     for width in (int(w) for w in args.widths.split(",")):
-                        found = check_one(browser, origin, path, theme=theme, width=width)
+                        found = check_one(browser, origin, prefix + path, theme=theme, width=width)
                         if found and found[0].startswith("skipped"):
                             skipped = True
                             break
@@ -235,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
                 if skipped:
                     print(f"{path}: skipped (no sheet.json: the sport's sheet.yml is not written yet)")
                     continue
-                lines += check_js_off(browser, origin, path)
+                lines += check_js_off(browser, origin, prefix + path)
                 failures += len(lines)
                 print(f"{path}: " + ("ok" if not lines else f"{len(lines)} finding(s)"))
                 for line in lines:
