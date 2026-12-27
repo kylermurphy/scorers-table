@@ -75,8 +75,9 @@ def test_the_sport_knows_no_real_league():
     for name in ("sport.yml", "rules.py", "README.md"):
         text = (SPORT.folder / name).read_text(encoding="utf-8")
         assert "Masters" not in text and "Thunder Bay" not in text, name
-    for path in FIXTURES.glob("*"):
-        assert "Masters" not in path.read_text(encoding="utf-8"), path.name
+    for path in FIXTURES.rglob("*"):                     # paste/ is a folder of its own
+        if path.is_file():
+            assert "Masters" not in path.read_text(encoding="utf-8"), path.name
 
 
 def test_ends_the_extra_end_and_the_words():
