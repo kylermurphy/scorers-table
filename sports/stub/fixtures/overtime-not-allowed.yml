@@ -1,0 +1,5 @@
+fixture: {folder: games, game_type: regular, options: {}}
+sheet:
+  periods: {home: [12, 9], away: [11, 10]}
+  overtime: {home: 3, away: 1}
+  final: {home: 24, away: 22}

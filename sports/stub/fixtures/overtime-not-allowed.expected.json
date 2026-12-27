@@ -1,0 +1,10 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "overtime",
+      "message": "is not allowed: the league's rules have no overtime. Delete the overtime lines, or set the overtime rule in league.yml."
+    }
+  ],
+  "reading": null
+}

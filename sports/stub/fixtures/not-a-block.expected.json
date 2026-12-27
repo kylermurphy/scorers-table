@@ -1,0 +1,10 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "",
+      "message": "The sheet must be a block with these lines: periods, overtime, final, players."
+    }
+  ],
+  "reading": null
+}

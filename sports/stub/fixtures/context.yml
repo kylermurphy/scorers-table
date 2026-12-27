@@ -1,0 +1,13 @@
+# The two teams, the players and the league settings every stub fixture is checked with. A case's own `fixture:`
+# block sets folder, game_type and any `options` that differ from these.
+sides: {home: otters, away: ravens}
+teams:
+  - {id: otters, name: Otters, code: OTT}
+  - {id: ravens, name: Ravens, code: RAV}
+players:
+  - {id: ann-b, name: Ann B., team: otters, number: "7"}
+  - {id: joe-k, name: Joe K., team: otters}
+  - {id: tom-w, name: Tom W., team: ravens, number: "3"}
+  - {id: lou-d, name: Lou D., team: ravens, number: "00"}
+  - {id: sam-p, name: Sam P., team: null, sub: true}
+options: {periods: 2, overtime: none}

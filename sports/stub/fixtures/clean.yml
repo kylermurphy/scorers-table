@@ -1,0 +1,8 @@
+# Otters 21, Ravens 20, with who played.
+fixture: {folder: games, game_type: regular, options: {}}
+sheet:
+  periods: {home: [12, 9], away: [11, 9]}
+  final: {home: 21, away: 20}
+  players:
+    home: [{player: ann-b, pts: 9}, {player: joe-k}]
+    away: [{player: tom-w, pts: 4}, {player: lou-d}, {player: sam-p, pts: 0}]

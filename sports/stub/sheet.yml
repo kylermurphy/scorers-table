@@ -1,0 +1,39 @@
+# sports/stub/sheet.yml: the stub's score sheet, box by box (docs/stage-7-spec.md, section 2; the format is in
+# scripts/core/sheet_spec.py). The core's test sport: small, but it uses three of the six kinds.
+form: {code: ST-ST1, title: Stub score sheet}
+blocks: [periods, overtime, final, players]
+sections:
+  - id: periods
+    kind: boxes
+    path: periods
+    label: Points by half
+    short: Halves
+    help: "The points each side scored in each half."
+    count: {option: periods}
+    box: {input: count, max: 99, size: 2}
+  - id: overtime
+    kind: field
+    sides: true
+    path: overtime
+    label: Overtime
+    short: OT
+    help: "Only when the halves end level: the points each side scored in overtime."
+    when: {overtime: [overtime]}
+    box: {input: count, max: 99, size: 2}
+  - id: final
+    kind: field
+    sides: true
+    path: final
+    label: Final
+    help: "The Final box, as written."
+    box: {input: count, max: 999, size: 3}
+  - id: players
+    kind: rows
+    path: players
+    label: Players
+    help: "Who played, with their points if the sheet has them."
+    count: 15
+    add: Add a player
+    columns:
+      - {key: player, input: player, label: Player, size: 14}
+      - {key: pts, input: count, label: Points, short: PTS, max: 999, size: 3}

@@ -1,0 +1,37 @@
+{
+  "problems": [],
+  "reading": {
+    "score": {
+      "final": {
+        "home": 24,
+        "away": 22
+      },
+      "periods": {
+        "home": [
+          12,
+          9
+        ],
+        "away": [
+          11,
+          10
+        ]
+      },
+      "extra": {
+        "home": [
+          3
+        ],
+        "away": [
+          1
+        ]
+      },
+      "decided_in": "overtime",
+      "final_at": {
+        "home": "sheet.final.home",
+        "away": "sheet.final.away"
+      }
+    },
+    "lines": [],
+    "team_lines": {},
+    "facts": {}
+  }
+}

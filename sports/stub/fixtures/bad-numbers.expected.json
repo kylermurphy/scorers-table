@@ -1,0 +1,20 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "periods.home.1",
+      "message": "must be a whole number from 0 to 99, not 120."
+    },
+    {
+      "level": "error",
+      "at": "periods.away.1",
+      "message": "must be a whole number from 0 to 99, not 9.0."
+    },
+    {
+      "level": "error",
+      "at": "final.home",
+      "message": "must be a whole number from 0 to 999, not '21'."
+    }
+  ],
+  "reading": null
+}

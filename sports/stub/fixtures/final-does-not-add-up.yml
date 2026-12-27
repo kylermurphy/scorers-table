@@ -1,0 +1,4 @@
+fixture: {folder: games, game_type: regular, options: {}}
+sheet:
+  periods: {home: [12, 9], away: [11, 9]}
+  final: {home: 22, away: 20}
