@@ -21,7 +21,7 @@ import pytest
 from scripts import make_sample
 from scripts.core.config import sport_standings_defaults
 from scripts.core.problems import parse_yaml
-from scripts.core.sports import SPORTS_ROOT, load_sport
+from scripts.core.sports import SIDES_ORDER, SPORTS_ROOT, load_sport
 from tests.parity.site import skip_unless_ci
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,8 +39,10 @@ def test_a_game_file_saved_unchanged_by_the_page_is_the_same_file(sport_id, tmp_
                                        standings=sport_standings_defaults(sport.spec))
     files = {name: text for name, text in sorted(made.items()) if name.startswith(("games/", "drafts/"))}
     assert files
-    (tmp_path / "files.jsonl").write_text("".join(json.dumps({"sport": sport_id, "options": options, "text": text}) + "\n"
-                                                  for text in files.values()), encoding="utf-8")
+    sides = list(SIDES_ORDER[sport.spec["display"]["matchup"]])          # as the page saves: season.json sides_order
+    (tmp_path / "files.jsonl").write_text("".join(
+        json.dumps({"sport": sport_id, "options": options, "sides": sides, "text": text}) + "\n"
+        for text in files.values()), encoding="utf-8")
     proc = subprocess.run([node, str(ROOT / "tests" / "js" / "dump_cases.mjs"), str(tmp_path / "files.jsonl")],
                           capture_output=True, text=True, timeout=120)
     assert proc.returncode == 0, proc.stderr

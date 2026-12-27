@@ -46,6 +46,17 @@ const OTHER = new Set([
   "curling/lineups-when-none: sheet.lineups", // a block this league leaves off the sheet
   "curling/unknown-keys: sheet.draw",
   "curling/unknown-keys: sheet.notes",
+  "slopitch/batting-none-but-rows: sheet.batting",     // a block this league's options leave off the sheet
+  "slopitch/batting-unknown-key: sheet.batting.home.2.sac",
+  "slopitch/batting-unknown-side: sheet.batting.zzz",
+  "slopitch/e-when-none: sheet.totals.away.e",         // a box this league's options leave off the sheet
+  "slopitch/h-when-none: sheet.totals.home.h",         // the same
+  "slopitch/h-when-none: sheet.totals.away.h",         // the same
+  "slopitch/order-with-line: sheet.batting.home.0.ab", // a column this league's options leave off the sheet
+  "slopitch/runs-unknown-side: sheet.runs.zzz",
+  "slopitch/totals-unknown-key: sheet.totals.away.hr",
+  "slopitch/totals-unknown-side: sheet.totals.zzz",
+  "slopitch/unknown-keys: sheet.umpire",
 ]);
 
 function yamlFile(file) {

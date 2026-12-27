@@ -1,0 +1,22 @@
+Here is what I could read. The sheet has no H boxes filled in and some names are hard to make out.
+
+```yaml
+game_id: 2027-06-23-1
+status: draft
+home: Sluggers
+away: Mudcats
+sheet:
+  runs:
+    away: [0, 0, 1, 0, 0, 0, 0]
+    home: [0, 2, 0, 0, 0, 0, X]
+  totals:
+    away: {r: 1}
+    home: {r: 2}
+  batting:
+    away:
+      - {name: Nrom W., num: 7}
+      - {name: Sheila R.}
+    home:
+      - {name: Gary Thompson}
+      - {name: Lynda M., num: 11}
+```

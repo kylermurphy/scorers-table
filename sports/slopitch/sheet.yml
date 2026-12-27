@@ -1,0 +1,56 @@
+# sports/slopitch/sheet.yml: the slo-pitch scorebook page, box by box (the README's "The boxes", as data). The entry
+# page draws it, the PDF stage will print it (docs/stage-7-spec.md, section 2). Whether a value is right is
+# rules.py's (and rules.js's) business, not this file's.
+form: {code: ST-SP1, title: Slo-pitch score sheet}
+blocks: [bats_first, runs, totals, called, batting]
+# The order of the sections, and of the boxes in a section, is the order of the keys in a saved file (the README's and
+# sample.py's: runs, totals, called, batting; a row is {player, ab, r, h, rbi, hr, bb}), so a file opened and saved
+# unchanged stays the same.
+sections:
+  - id: bats_first
+    kind: field
+    path: bats_first
+    label: Batted first
+    help: "Only after a coin toss: tap the home team if it batted first. Otherwise leave this empty."
+    box: {input: side}
+  - id: runs
+    kind: boxes
+    path: runs
+    label: Runs by inning
+    short: Inn
+    help: "The runs in each inning played, one box each. X: the bottom half was not needed. Add a box for extra innings."
+    count: {option: innings}
+    more: true
+    box: {input: count, allow: [X], max: 99, size: 2}
+  - id: totals
+    kind: record
+    path: totals
+    label: R H E boxes
+    help: "The boxes at the end of the line, as written."
+    fields:
+      - {key: r, input: count, label: Runs, short: R, max: 999, size: 3}
+      - {key: h, input: count, label: Hits, short: H, max: 99, size: 2, when: {team_hits: [kept]}}
+      - {key: e, input: count, label: Errors, short: E, max: 99, size: 2, when: {team_errors: [kept]}}
+  - id: called
+    kind: field
+    path: called
+    label: Called game
+    help: "Only for a game shorter than the full innings: why it stopped."
+    box: {input: choice, values: [mercy, time, weather, darkness, other]}
+  - id: batting
+    kind: rows
+    path: batting
+    label: Batting order
+    help: "Top to bottom as batted, subs and spares on their own rows. A spare not on the list: Someone else, then their name."
+    when: {batting: [order, optional, every_game]}
+    count: 30
+    style: flow
+    add: Add a batter
+    columns:
+      - {key: player, input: player, write_in: name, label: Player, size: 12}
+      - {key: ab, input: count, label: At bats, short: AB, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: r, input: count, label: Runs, short: R, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: h, input: count, label: Hits, short: H, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: rbi, input: count, label: Runs batted in, short: RBI, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: hr, input: count, label: Home runs, short: HR, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: bb, input: count, label: Walks, short: BB, max: 20, size: 2, when: {batting: [optional, every_game]}}
