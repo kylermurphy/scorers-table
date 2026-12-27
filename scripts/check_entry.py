@@ -156,8 +156,12 @@ def check_js_off(browser, origin: str, path: str) -> list[str]:
         page = context.new_page()
         page.goto(origin + _clean_path(path))
         text = page.locator("noscript").first.text_content() or ""
-        return [] if "needs JavaScript" in page.inner_text("main") or "needs JavaScript" in text else \
+        main = page.inner_text("main")
+        found = [] if "needs JavaScript" in main or "needs JavaScript" in text else \
             ["javascript off: the page does not say it needs JavaScript"]
+        if "Loading" in main:
+            found.append("javascript off: the page says it is loading, which it never will")
+        return found
     finally:
         context.close()
 

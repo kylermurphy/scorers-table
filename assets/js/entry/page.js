@@ -301,6 +301,7 @@
     const rootEl = $("[data-entry]");
     if (!rootEl) return;
     S.base = rootEl.getAttribute("data-base");
+    status("Loading the score sheet…");             // said here, not in the page: with JavaScript off it never loads
     const data = S.base + "data/";
     Promise.all([getJSON(data + "season.json"), getJSON(data + "sport.json"),
       getJSON(data + "sheet.json").catch(() => null)]).then(([season, sport, resolved]) => {

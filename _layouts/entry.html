@@ -45,7 +45,7 @@
 <main class="st-main st-entry" id="main" data-entry data-base="{{ '/enter/' | relative_url }}">
 {% include shell/page-title.html title="Enter a game" sub="Type a score sheet up, check it against the paper, and save it to the league's repository." %}
 <noscript><p class="st-card st-entry-note">This page needs JavaScript, and it is off. Without it, type the game file by hand: the boxes are described in <a href="{{ _en_readme }}">the sport's README</a> and the file in <a href="https://github.com/kylermurphy/scorers-table/blob/main/docs/data.md">docs/data.md</a>.</p></noscript>
-<p class="st-entry-status" data-entry-status role="status">Loading the score sheet…</p>
+<p class="st-entry-status" data-entry-status role="status" hidden></p>
 
 <div class="st-entry-start" data-start hidden>
   <p class="st-card st-entry-note" data-demo-note hidden><strong>Try it.</strong> This is a made-up demo league: type a game, see the checks, then Copy or Download the file. Nothing you type leaves this browser.</p>
