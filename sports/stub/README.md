@@ -3,7 +3,8 @@
 A made-up sport, used to test the whole site. Two teams play a number of halves (default 2); the sheet has a
 Final box, optional overtime, and an optional list of who played with their points. Nothing here is a
 real league's rule: a real sport is a folder like this one (`sport.yml`, `rules.py`, `sample.py`,
-`README.md`).
+`README.md`, and from stage 7 `sheet.yml`, the boxes as data, `rules.js`, the rules ported for the entry page, and
+`fixtures/`, the cases both are tested on).
 
 ## The sheet
 
