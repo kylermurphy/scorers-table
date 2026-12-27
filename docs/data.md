@@ -24,6 +24,10 @@ sport the template ships with, and the teams are the ones in its sample season; 
 example follows, and slo-pitch's how-tos are [below](#slo-pitch-how-tos). The stub (`sports/stub/`, two halves and a Final box) stays as the core's test
 sport.
 
+**Typing a game.** The easiest way to make a game file is the entry page at `/enter/`, which draws your sport's
+sheet as boxes, checks it as you type and saves it to GitHub: see [`entry.md`](entry.md). This page is about the files
+themselves, for typing or fixing one by hand.
+
 ## What lives where
 
 ```
@@ -296,12 +300,15 @@ review:
   - {at: sheet.boxes.home.final, note: Check this score against the photo.}
 ```
 
-When the draft is done, move the file to `games/`, change `status` to `final` and delete the `review` lines.
+When the draft is done, move the file to `games/`, change `status` to `final` and delete the `review` lines. The
+entry page does this for you: it saves the new file in `games/` and links you to delete the draft
+([`entry.md`](entry.md)). `review` entries are the page's flags.
 
 ### `sheets/`
 
 Photos of the paper score sheets, named after the game: `sheets/2026-11-05-1.jpg` (or `.png`, `.pdf`). They
-stay in the repository so you can check a file against its sheet. They are **not** shown on the site, unless
+stay in the repository so you can check a file against its sheet. The entry page does not upload them: you do
+(its save steps link to the upload page). They are **not** shown on the site, unless
 you set `photos: true` in `league.yml`.
 
 ## How to
@@ -311,6 +318,8 @@ You can do all of this in GitHub's web editor: open the file, click the pencil, 
 [Checking your work](#checking-your-work)).
 
 ### Add a game after a game night
+
+With the entry page: [`entry.md`](entry.md). By hand:
 
 1. Make sure the game is a row in `schedule.csv`.
 2. Create `data/<season>/games/<game_id>.yml` and copy the paper sheet into it, box for box.

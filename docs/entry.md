@@ -1,0 +1,186 @@
+# Entering a game
+
+A guide for whoever types the score sheets into the site. You need a phone or computer, the paper sheet and, to save
+straight to GitHub, a GitHub account that may change the league's repository.
+
+* [Open the page](#open-the-page)
+* [Pick a game](#pick-a-game)
+* [Type the sheet](#type-the-sheet)
+* [What the problems mean](#what-the-problems-mean)
+* [Flags and drafts](#flags-and-drafts)
+* [The photo](#the-photo)
+* [Paste from a chat](#paste-from-a-chat)
+* [Save on GitHub](#save-on-github)
+* [Copy or Download instead](#copy-or-download-instead)
+* [Change a game later](#change-a-game-later)
+* [A forfeit](#a-forfeit)
+* [Notes for each sport](#notes-for-each-sport)
+
+## Open the page
+
+Go to your site's address with `/enter/` on the end, and bookmark it: no menu links to it. It never appears on search
+engines. It needs JavaScript. If the page is not there, the league has `entry_page: false` in `league.yml`.
+
+The template's own showcase site has no `/enter/` at its front page: each sport's made-up league has one, at
+`/basketball/enter/`, `/curling/enter/`, `/hockey/enter/` and `/slopitch/enter/`. Those save by Copy and Download
+only.
+
+While the site shows the made-up sample season, the page says so, and a file saved there belongs in the sample's own
+folder, not in your real season.
+
+## Pick a game
+
+The first screen offers, from the top:
+
+1. **Unsaved work on this device**: what you were typing last time. **Open** or **Discard**.
+2. **Drafts to finish**, with how many flags each has.
+3. **A game from the schedule**: played games that have no file yet, newest first. Choose one and press **Start an
+   empty sheet**.
+4. **Open a file, or paste one**.
+5. **Read a photo with a chat assistant** (below).
+
+A game that is not in `schedule.csv` cannot be entered: add it there first ([`data.md`](data.md)).
+
+The lists are as of the last time the site was built. If last night's game is missing, open
+`/enter/?game=<game id>` (the id is in `schedule.csv`, like `2026-11-05-1`). When the league's repository is public
+and `league.yml` has `github:`, the page asks GitHub for the current list of files, and says "Up to date with GitHub".
+
+## Type the sheet
+
+Copy the paper one section at a time, in the order the page shows it (the sport's README,
+`sports/<sport>/README.md`, under "Entering a game", gives the order).
+
+* **One team at a time.** A section both teams have shows one team, with two buttons to switch. Each button shows how
+  many problems that team has.
+* **Wide tables** scroll sideways inside their own box; the first column stays put.
+* **Boxes** bring up the number keyboard where they take numbers. "Next" or Enter moves to the next box. A time needs
+  no colon: type `412` for 4:12.
+* **Circles** (free throws): each tap changes empty, made, missed. **Tally boxes** (fouls): tap the number to slash.
+* **Lists and rows**: **Add a player**, **Add a goal** and so on add a row; the **✕** at the end of a row removes it.
+* **Pick the player** from the list. It offers the team's players, then the spares, then other teams. For someone who
+  is not in `players.yml`, choose **Someone else…** and type "First L.". Such a file can only be a draft until the
+  player is added to `players.yml`. Choosing a player does not fill in the jersey number: type the number written on
+  the sheet.
+* **Who kept and checked it**, at the bottom: the scorekeeper, and who checked the file against the paper ("First L.").
+* **What the site will show**, under that: once the sheet reads, the score and each player's numbers as the site will
+  work them out. Compare them with the paper.
+
+What you type is kept on your device as you go, so a reload, a flat battery or no signal loses nothing. It stays in
+that one browser: it does not move to another phone. Once the page is open you can type without signal; opening it
+and saving to GitHub need the network.
+
+## What the problems mean
+
+The page checks the sheet as you type, with the same rules the site uses. A problem shows on its box, in a list at the
+top (tap one to jump to it), and as a count in the bar at the bottom. Tap the count to go to the next one.
+
+| | Looks like | Means |
+|---|---|---|
+| **Error** | a solid outline, a round icon, "Error:" | Something is wrong. A game cannot be saved as final with one. |
+| **Check** (a warning) | a dashed outline, a triangle, "Check:" | Unusual, or a box still empty in a draft. Look at the paper. |
+
+The outline colours follow your league's look, so go by the word and the outline, not the colour.
+
+A final file is checked more strictly than a draft: a box a draft may leave empty can stop a final save. Press
+**Save** to see the list of what is still in the way.
+
+If the scorekeeper made a mistake on the paper (a total that does not add up), the page will say so. Settle it with
+whoever kept the sheet; do not change a number just to make the message go away.
+
+"Other problems" at the top holds anything that has no box, which only happens in a file typed or pasted by hand.
+
+## Flags and drafts
+
+* **Flag** a box you are not sure of: tap the box, then **Flag** in the bottom bar, and write a short note. **Clear**
+  the flag once you have checked it.
+* **A draft** can be saved at any time, with errors and all. The site never reads drafts.
+* **Final** needs no errors, a name in **Checked by**, and no flags left. Warnings do not stop it.
+
+## The photo
+
+**Open the photo** shows a picture of the sheet above the boxes. Drag it, zoom with + and −, and turn it. The photo
+stays on your device: the page never uploads it. The browser does not keep it after you leave the page.
+
+To keep a copy with the league's files, upload it yourself: when the league has `github:` set and you have opened a
+photo, the save steps link to GitHub's upload page for the season's `sheets/` folder and give the name to use. Photos
+there are not shown on the site unless the league sets `photos: true`.
+
+## Paste from a chat
+
+A chat assistant that reads pictures can do the first typing for you. It often misreads handwriting, so treat its
+answer as a rough start.
+
+1. On the first screen, press **Copy the prompt**.
+2. In the chat, paste it and attach **close-up photos of each part of the sheet** (flat, in good light). Send it.
+3. Copy the whole answer, paste it into **Paste a game file or a chat answer**, and press **Open what I pasted**.
+
+The answer **always opens as a draft**. The page matches the names to your players and lists every match. A row marked
+**Check** or **Not matched** has a flag: confirm the player or choose another. It never chooses between two players
+who both fit. Then check every flagged box, and the rest of the sheet, against the paper.
+
+The prompt holds no names or other details of your league. The photos you attach do go to the chat service, with
+whatever is written on the sheet.
+
+## Save on GitHub
+
+Press **Save**, then **Save as a draft** or **Save as final**. The panel shows the file's path, numbered steps and the
+file itself.
+
+**A new file** (this needs `github:` in `league.yml`):
+
+1. Press **Save to GitHub**. GitHub opens a new file with the name and contents filled in. Sign in if asked.
+2. Press **Commit changes**, keeping "Commit directly to the main branch".
+
+A long sheet does not fit in a link. The button then reads **Copy and open GitHub**: press it, paste into GitHub's
+empty editor, and commit.
+
+**A file that is already there**: GitHub cannot fill in an edit from a link. Press **Copy**, open the link to the file
+in GitHub's editor, select everything, paste, and commit.
+
+**Finishing a draft**: save it as final (a new file in `games/`), then follow the panel's link to delete the draft.
+
+If your league protects its main branch, choose "Create a new branch and start a pull request" instead. The checks
+run on the pull request, and someone merges it.
+
+**What happens next.** A final file on the main branch makes the site rebuild itself, which takes a few minutes. Then
+the game, the standings and the stats are updated. If the site has not changed, open the repository's **Actions** tab:
+a red cross means the build found a problem. The site stays as it was until it is fixed. A draft changes nothing on
+the site.
+
+After the game is on the site, the start screen says you can **Discard** the copy kept on your device.
+
+## Copy or Download instead
+
+**Copy** and **Download** are always beside the GitHub button. Use them when the league has no `github:` setting, in a
+demo, or when the link is not convenient. Put the file at the path the panel shows (on github.com: **Add file**, then
+**Create new file** or **Upload files**). If you are replacing a draft, delete the draft yourself.
+
+## Change a game later
+
+The start screen does not list finished games.
+
+* **Public repository with `github:` set:** open `/enter/?game=<game id>`. The page reads the file from GitHub.
+* **Otherwise** (a private repository, or no `github:`): on github.com, open the file in `data/<season>/games/` (or
+  `drafts/`), download it, and use **Choose a file** on the start screen. Do not use `?game=` here: without
+  `github:` it opens an empty sheet, and for a private repository it says it could not read the file.
+
+A draft under **Drafts to finish** has an **Open** button only when `github:` is set, and opening it needs a public
+repository. Otherwise, download the draft and choose the file.
+
+Correct the boxes, save as final, and replace the file as described above.
+
+## A forfeit
+
+Open the game, press **Forfeit** and choose the team that forfeited. There is no sheet to type. Fill in **Checked
+by**, then save as final. **Undo the forfeit** brings the boxes back.
+
+## Notes for each sport
+
+* **Basketball:** the running score takes the scorer's jersey number beside each new total. It shows 50 boxes at a
+  time and is a long scroll on a phone. Tick **Here** for everyone who played.
+* **Curling:** an `X` in an end box means the end was not played. Curlers wear no numbers, so check every name
+  matched from a chat answer.
+* **Hockey:** goal and penalty times are saved in quotes (`"4:12"`); the page does it for you. A time typed into a
+  file by hand needs the quotes. For a bench penalty press **Bench** beside the number, and give who served it.
+* **Slo-pitch:** the visitors are listed first, as on the site. **Batted first** is only for a coin toss that had the
+  home team bat first. `X` marks a bottom half that was not needed.

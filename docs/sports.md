@@ -27,6 +27,7 @@ block, `when` on stats and boards, a per-team-game minimum, the visitors-first l
 option, all described below.
 
 - [The folder](#the-folder)
+- [The entry page's files](#the-entry-pages-files-stage-7)
 - [`sport.yml`](#sportyml)
 - [`rules.py`: the four functions](#rulespy-the-four-functions)
 - [What `present` returns](#what-present-returns)
@@ -51,7 +52,25 @@ option, all described below.
 | `prompt.md` | stage 7 | The sport's part of the chat prompt, starting at its settings line ("**This league:** ..."); `docs/entry-prompt.md` holds the beginning and end every sport shares. `{{options.<name>}}` is filled in. No league data. |
 | `fixtures/paste/` | stage 7 | Made-up chat answers for the importer (`context.yml`; `clean`, `misspelt-and-missing`, `ambiguous`: `.txt` and `.expected.yml`), run by `tests/js/sheet.test.mjs`; `clean.txt` is also pasted by `scripts/check_entry.py` in the browser. A problem a fixture means to put in "Other problems" (an unknown key or side) is listed in that test's `OTHER`, one line each. |
 | `convert_masters.py` | basketball only | A one-off converter: a Masters Basketball League data folder in, a scorers-table `data/` folder out. Not part of the contract; see [the basketball README](../sports/basketball/README.md). |
-| `sheet.py`, a spec | later | The printable sheet. |
+| `print:` in `sheet.yml` | later | The printable sheet, drawn from the same spec. |
+
+## The entry page's files (stage 7)
+
+The score sheet entry page (`/enter/`, [`entry.md`](entry.md)) finds a sport by these files; nothing else needs to
+change. Without a `sheet.yml` the page says it is not ready for the sport.
+
+**Python first, always.** `rules.py` is the rule. `rules.js` follows it: change `rules.py`, rewrite the fixtures
+(`UPDATE_FIXTURES=1 python -m pytest tests/test_<id>_fixtures.py`, then read the diff), then change `rules.js` until
+`node --test "tests/js/*.test.mjs"` passes. Before review, `MUTATIONS=all python -m pytest -n auto
+tests/test_rules_js_mutations.py` compares the two on every broken version of every fixture.
+
+* **`readable`** is an optional fifth function of `rules.py` and `rules.js`, `readable(sheet, ctx, problems)`: may
+  `read` be called on this draft? Left out, the answer is yes when no problem is an error. The fixture tests, the
+  build and the page share it.
+* **`sheet.yml`**: see the table above and [`stage-7-spec.md`](stage-7-spec.md) section 2 (the six kinds of section,
+  the twelve inputs, `count`, `when`, `omit`, and `print`, which is kept for the printable sheets).
+* **Paste fixtures** are described in `sports/basketball/fixtures/paste/README.md`.
+* **`OTHER`** is the list in `tests/js/sheet.test.mjs` of fixture problems that are meant to have no box.
 
 Nothing registers a sport. A folder with a `sport.yml` exists; a league uses it by writing `sport: <id>` in
 `league.yml`. Only the league's sport is loaded for a build. The contract test loads every folder.

@@ -989,6 +989,11 @@ page's own builders in Chromium and compares the two node by node with `tests/pa
 | Save panel | `.st-entry-save` (`__path`, `__steps`, `__buttons`, `__note`, `__file`) in `.st-entry-dialog` | `surface`, the file on `surface-2` |
 | Match list | `.st-entry-match` (an `.st-table` in its scroll box), `.st-entry-tag--matched|confirmed|check|unmatched` | Check: the warning icon; Not matched: the flag icon in `badge-text` on `badge-bg` |
 
+The page is in the league's own layout and colours. Its two non-part states are the start screen (cards of
+`.st-card` with `.st-entry-picks` lists and the paste box) and the sheet (one `.st-entry-section` card per section,
+one team at a time). `scripts/sweep_layouts.py` covers both in every sport and layout. A rule that sizes a box
+beyond `--st-entry-size` needs two classes (`.st-entry-box__input.st-entry-paste`), or the box's own width wins.
+
 Never colour alone: an error, a warning and a flag each carry an icon and a word. The contrast pairs are the
 `entry-*` ones in `scripts/check_contrast.py` (`text/entry-box`, `muted/entry-box-edge`, `hot/entry-error-edge`,
 `accent/entry-warning-edge`, `surface/entry-made`, `text/entry-slash`, `badge-text/entry-flag`, `text/entry-switch`,

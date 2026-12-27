@@ -9,12 +9,13 @@ Sports: basketball, curling, hockey and slo-pitch (more later). Six layouts,
 light and dark. No ads, no trackers, players shown as "First L." only.
 
 **Status: the core works, and basketball and curling are real sports** (stage 5, both merged); hockey and slo-pitch are
-merged too, so all four sports of stage 5 exist. Stage 6 (every sport in every layout) is built and in review. The template ships set up for basketball with made-up sample seasons. A made-up test sport
+merged too, so all four sports of stage 5 exist. Stage 6 (every sport in every layout) and stage 7 (the entry page) are built; stage 7 is in review. The template ships set up for basketball with made-up sample seasons. A made-up test sport
 (`stub`) stays for the core's own tests. This repository's own website is a **showcase**: a landing page that shows
 each sport's demo league (see [The showcase front page](#the-showcase-front-page)).
 What it is: [`BRIEF.md`](BRIEF.md); how it gets built: [`PLAN.md`](PLAN.md); the designs and design system:
 [`docs/design.md`](docs/design.md); how the core works: [`docs/stage-4-spec.md`](docs/stage-4-spec.md); the data
-files, for the person who keeps the numbers: [`docs/data.md`](docs/data.md); adding a sport:
+files, for the person who keeps the numbers: [`docs/data.md`](docs/data.md); typing a score sheet on a phone:
+[`docs/entry.md`](docs/entry.md); adding a sport:
 [`docs/sports.md`](docs/sports.md); each sport's game file, box by box: [`sports/basketball/README.md`](sports/basketball/README.md),
 [`sports/curling/README.md`](sports/curling/README.md), [`sports/hockey/README.md`](sports/hockey/README.md),
 [`sports/slopitch/README.md`](sports/slopitch/README.md);
@@ -36,6 +37,14 @@ made-up sample season with a banner (`sample_data: true`).
 
 That is a league's site, at `http://localhost:4000/`. This repository itself ships as a showcase, with a landing page
 at the front instead: see [The showcase front page](#the-showcase-front-page) for how to see it.
+
+## Entering games
+
+Every league's site has an entry page at `/enter/` (not linked from any menu, never on search engines): the sport's
+score sheet as boxes, checked as you type, with drafts, flags, a free prompt for reading a photo with a chat
+assistant, and saving to GitHub. Set `github: {repo: "owner/name", branch: main}` in `league.yml` to get the save
+link; without it the page saves by Copy and Download. `entry_page: false` leaves the page out. The guide:
+[`docs/entry.md`](docs/entry.md). On the showcase it is at `/basketball/enter/` and the other sports' demos.
 
 ## Choosing a sport
 
@@ -187,6 +196,8 @@ shows HTML as source, not as a page). For one self-contained file, run
 
 ```
 python -m pytest                      # every test (the Jekyll tests need `bundle install`)
+node --test "tests/js/*.test.mjs"     # the entry page's JavaScript against the same fixtures (Node 22 or later)
+python scripts/check_entry.py         # the built entry pages in Chromium (after a build; needs Playwright)
 python scripts/check_contrast.py      # WCAG AA for every colour pair; writes docs/contrast.md; must pass
 python scripts/build.py --check       # validate the data only; writes nothing
 ```
@@ -199,7 +210,8 @@ the same.
 
 With those installed, `python scripts/sweep_layouts.py --extras` checks every sport in every layout and rewrites
 `docs/qa/layouts.md` ([`docs/design.md`](docs/design.md#layouts-as-a-setting)); it takes a few minutes and is not run
-in CI. CI only checks the built demos for sideways scroll and failed requests.
+in CI. CI only checks the built demos for sideways scroll and failed requests, and their entry pages with
+`scripts/check_entry.py`.
 
 **CI time.** Before stage 6, a run took about 9.5 minutes, 457 s of it tests. The tests now run in parallel (122 s on
 a 4-CPU machine; 417 s one at a time) and the nightly run skips them and the browser checks.

@@ -12,8 +12,9 @@ A stage can run unattended (overnight) once its spec is approved: it ends in a
 pull request, never a merge.
 
 Status: stages 0-5 done and merged (all four sports: basketball, curling, hockey, slo-pitch), and so is the landing
-page (plan: `docs/landing-page-plan.md`; see "Landing page" below). **Stage 6, the six layouts as a setting, is done
-and in review. Next: stage 7, the entry page.**
+page (plan: `docs/landing-page-plan.md`; see "Landing page" below). Stage 6, the six layouts as a setting, is done.
+**Stage 7, the entry page, is done and in review. Next: printable score sheets drawn from the same `sheet.yml` (the
+follow-up stage), then stage 8.**
 
 ## Stage 0: brief and plan (done in the Masters website session)
 - `BRIEF.md` (what it is, the core, the sports and their club rules, layouts,
@@ -213,7 +214,7 @@ sport's sample season (four sports by six layouts; slo-pitch's PR screenshots th
 - **Model:** Sonnet builds; Haiku runs the screenshot sweeps and lists
   problems.
 
-**Delivered (in review; spec: `docs/stage-6-spec.md`, all decisions as recommended):**
+**Delivered (spec: `docs/stage-6-spec.md`, all decisions as recommended):**
 - The build fix: `_plugins/liquid_assign_score.rb` (30 teams: Jekyll from about 4 minutes to 9 s, pages unchanged);
   `scripts/bench_build.py` to time it.
 - CI: tests in parallel; nightly runs skip the tests and browser checks; a sideways-scroll check on the built demos.
@@ -224,6 +225,15 @@ sport's sample season (four sports by six layouts; slo-pitch's PR screenshots th
 The sheet as boxes, checking as you type, paste from a chat, save to GitHub,
 drafts with flags. Built per sport from the sport folder's spec.
 - **Model:** Opus for the shared design, Sonnet per sport.
+
+**Delivered (in review; spec: `docs/stage-7-spec.md`, all decisions as recommended):** a `sheet.yml`, `rules.js`,
+`prompt.md` and paste fixtures for each sport; the shared JavaScript core; `/enter/` (and `/<sport>/enter/` in the
+demos); the Node tests, the mutation test against `rules.py` and `scripts/check_entry.py`; the guide `docs/entry.md`;
+the layout sweep with the entry page. What is left: `docs/open-questions.md` section 11.
+
+## Next: printable score sheets
+A PDF per sport drawn from `sheet.yml`, so paper and screen match box for box (`docs/stage-7-spec.md` 2.6). Then the
+prompts gain a section on the printed form. Before stage 8.
 
 ## Stage 8: making it a template others can use
 - "Use this template" works out of the box: the sample season shows until the
@@ -242,9 +252,6 @@ drafts with flags. Built per sport from the sport folder's spec.
 - **Model:** Sonnet.
 
 ## Later
-- Printable score sheets per sport (a spec drives the sheet, the rules and the
-  entry page, as in the Masters site).
-- The photo-reading prompt per sport, copied from the entry page.
 - Moving the Masters site onto scorers-table, in an off-season, if it's worth
   it.
 
