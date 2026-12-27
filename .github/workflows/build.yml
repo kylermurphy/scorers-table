@@ -172,6 +172,13 @@ jobs:
       - name: Build the data
         run: python scripts/build.py --annotations --site-url "$SITE_ORIGIN$BASE_PATH"
 
+      # 5b. The printable score sheets (score-sheets/: a PDF for each game day from today on, and a blank one), drawn
+      #     from what step 5 wrote. On every run, nightly ones too, as "from today on" moves. Before Jekyll, which
+      #     publishes the folder; the Schedule page links only the files that exist. Removes the folder when
+      #     league.yml says `score_sheets: false` (or the root is the landing page).
+      - name: Make the score sheets
+        run: python scripts/make_sheets.py --time
+
       # 6. Build the site. Jekyll takes `baseurl` on the command line, `url` from a file made here.
       #    _config.landing.yml (step 5) comes before it: with `landing_page: true` it makes the root the landing
       #    page and 404.html and leaves the league's own pages out; with the switch off it changes nothing.

@@ -1,7 +1,8 @@
 {%- comment -%}
   core/schedule-day.html: one game day of the schedule: a heading (the day and its date and venue), the games that
   were played as result cards, the games still to play as game rows (a row of a played game is never shown), and
-  short notes under them: cancelled games, moved games, byes. With `display.matchup: at` a note names the visitors
+  short notes under them: cancelled games, moved games, byes. An upcoming day ends with a link to its printable score
+  sheets, when there is one (core/sheet-link.html). With `display.matchup: at` a note names the visitors
   first ("Mudcats at Sluggers"), as the game rows do.
   Params: day (a schedule.json day), next (true: the next game day, marked with a label).
   Reads: stats.games, stats.teams (bye names), stats.schedule.all_times_pm is said once by the page.
@@ -35,4 +36,5 @@
     {{- stats.teams[_sdy_b].name | escape -}}
   {%- endfor %} have the bye.</p>
 {%- endif %}
+{%- if _sdy.state == 'upcoming' or _sdy.state == 'partial' %}{% include core/sheet-link.html name=_sdy.date label="Score sheets (PDF)" %}{% endif %}
 </section>

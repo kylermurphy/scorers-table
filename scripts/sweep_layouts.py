@@ -67,7 +67,7 @@ LONG_NAME = "The Northern Lakeshore and District Masters Recreational Sports Ass
 COLOUR, COLOUR_DARK = "#1D3A6E", "#3B63A8"
 TODAY = "2026-11-20"                                              # the sample season's as_of: repeatable builds
 NOT_COPIED = {".git", "_site", "data", "docs", "tests", "_games", "_players", "_teams", "_archive", "calendar",
-              ".jekyll-cache", "__pycache__", "_config.landing.yml", "vendor", ".pytest_cache", "node_modules"}
+              ".jekyll-cache", "__pycache__", "_config.landing.yml", "score-sheets", "vendor", ".pytest_cache", "node_modules"}
 
 
 class BuildFailed(Exception):
@@ -134,6 +134,8 @@ def build_site(source: Path, out: Path, sport: str, layout: str, variant: str | 
         if variant != "empty":                                    # --sport-preview forces the sample season
             cmd += ["--sport-preview", sport]
         _run(cmd)
+        # the printable score sheets (their links on the Schedule page); it wipes the last site's first
+        _run([sys.executable, str(ROOT / "scripts" / "make_sheets.py"), "--root", str(source)])
         overlay = Path(tmp) / "overlay.yml"
         overlay.write_text(f'url: ""\nbaseurl: "/{key}"\nlive_baseurl: ""\nlive_landing: true\n', encoding="utf-8")
         _run(["bundle", "exec", "jekyll", "build", "--config", f"_config.yml,{overlay}",

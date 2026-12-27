@@ -96,7 +96,7 @@ def _config_yml(out_root: Path, root: Path) -> Path:
 
 def _paper(league: League) -> str | bool:
     """league.yml `score_sheets`: "letter" (the default, also when it is left out), "a4", or false (no score sheets)."""
-    return getattr(league, "score_sheets", "letter")
+    return league.score_sheets
 
 
 def build(args: argparse.Namespace) -> int:
@@ -144,7 +144,7 @@ def build(args: argparse.Namespace) -> int:
         if output.entry is None:                         # else entry_files has reported them already
             problems = problems + found
         if sheet is not None:
-            output.data[PRINT_FILE] = sheet_plan(league, data, sheet, paper=paper, demo=bool(sport_preview))
+            output.data[PRINT_FILE] = sheet_plan(league, data, sheet, paper=paper, demo=bool(sport_preview) or preview)
     if words is not None and not has_errors(problems) and not args.check:      # each demo league, about 2 s each
         page, found = landing.build_page(league, words, root, today=today)
         problems = problems + found

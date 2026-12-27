@@ -8,6 +8,9 @@
 /calendar/
 /sheets/
 /enter/
+# Written by scripts/make_sheets.py (the printable score sheets)
+/score-sheets/
+/score-sheets.tmp/
 # Written by the CI workflow and scripts/build_preview.sh (the address of the site)
 /_config.ci.yml
 # Written by scripts/build.py on every run (the Jekyll overlay for the landing page switch; never edit by hand)

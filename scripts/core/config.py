@@ -25,10 +25,12 @@ from scripts.core.model import LAYOUTS, League, Placeholder, Problem, SportDef
 LEAGUE_FILE = "league.yml"
 LEAGUE_KEYS = ("name", "short_name", "code", "sport", "layout", "colour", "colour_dark", "logo", "tagline",
                "footer_line", "contact", "timezone", "time_format", "lang", "search_engines", "sample_data",
-               "preview", "sport_previews", "landing_page", "entry_page", "photos", "nightly_hour", "rules", "standings", "stats", "labels", "calendar",
+               "preview", "sport_previews", "landing_page", "entry_page", "score_sheets",
+               "photos", "nightly_hour", "rules", "standings", "stats", "labels", "calendar",
                "github")
 REQUIRED_KEYS = ("name", "sport", "timezone")
 TIME_FORMATS = ("12h", "24h")
+SHEET_PAPERS = ("letter", "a4")
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
 CODE_RE = re.compile(r"[A-Za-z]{1,4}")
 LANG_RE = re.compile(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")
@@ -176,6 +178,15 @@ def _check_contact(c: Checker, value: Any) -> str | None:
     return None
 
 
+def _check_score_sheets(c: Checker, value: Any) -> str | bool:
+    """`score_sheets`: the paper of the printable score sheets ("letter", the default, or "a4"), or false for none."""
+    if value is False or (isinstance(value, str) and value in SHEET_PAPERS):
+        return value
+    c.error("score_sheets", f"{value!r} is not a choice. Write letter (US Letter paper, the default), a4, or false "
+                            "(no printable score sheets).")
+    return "letter"
+
+
 def _check_logo(c: Checker, value: Any, root: Path) -> None:
     if c.text(value, "logo") is None:
         return
@@ -246,6 +257,7 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
     flags = {k: (c.boolean(raw[k], k) if k in raw else default)
              for k, default in (("search_engines", False), ("sample_data", False), ("preview", True), ("photos", False),
                                 ("entry_page", True))}
+    score_sheets = _check_score_sheets(c, raw["score_sheets"]) if "score_sheets" in raw else "letter"
     errors_before = sum(p.level == "error" for p in c.problems)
     previews = _check_sport_previews(c, raw["sport_previews"], sports_root) if "sport_previews" in raw else ()
     previews_ok = sum(p.level == "error" for p in c.problems) == errors_before
@@ -267,7 +279,8 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
         preview=flags["preview"], photos=flags["photos"], rules=rules, standings=normalise_standings(standings_merged),
         standings_merged=standings_merged, minimums=minimums, labels=labels, game_minutes=game_minutes, github=github,
         placeholders=find_placeholders(spec, raw), sport_def=sport, nightly_hour=nightly_hour if nightly_hour is not None else 3,
-        sport_previews=previews, landing_page=landing_page, entry_page=flags["entry_page"])
+        sport_previews=previews, landing_page=landing_page, entry_page=flags["entry_page"],
+        score_sheets=score_sheets)
     return league, c.problems
 
 

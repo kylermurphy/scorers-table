@@ -7,7 +7,8 @@ description: Every game day of the season, with results and upcoming games.
 ---
 {%- comment -%}
   Schedule: upcoming game days first (soonest first), then the days already played (newest first). A day that is
-  only partly played stays under Upcoming and shows both kinds of game. Then the calendar downloads.
+  only partly played stays under Upcoming and shows both kinds of game. Then the calendar downloads, and the blank
+  printable score sheet (when there is one).
 {%- endcomment -%}
 {% include core/context.html %}
 {%- assign _days = stats.schedule.days -%}
@@ -50,5 +51,14 @@ description: Every game day of the season, with results and upcoming games.
 <section class="st-section" id="calendar">
 {% include shell/section-head.html title="Add to your calendar" %}
 {{ _calendar }}
+</section>
+{%- endif %}
+
+{%- capture _blank %}{% include core/sheet-link.html name="blank" label="Blank score sheet (PDF)" %}{% endcapture %}
+{%- assign _blank = _blank | strip %}
+{%- if _blank.size > 0 %}
+<section class="st-section" id="score-sheet">
+{% include shell/section-head.html title="Print a score sheet" %}
+{{ _blank }}
 </section>
 {%- endif %}

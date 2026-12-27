@@ -83,12 +83,13 @@ class Site:
 
 def make_site(tmp: Path, jekyll: list[str], *, league: str = "", real: bool = False, empty: bool = False,
               sample_flag: bool = False, baseurl: str = "", url: str = "", logo: bool = False,
-              site_url: str = "", live_baseurl: str | None = None, edit=None) -> Site:
+              site_url: str = "", live_baseurl: str | None = None, edit=None, after=None) -> Site:
     """Copy the source, change league.yml, run build.py and Jekyll.
     league: lines appended to league.yml; real: the sample season stands in as the real one (sample_data false);
     empty: sample_data false with the real season left empty; sample_flag: build.py --sample (the /preview/ copy);
     live_baseurl: the live site's base path, as the preview copies are built with it (see build_preview.sh);
-    edit: a function called with the copied source folder before build.py runs (to change a sport, say)."""
+    edit: a function called with the copied source folder before build.py runs (to change a sport, say);
+    after: one called with it between build.py and Jekyll (as the score sheets are made)."""
     root = tmp / "src"
     root.mkdir()
     for name in SOURCE:
@@ -117,6 +118,8 @@ def make_site(tmp: Path, jekyll: list[str], *, league: str = "", real: bool = Fa
     if site_url:
         args += ["--site-url", site_url]
     assert build.main(args) == 0
+    if after:
+        after(root)
 
     configs = [root / "_config.yml"]
     if url or live_baseurl is not None:

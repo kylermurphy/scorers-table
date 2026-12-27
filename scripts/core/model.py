@@ -169,3 +169,4 @@ class League:
     sport_previews: tuple[str, ...] = ()   # sport ids to build a demo copy for at /<id>/ (scripts/build_preview.sh)
     landing_page: bool = False     # the front page is the scorers-table landing page (scripts/landing.py); absent = off
     entry_page: bool = True        # the score sheet entry page (/enter/, stage 7) and its enter/data/; absent = on
+    score_sheets: str | bool = "letter"   # printable score sheets: "letter", "a4" or False (none); absent = letter
