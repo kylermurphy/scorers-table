@@ -335,6 +335,7 @@ sample season's files go in its own folder):
 | `sport.json` | the parts of `sport.yml` the rules read |
 | `rules.js` | a copy of `sports/<id>/rules.js` |
 | `prompt.txt` | the sport's chat prompt (section 5) |
+| `files/games/<game_id>.yml` | (added in the final review) a copy of every finished game file, so `?game=` opens one without GitHub; in a sport demo also `files/drafts/`, so its drafts open from the list. A real league's drafts are not copied: the page reads them from GitHub or says to download one |
 
 Nothing in it is new to the public: the same names and numbers are on the site's pages already.
 

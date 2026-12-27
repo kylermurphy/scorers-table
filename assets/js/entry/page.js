@@ -377,13 +377,25 @@
     }).catch(() => { note.textContent = "As of the last build (GitHub did not answer)."; });
   }
 
-  /** A game file from the repository: raw.githubusercontent.com (a public repository). */
+  /** Can a file of games/ or drafts/ be opened here? From GitHub (a public repository with `github:` set; never in a
+      demo), or from the build's own copy (enter/data/files/: every game file, and a demo's drafts). */
+  const fromGithub = () => !!S.season.github && !S.season.demo;
+  const hasCopy = (folder, id) => (S.season.files.copies || []).includes(folder) &&
+    (folder === "games" ? S.season.files.games.includes(id) : S.season.files.drafts.some((d) => d.id === id));
+  const canOpen = (folder, id) => fromGithub() || hasCopy(folder, id);
+
+  /** A game file: from raw.githubusercontent.com (a public repository: the newest), else the build's copy. */
   function fetchFile(folder, id) {
+    const copy = () => getText(`${S.base}data/files/${folder}/${encodeURIComponent(id)}.yml`);
+    if (!fromGithub()) return hasCopy(folder, id) ? copy() : Promise.reject(new Error("no copy on the site"));
     const gh = S.season.github;
-    if (!gh) return Promise.reject(new Error("no github"));
     return getText(`https://raw.githubusercontent.com/${gh.repo}/${encodeURIComponent(gh.branch)}/` +
-      `${S.season.season.folder}/${folder}/${id}.yml`);
+      `${S.season.season.folder}/${folder}/${id}.yml`).catch((e) => (hasCopy(folder, id) ? copy() : Promise.reject(e)));
   }
+
+  /** What to do with a draft or game the page cannot open itself (no `github:`, or not in the build's copies). */
+  const downloadHint = (folder, id) => `Open the league's repository on github.com, download ${S.season.season.folder}/` +
+    `${folder}/${id}.yml, and open it here with “Choose a file”.`;
 
   // ------------------------------------------------------------------ the start screen
 
@@ -395,10 +407,12 @@
     renderStartLists();
   }
 
+  /** The games the schedule list offers: played games with no file yet. In a demo ("try it"), where every played
+      game has its file, every played game: it starts again from an empty sheet. */
   function playedWithoutFile() {
     const today = S.season.season.today;
     return S.season.schedule.filter((r) => r.date <= today && r.status !== "cancelled" && r.teams_known !== false &&
-      !S.files.games.has(r.game_id) && !S.files.drafts.has(r.game_id))
+      (S.season.demo || (!S.files.games.has(r.game_id) && !S.files.drafts.has(r.game_id))))
       .sort((a, b) => (a.date === b.date ? (a.time < b.time ? 1 : -1) : a.date < b.date ? 1 : -1));
   }
   const gameTitle = (r) => (S.season.sides_order[0] === "away" ? `${teamName(r.away)} at ${teamName(r.home)}`
@@ -431,8 +445,9 @@
     $("[data-drafts-empty]").hidden = drafts.length > 0;
     for (const [id, flags] of drafts) {
       const row = rowOf(id);
+      const open = canOpen("drafts", id);
       draftList.appendChild(pickItem(row ? gameTitle(row) : id, id + (flags === null || flags === undefined ? "" :
-        ` · ${flags} ${flags === 1 ? "flag" : "flags"}`), S.season.github && !S.season.demo ? [
+        ` · ${flags} ${flags === 1 ? "flag" : "flags"}`) + (open ? "" : ` · to open it: ${downloadHint("drafts", id)}`), open ? [
         h("button", { class: "st-button", type: "button", text: "Open", "aria-label": `Open the draft of ${id}`,
           onclick: () => openStored("drafts", id) })] : []));
     }
@@ -442,6 +457,7 @@
     pick.appendChild(h("option", { value: "", text: games.length ? "Choose a game…" : "No played game is waiting for a sheet" }));
     for (const r of games) pick.appendChild(h("option", { value: r.game_id, text: gameText(r) }));
     $("[data-game-open]").disabled = !games.length;
+    $("[data-game-demo]").hidden = !S.season.demo;
   }
 
   function showPrompt() {
@@ -459,7 +475,7 @@
     }
     $("[data-game-open]").addEventListener("click", () => {
       const id = $("[data-game-pick]").value;
-      if (id) openGame(id);
+      if (id) openGame(id, { empty: S.season.demo });
     });
     $("[data-file]").addEventListener("change", (e) => {
       const f = e.target.files[0];
@@ -491,21 +507,29 @@
 
   // ------------------------------------------------------------------ opening a game
 
-  /** ?game=<id>, or a game chosen from the schedule: its draft or file if there is one, else an empty sheet. */
-  function openGame(id) {
+  /** ?game=<id>, or a game chosen from the schedule: its draft or file if there is one, else an empty sheet.
+      `empty`: an empty sheet whatever there is (a demo's schedule list: try typing a game that has its file). */
+  function openGame(id, { empty = false } = {}) {
     const row = rowOf(id);
     if (!row) {
       showStart();
       startMessage(`${id} is not a game on this season's schedule. Add it to schedule.csv first; then it can be entered here.`);
       return;
     }
-    if (S.files.drafts.has(id) && S.season.github && !S.season.demo) { openStored("drafts", id); return; }
-    if (S.files.games.has(id) && S.season.github && !S.season.demo) { openStored("games", id); return; }
+    if (empty) { open(SH.newFile(row), { folder: "new", label: "A new sheet" }); return; }
+    for (const folder of ["games", "drafts"]) {
+      if (!(folder === "games" ? S.files.games.has(id) : S.files.drafts.has(id))) continue;
+      if (canOpen(folder, id)) { openStored(folder, id); return; }
+      showStart();
+      startMessage(`${id} already has ${folder === "games" ? "a game file" : "a draft"}, and this page cannot read it ` +
+        `(the league has no github: in league.yml). ${downloadHint(folder, id)}`);
+      return;
+    }
     open(SH.newFile(row), { folder: "new", label: "A new sheet" });
   }
 
   function openStored(folder, id) {
-    status("Reading the file from GitHub…");
+    status(fromGithub() ? "Reading the file from GitHub…" : "Reading the file…");
     fetchFile(folder, id).then((text) => {
       status("");
       const { data, problems } = C.readYaml(text);
@@ -514,8 +538,8 @@
     }).catch((e) => {
       status("");
       showStart();
-      startMessage(`Could not read ${folder}/${id}.yml from GitHub (${e.message}). Download it from GitHub and open it ` +
-        "with “Open a file”.");
+      startMessage(`Could not read ${folder}/${id}.yml${fromGithub() ? " from GitHub" : ""} (${e.message}). ` +
+        downloadHint(folder, id));
     });
   }
 
@@ -1169,6 +1193,16 @@
     map.set(key, c);
   }
 
+  /** A rule's message is written to follow its path ("players.home: is empty. Fill in ..."). Shown on its own, under a
+      box or a section, it gets a subject: "This box is empty. ...", "Players is empty. ...". Other messages only get
+      a capital letter. */
+  const NEEDS_SUBJECT = /^(is|are|was|were|has|have|must|should|needs?|isn't|aren't|can't|cannot)\b/;
+  function sentence(message, subject) {
+    const text = String(message || "");
+    if (NEEDS_SUBJECT.test(text)) return `${subject} ${text}`;
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
   function applyProblems() {
     const byBox = new Map();
     const byPlace = new Map();
@@ -1184,7 +1218,8 @@
     }
     for (const p of S.draft.problems) {
       const where = placeFor(p.at);
-      const msg = { level: p.level, text: p.message };
+      const msg = { level: p.level, text: sentence(p.message, where.info || where.env ? "This box" :
+        where.place && where.place.tagName === "TR" ? "This row" : describeWhere(p.at) || "This section") };
       const href = where.info ? "#" + (where.info.ctl.id || where.info.wrap.id) : where.input ? "#" + where.input.id : "#entry-problems";
       const item = { level: p.level, text: p.message, where: describeWhere(p.at), href, go: p.at };
       let el = null;
@@ -1659,6 +1694,7 @@
     text: () => (S.file ? dumpFile(S.file) : null),
     problems: () => S.draft.problems.map((p) => ({ level: p.level, at: p.at, message: p.message })),
     timeCheck: () => { const t = performance.now(); runChecks(); return performance.now() - t; },
+    sentence,
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

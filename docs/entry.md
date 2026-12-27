@@ -23,7 +23,8 @@ engines. It needs JavaScript. If the page is not there, the league has `entry_pa
 
 The template's own showcase site has no `/enter/` at its front page: each sport's made-up league has one, at
 `/basketball/enter/`, `/curling/enter/`, `/hockey/enter/` and `/slopitch/enter/`. Those save by Copy and Download
-only.
+only. Every played game of a demo already has its file, so there the schedule list offers every played game, to type
+again from an empty sheet, and the demo's drafts open from the list.
 
 While the site shows the made-up sample season, the page says so, and a file saved there belongs in the sample's own
 folder, not in your real season.
@@ -44,6 +45,9 @@ A game that is not in `schedule.csv` cannot be entered: add it there first ([`da
 The lists are as of the last time the site was built. If last night's game is missing, open
 `/enter/?game=<game id>` (the id is in `schedule.csv`, like `2026-11-05-1`). When the league's repository is public
 and `league.yml` has `github:`, the page asks GitHub for the current list of files, and says "Up to date with GitHub".
+
+A draft has an **Open** button when the page can read it: with `github:` set and a public repository. Otherwise
+the list says what to do: download the draft from the repository on github.com and open it with **Choose a file**.
 
 ## Type the sheet
 
@@ -159,13 +163,12 @@ demo, or when the link is not convenient. Put the file at the path the panel sho
 
 The start screen does not list finished games.
 
-* **Public repository with `github:` set:** open `/enter/?game=<game id>`. The page reads the file from GitHub.
-* **Otherwise** (a private repository, or no `github:`): on github.com, open the file in `data/<season>/games/` (or
-  `drafts/`), download it, and use **Choose a file** on the start screen. Do not use `?game=` here: without
-  `github:` it opens an empty sheet, and for a private repository it says it could not read the file.
+Open `/enter/?game=<game id>`. A public repository with `github:` set gives the newest file, from GitHub; otherwise
+the page opens the copy of the file the site was last built with (the same file, unless someone changed it since).
 
-A draft under **Drafts to finish** has an **Open** button only when `github:` is set, and opening it needs a public
-repository. Otherwise, download the draft and choose the file.
+A draft opens from **Drafts to finish** (or with `?game=`) when `github:` is set and the repository is public.
+Otherwise (a private repository, or no `github:`) the page says what to do: on github.com, open the draft in
+`data/<season>/drafts/`, download it, and use **Choose a file** on the start screen.
 
 Correct the boxes, save as final, and replace the file as described above.
 

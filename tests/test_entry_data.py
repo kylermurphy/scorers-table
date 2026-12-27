@@ -20,7 +20,8 @@ NODE = shutil.which("node")
 
 def entry(out: Path) -> dict:
     folder = out / "enter" / "data"
-    return {p.name: p.read_text(encoding="utf-8") for p in sorted(folder.iterdir())} if folder.is_dir() else {}
+    return {p.relative_to(folder).as_posix(): p.read_text(encoding="utf-8") for p in sorted(folder.rglob("*"))
+            if p.is_file()} if folder.is_dir() else {}
 
 
 @pytest.fixture(scope="module")
@@ -38,7 +39,12 @@ def built(tmp_path_factory):
 def test_the_build_writes_the_entry_data_for_the_active_season(built):
     root, out = built
     files = entry(out)
-    assert set(files) == {"season.json", "sheet.json", "sport.json", "rules.js"}        # the stub has no prompt.md
+    games = sorted(p.stem for p in (root / "data" / "sample-2026-27" / "games").glob("*.yml"))
+    copies = {f"files/games/{g}.yml" for g in games}                                    # no drafts: not a demo
+    assert set(files) == {"season.json", "sheet.json", "sport.json", "rules.js"} | copies   # the stub has no prompt.md
+    for g in games:
+        assert files[f"files/games/{g}.yml"] == (root / "data" / "sample-2026-27" / "games" / f"{g}.yml").read_text(
+            encoding="utf-8")
     season = json.loads(files["season.json"])
     assert season["season"] == {"id": "sample-2026-27", "label": season["season"]["label"], "folder": "data/sample-2026-27",
                                 "sample": True, "today": "2026-11-20"}
@@ -50,8 +56,7 @@ def test_the_build_writes_the_entry_data_for_the_active_season(built):
     row = season["schedule"][0]
     assert set(row) == {"game_id", "date", "time", "surface", "venue", "home", "away", "type", "round", "week", "status",
                         "teams_known"}
-    games = sorted(p.stem for p in (root / "data" / "sample-2026-27" / "games").glob("*.yml"))
-    assert season["files"]["games"] == games
+    assert season["files"]["games"] == games and season["files"]["copies"] == ["games"]
     drafts = {d["id"]: d["flags"] for d in season["files"]["drafts"]}
     assert drafts["zz-broken"] is None and all(isinstance(v, int) for k, v in drafts.items() if k != "zz-broken")
     spec = parse_yaml((ROOT / "sports" / "stub" / "sheet.yml").read_text(encoding="utf-8"))
@@ -83,6 +88,10 @@ def test_the_demo_try_it_page_never_names_github(tmp_path):
         files, _ = entry_files(league, data, root=root, demo=demo)
         season = json.loads(files["season.json"])
         assert season["demo"] is demo and season["github"] == github and season["prompt"] is False
+        # a demo's drafts are made up: copied for its "try it" page; a real league's drafts never are
+        assert season["files"]["copies"] == (["games", "drafts"] if demo else ["games"])
+        drafts = {d["id"] for d in season["files"]["drafts"]}
+        assert {n for n in files if n.startswith("files/drafts/")} == ({f"files/drafts/{d}.yml" for d in drafts} if demo else set())
 
 
 def test_a_landing_page_root_has_no_entry_data_but_check_mode_writes_nothing_at_all(tmp_path):

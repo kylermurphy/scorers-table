@@ -277,6 +277,88 @@ def test_the_live_list_of_files_from_github_and_the_builds_list_when_github_does
     assert one not in offered and set(season["files"]["games"]) - {one} <= set(offered)
 
 
+def _season_as(page, site, **changes):
+    """Serve the built season.json with some keys changed (a demo, a league with no `github:`)."""
+    season = json.loads((site.out / "enter" / "data" / "season.json").read_text(encoding="utf-8"))
+    season.update(changes)
+    page.route("**/enter/data/season.json", lambda r: r.fulfill(status=200, content_type="application/json",
+                                                               body=json.dumps(season)))
+    return season
+
+
+def test_the_demo_try_it_page_offers_every_played_game_and_opens_its_drafts(served, page):
+    """A sport demo (/<sport>/enter/): every played game has its file, so the schedule list offers every played game
+    (an empty sheet to type) and a draft opens from the build's own copy (enter/data/files/drafts/), never GitHub."""
+    site, _ = served
+    built = json.loads((site.out / "enter" / "data" / "season.json").read_text(encoding="utf-8"))
+    filed = sorted(built["files"]["games"])[0]
+    files = {**built["files"], "drafts": [{"id": GAME, "flags": 0}], "copies": ["games", "drafts"]}
+    _season_as(page, site, demo=True, github=None, files=files)
+    draft = (site.out / "enter" / "data" / "files" / "games" / f"{filed}.yml").read_text(encoding="utf-8") \
+        .replace(filed, GAME).replace("status: final", "status: draft")
+    asked = []
+    page.route(f"**/enter/data/files/drafts/{GAME}.yml", lambda r: (asked.append(r.request.url),
+                                                                    r.fulfill(status=200, body=draft)))
+    page.goto(f"{page.origin}/enter/")
+    page.wait_for_selector("[data-start]:not([hidden])")
+    assert not page.is_hidden("[data-game-demo]")
+    assert filed in _offered(page)                                   # a game with a file can be typed again
+    page.select_option("#entry-game", filed)
+    page.click("[data-game-open]")
+    page.wait_for_selector(".st-entry-section[data-section]")
+    text = page.evaluate("ST.entryPage.text()")
+    assert text.endswith("sheet: {}\n") and text.startswith(f"game_id: {filed}\nstatus: draft\n")   # an empty sheet
+    page.click("[data-change-game]")
+    page.click(f"[aria-label='Open the draft of {GAME}']")
+    page.wait_for_selector(".st-entry-section[data-section]")
+    assert asked and page.evaluate("ST.entryPage.text()").startswith(f"game_id: {GAME}\nstatus: draft\n")
+
+
+def test_without_github_a_filed_game_opens_from_the_build_and_a_draft_says_what_to_do(served, page):
+    site, _ = served
+    built = json.loads((site.out / "enter" / "data" / "season.json").read_text(encoding="utf-8"))
+    filed = sorted(built["files"]["games"])[0]
+    files = {**built["files"], "drafts": [{"id": GAME, "flags": 2}], "copies": ["games"]}
+    _season_as(page, site, github=None, files=files)
+    on_disk = (site.out / "enter" / "data" / "files" / "games" / f"{filed}.yml").read_text(encoding="utf-8")
+    page.goto(f"{page.origin}/enter/?game={filed}")
+    page.wait_for_selector(".st-entry-section[data-section]")
+    assert "sheet:" in page.evaluate("ST.entryPage.text()") and "sheet:" in on_disk   # the game file, not an empty sheet
+    # a draft: no Open button, and the list says how to open it
+    page.goto(f"{page.origin}/enter/")
+    page.wait_for_selector("[data-start]:not([hidden])")
+    item = page.inner_text("[data-drafts]")
+    assert f"download data/sample-2026-27/drafts/{GAME}.yml" in item and "Choose a file" in item
+    assert page.query_selector("[data-drafts] button") is None
+    page.goto(f"{page.origin}/enter/?game={GAME}")
+    page.wait_for_selector("[data-start-msg]:not([hidden])")
+    msg = page.inner_text("[data-start-msg]")
+    assert "already has a draft" in msg and "Choose a file" in msg
+    assert page.is_hidden("[data-work]")
+
+
+def test_with_github_a_filed_game_falls_back_to_the_builds_copy_when_github_does_not_answer(served, page):
+    site, _ = served
+    built = json.loads((site.out / "enter" / "data" / "season.json").read_text(encoding="utf-8"))
+    filed = sorted(built["files"]["games"])[0]
+    page.goto(f"{page.origin}/enter/?game={filed}")                  # raw.githubusercontent.com is aborted here
+    page.wait_for_selector(".st-entry-section[data-section]")
+    page.errors[:] = [e for e in page.errors if "ERR_FAILED" not in e]
+    assert "sheet:" in page.evaluate("ST.entryPage.text()")
+
+
+def test_a_message_under_a_section_or_a_box_is_a_whole_sentence(page):
+    """The rules write messages to follow their path ("players.home: is empty. ..."); on the page, where the path is
+    not shown, a message gets its subject."""
+    open_game(page)
+    settle(page)
+    msgs = page.eval_on_selector_all(".st-entry-msg", "els => els.map(e => e.textContent.trim())")
+    assert msgs and all(not m.split(":", 1)[1].strip().startswith(("is ", "must ", "should ")) for m in msgs), msgs
+    assert all(m.split(":", 1)[1].strip()[0].isupper() for m in msgs), msgs
+    assert page.evaluate("ST.entryPage.sentence('is empty. Fill it in.', 'Players')") == "Players is empty. Fill it in."
+    assert page.evaluate("ST.entryPage.sentence('this league plays 8 ends', 'x')") == "This league plays 8 ends"
+
+
 def test_a_full_check_is_fast_on_a_slow_phone(page):
     open_game(page)
     for i, v in enumerate(("12", "9")):

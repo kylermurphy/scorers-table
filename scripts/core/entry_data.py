@@ -12,21 +12,28 @@ For the active season (the sample season while `sample_data: true`):
                   number, sub, position) and the schedule rows (game_id, date, time, surface, venue, home, away, type,
                   round, week, status, teams_known); the files there are (`games`: the game ids of games/,
                   `drafts`: [{id, flags}], flags being the length of the draft's `review:` list, or null when the draft
-                  cannot be read); `github` ({repo, branch}) from league.yml, or null; `demo`: true in a sport demo
+                  cannot be read; `copies`: the folders whose files are copied under files/, below); `github`
+                  ({repo, branch}) from league.yml, or null; `demo`: true in a sport demo
                   (/<sport>/enter/, the "try it" page: Copy and Download only, never GitHub); `prompt`: whether
                   prompt.txt is written
     sheet.json    sports/<id>/sheet.yml resolved for those options (scripts/core/sheet_spec.py)   [when there is one]
     sport.json    the sport's sport.yml as the build reads it (defaults filled in): what ctx.sport is to the rules
     rules.js      a copy of sports/<id>/rules.js                                                  [when there is one]
     prompt.txt    the chat prompt: sports/<id>/prompt.md inside docs/entry-prompt.md          [when there is a prompt.md]
+    files/games/<game_id>.yml   a copy of every finished game file, as written, so `?game=<id>` of a filed game opens
+                  it without GitHub (a league with no `github:`, a private repository, offline from GitHub)
+    files/drafts/<game_id>.yml  a copy of every draft: in a sport demo only (made-up data). A real league's drafts
+                  are not on the site (they are unchecked and may name someone not yet in players.yml): the page
+                  reads them from GitHub (a public repository with `github:` set), or says to download one
 
 The prompt: docs/entry-prompt.md (the shared beginning and end; from the repository root, else this template's) holds
 the line `{{sport}}` where the sport's own prompt goes; in either file `{{options.<name>}}` is replaced by the league's
 value of that option and `{{sport_name}}` by the sport's name. Without docs/entry-prompt.md the sport's prompt is used
 alone. Nothing about the league goes into it but those option values.
 
-Nothing here is new to the public: the same names and numbers are on the site's pages already. A draft is only read
-for its number of flags; a draft that cannot be read never stops the build.
+Nothing here is new to the public but two "First L." names per game, who kept and who checked the sheet (in the game
+file copies): the same names and numbers are on the site's pages already. A real league's draft is only read for its
+number of flags; a draft that cannot be read never stops the build.
 """
 from __future__ import annotations
 
@@ -115,7 +122,8 @@ def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path 
         "players": [{"id": p.id, "name": p.name, "team": p.team, "number": p.number, "sub": p.sub,
                      "position": p.position} for p in loaded.players.values()],
         "schedule": [_row(r) for r in loaded.schedule],
-        "files": {"games": sorted(loaded.games), "drafts": _drafts(season_folder)},
+        "files": {"games": sorted(loaded.games), "drafts": _drafts(season_folder),
+                  "copies": ["games", "drafts"] if demo else ["games"]},
         "github": github,
         "demo": demo,
         "prompt": prompt is not None,
@@ -128,4 +136,11 @@ def entry_files(league: League, data: LoadedData, *, root: Path, data_dir: Path 
         files["rules.js"] = rules_js.read_text(encoding="utf-8")
     if prompt is not None:
         files["prompt.txt"] = prompt
+    for game_id in sorted(loaded.games):
+        path = season_folder / "games" / f"{game_id}.yml"
+        if path.is_file():
+            files[f"files/games/{game_id}.yml"] = path.read_text(encoding="utf-8")
+    if demo and (season_folder / "drafts").is_dir():
+        for path in sorted((season_folder / "drafts").glob("*.yml")):
+            files[f"files/drafts/{path.name}"] = path.read_text(encoding="utf-8")
     return files, problems

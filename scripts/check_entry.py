@@ -9,7 +9,8 @@ For each entry page that has a sheet (enter/data/sheet.json), in light and dark 
   * it loads with no failed request, no console error, and no request to anywhere but the site itself (GitHub's
     two addresses are allowed, and answered with a failure here, so the check never depends on the network);
   * it carries the noindex tag, and with JavaScript off it says it needs JavaScript;
-  * an empty game opens (the first schedule game with no file, by ?game=), its sections are drawn, a box takes the number keyboard,
+  * an empty game opens (the first schedule game with no file, by ?game=; in a demo, where every played game has its
+    file, the first game the start screen's schedule list offers), its sections are drawn, a box takes the number keyboard,
     a wrong value shows a problem on its box (aria-invalid, the message tied to it) and in the list at the top;
   * no sideways page scroll, every button, link, box and list at least 44 px, text contrast (the sweep's checks);
   * the sport's clean paste fixture (sports/<id>/fixtures/paste/clean.txt) opens as a draft with no error (the page
@@ -84,8 +85,22 @@ def check_one(browser, origin: str, path: str, *, theme: str, width: int, repo_r
           return t.offsetWidth < t.parentElement.clientWidth * 0.8 ? t.offsetWidth : 0; }""")
         if narrow:
             found.append(f"paste: the box to paste in is only {narrow} px wide")
-        page.goto(url + "?game=" + game)
+        if season.get("demo"):
+            # a demo's played games all have their file: a visitor starts one from the schedule list, empty
+            page.goto(url)
+            page.wait_for_selector("[data-start]:not([hidden])")
+            offered = page.eval_on_selector_all("#entry-game option", "os => os.map(o => o.value).filter(Boolean)")
+            if not offered:
+                found.append("demo: the schedule list offers no game to try")
+                return found
+            game = offered[0]
+            page.select_option("#entry-game", game)
+            page.click("[data-game-open]")
+        else:
+            page.goto(url + "?game=" + game)
         page.wait_for_selector(".st-entry-section[data-section]")
+        if not page.evaluate("ST.entryPage.text()").endswith("sheet: {}\n"):
+            found.append(f"open: {game} did not open as an empty sheet")
         first = page.locator(".st-entry-sheet input[inputmode=numeric]").first
         if first.get_attribute("inputmode") != "numeric":
             found.append("keyboard: the first box does not ask for the number keyboard")

@@ -71,12 +71,12 @@ the earlier looks at Home, Schedule, Stats and Game (stage 6) were not repeated.
 
 **Found by looking or by the sweep, and fixed in this stage:** the "See the prompt as text" link was 16 px tall (the
 sweep's touch targets); the "Paste a game file or a chat answer" box was only a few characters wide in every layout
-(by eye; `scripts/check_entry.py` now checks its width).
+(by eye; `scripts/check_entry.py` now checks its width). In the final review: every demo's start screen said "No
+played game is waiting for a sheet" (every played game of a made-up season has its file) and its drafts had no Open
+button, so a visitor could not start a game there; a demo's list now offers every played game (an empty sheet) and its
+drafts open from the site's copy (`check_entry.py` starts a demo's game from that list). A section's own message read
+"Check: is empty. ..." without a subject; it now reads "Check: Players is empty. ...".
 
 **Still seen:**
 
-- **Every demo's start screen** says "No played game is waiting for a sheet": every played game of a made-up season
-  has a file, and a demo has no GitHub, so its drafts have no Open button. A visitor can paste or open a file, or add
-  `?game=<id>` for a game without a file, but cannot start a game from the start screen.
-- **A section's own message** reads "Check: is empty. ..." without the section's name (the list at the top has it).
 - The four-letter badge monograms and the sample banner's comma at a line start, as in stage 6.
