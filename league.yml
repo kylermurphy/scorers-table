@@ -33,7 +33,7 @@ landing_page: true
 # code: RMB
 
 # Which look to use: basketball, curling, hockey, slopitch, classic or scoreboard.
-# Default: the sport's own look.
+# Every sport works in every look; the sport's own is the default.
 # layout: classic
 
 # The league colour, as #RRGGBB. The build checks that white text is readable on it in both

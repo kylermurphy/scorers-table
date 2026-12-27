@@ -387,4 +387,15 @@ The 22 decisions are in `docs/stage-5-slopitch-spec.md`, section 10. **All 22 we
 
 Left for later (named in the spec, not built): period words chosen by an option ("Half"), team rates (team AVG), a
 printable slo-pitch score sheet and the photo-reading prompt, the entry page and JavaScript copy of the rules
-(stage 7), and the six layouts per sport (stage 6; the sample is screenshotted in the Slo-pitch layout only).
+(stage 7). The six layouts per sport were checked in stage 6 (section 10).
+
+## 10. Stage 6, layouts: left open
+
+None of these breaks a page. Details: [`docs/qa/layouts.md`](qa/layouts.md).
+
+1. **Four-letter badge monograms** (such as PLCC or NOTH) run over the inner rings of the Curling and Slo-pitch
+   badges. A league logo or a shorter `code` avoids it.
+2. **The sample banner** can start a line with a full stop or a comma after a sport's name (demo sites only).
+3. **An empty season in the Scoreboard layout** looks sparse: a placeholder line under each heading.
+4. **Text over a gradient or image is not contrast-measured** by the sweep (header and title text, line score cells
+   and others; the report lists them), so it is checked only by eye.

@@ -1,8 +1,7 @@
 # Stage 6 spec: the six layouts as a setting
 
-Status: **draft for the owner** (December 2026). Nothing here is built yet. Decisions marked
-"recommended, awaiting owner confirmation" are in section 7; the rest is the plan Sonnet and Haiku follow once
-they are confirmed. Read with `PLAN.md` (stage 6), `docs/design.md` (the six layouts, parts by layout) and
+Status: **approved and built** (December 2026), in review. All the decisions in section 7 were confirmed as
+recommended; sections 1 to 4 describe the repository before the stage. Read with `PLAN.md` (stage 6), `docs/design.md` (the six layouts, parts by layout) and
 `docs/stage-4-spec.md` (the core).
 
 Everything below was measured on this repository at commit `3758865` (main, all four sports and the landing page
@@ -99,7 +98,7 @@ All three were judged on the 30-team league; A and B were built and measured.
 | Jekyll, 30 teams | 252.5 s → **9.1 s** (28×) | 252.5 s → **12.9 s** (19×) | not measured; similar to B at best |
 | Pages | **byte-identical** (full `_site` diff, and all 3,515 tests pass with it) | identical apart from whitespace in the prototype; fixable | every stub and golden file changes |
 | Size of change | 1 new file, 1 test, docs | 12 templates; every new page must copy the wrapper; a no-season fallback for the landing page and 404 | `build.py`, the stubs, the includes' contract, every golden file |
-| Risk | It patches a private Liquid method. If a later Liquid renames it the patch does nothing and the build is slow again, never wrong; a guard and a test catch that. It is a Ruby plugin, which the house rules allowed only if Pages-safe (see below) | Easy to forget on a new page (a test can check); Liquid's `forloop` inside page bodies now means the wrapper; whitespace care | Large; a new contract between Python and Liquid in a stage about layouts |
+| Risk | It patches a private Liquid method. If a later Liquid is not 4.x or renames it, a guard stops the build with a message naming the file (and a test checks the guard). It is a Ruby plugin, which the house rules allowed only if Pages-safe (see below) | Easy to forget on a new page (a test can check); Liquid's `forloop` inside page bodies now means the wrapper; whitespace care | Large; a new contract between Python and Liquid in a stage about layouts |
 
 **About the plugin rule.** CLAUDE.md says "no Ruby plugins beyond Pages-safe ones". That rule dates from when the
 site might have been built by GitHub's own Pages builder, which ignores `_plugins/`. This template is always built
@@ -394,8 +393,8 @@ because each layout's rules are separate. No package edits a generated file by h
 
 ## Risks
 
-* **The patch stops working after a gem update.** A Liquid other than 4.x, or a renamed method, would make the build
-  slow again (never wrong). The guard stops the build with a message instead, and `tests/test_liquid_patch.py` fails.
+* **The patch stops working after a gem update.** A Liquid other than 4.x, or a renamed method, stops the build: the guard names
+  the file and what to check, and `tests/test_liquid_patch.py` fails.
   Jekyll 4.4 pins Liquid 4.0; a move to Jekyll 5 is a deliberate change that would re-run this spec's measurements.
 * **A CSS fix for one layout reaches into another, or into the landing page's windows.** Layout rules are scoped to
   `[data-layout]`; `tests/test_nested_layout.py` and the parity tests guard the windows and the parts; the sweep
