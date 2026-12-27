@@ -401,5 +401,6 @@ None of these breaks a page. Details: [`docs/qa/layouts.md`](qa/layouts.md).
    and others; the report lists them), so it is checked only by eye.
 5. **Minor wraps seen on the contact sheets** (Slo-pitch and Scoreboard layouts): "Diamond 1" can break over two
    lines, and a long team name in a Home header can leave one word alone.
-6. **Team, player and archive pages were not looked at by eye**: the sweep checks them by machine but only
-   screenshots Home, Schedule, Stats and a game.
+6. **Team, player and archive pages are checked by machine in every cell, but by eye only in three** (Hockey ×
+   Scoreboard, Slo-pitch × Classic, Curling × Basketball, in the final review): the sweep screenshots only Home,
+   Schedule, Stats and a game.

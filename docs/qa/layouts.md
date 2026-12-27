@@ -71,13 +71,14 @@ for the extras: league colour, logo, empty season, long name, 6 cells each). Tha
 small (each cell about 240 px wide), so these notes name what could be seen at that size; a cell marked "check" needs
 its full screenshot in `shots/` before anyone calls it fine or broken.
 
-**Not covered:** the team, player and archive pages. The sweep writes screenshots only for home, schedule, stats and
-game pages, so none of these three was looked at in this pass. They are still open.
+**Not covered by the sheets:** the team, player and archive pages. The sweep writes screenshots only for home,
+schedule, stats and game pages. See the final review below for the ones looked at since.
 
 **Problems seen, by layout (most serious first):**
 
-- **Hockey × Classic, Home, light:** the header title ("NORTHSIDE OLD-TIMERS HOCKEY") looks grey and faint on the
-  blue header at sheet size. Check `home-light-390.png`; the contrast tool does not measure text on gradients.
+- **Hockey × Classic, Home, light:** the header title ("NORTHSIDE OLD-TIMERS HOCKEY") looked grey and faint at sheet
+  size. Checked at full size in the final review: dark ink on the light header (light) and pale ink on the navy
+  header (dark), both clearly readable. Not a problem.
 - **Every sport × Slo-pitch and Scoreboard, Schedule and Home (both themes):** the "Diamond 1 / 2 / 3" labels in the
   pad rows wrap to two lines ("Diamond" over "1"). Readable, but uneven. Check `schedule-light-390.png`.
 - **Curling × Slo-pitch and Hockey × Slo-pitch, Home:** the team-name header wraps to three lines (the word "Club"
@@ -102,3 +103,11 @@ matrix shows 96 of 96 cells passing with no machine problems); a long league nam
 extras; a logo has its ring on the Scoreboard red header.
 
 **Not fixed by this sweep:** nothing was changed in code or CSS; this is a look-only pass.
+
+**Final review** (2026-12-27 UTC, commit `d56bd21`; the sweep run again: 96 of 96 cells, 0 problems). Looked at full
+size, 390 px, light and dark: Home for Hockey × Classic and Curling × Hockey, a game for Curling × Scoreboard,
+Slo-pitch × Basketball and Hockey × Slo-pitch, Stats for Basketball × Curling; and the team, player, Teams, Archive
+and past-season pages of Hockey × Scoreboard, Slo-pitch × Classic and Curling × Basketball (no sideways scroll on
+any: page width 390). Nothing broken: the Classic forfeit note wraps on the card, the season card has the plain
+border (stronger on Scoreboard), back and section links read normally. Still seen: the four-letter monograms over the
+badge rings (Curling and Slo-pitch layouts, item 1 above).
