@@ -4,6 +4,12 @@ limited); batting "{{options.batting}}" ("none": no batting order at all; "order
 for every batter of a team, or for none; "every_game": a line for every batter); team hits (H box)
 "{{options.team_hits}}"; team errors (E box) "{{options.team_errors}}".
 
+**The printed form.** If the foot of the page says `ST-SP1`, this is the site's own sheet, one landscape page. The
+teams are at the top, visitors on the left. "Batted first" has a tick box per team. "Runs by inning" has one row per
+team (visitors first), extra innings in the columns after the last inning; "Totals" beside it is R (H, E). "Called game"
+is a reason circled. The two batting orders are side by side (visitors on the left), one row a batter, top to bottom.
+Ignore the empty boxes and rows, and the how-to lines at the bottom.
+
 **1. Game.** The two team names, the date, and the scorekeeper as "First L." (first name and last initial only). `home`
 is the team that **bats last** (the scorebook's "Home" line), `away` the visitors. Add `bats_first: home` **only** if
 the sheet says a coin toss sent the home team up first; otherwise leave it out. Do not copy umpires' names.

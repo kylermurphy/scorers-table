@@ -3,6 +3,14 @@
 # rules.py's (and rules.js's) business, not this file's.
 form: {code: ST-SP1, title: Slo-pitch score sheet}
 blocks: [bats_first, runs, totals, called, batting]
+# The printed sheet (docs/score-sheets-spec.md): one landscape page like a scorebook page. The keys named `print` change
+# the PDF only; the entry page never sees them.
+print:
+  orient: landscape
+  how_to:
+    - "The visitors bat first. Tick Batted first only if a coin toss sent the home team up first."
+    - "Innings: one box each, extra innings to the right; circle a box that reached the run limit. Fill in R (and H, E if there are boxes)."
+    - "Called game: circle why, only if it stopped short of the full innings. Subs and spares bat on their own rows, as First L."
 # The order of the sections, and of the boxes in a section, is the order of the keys in a saved file (the README's and
 # sample.py's: runs, totals, called, batting; a row is {player, ab, r, h, rbi, hr, bb}), so a file opened and saved
 # unchanged stays the same.
@@ -21,11 +29,13 @@ sections:
     help: "The runs in each inning played, one box each. X: the bottom half was not needed. Add a box for extra innings."
     count: {option: innings}
     more: true
-    box: {input: count, allow: [X], max: 99, size: 2}
+    print: {area: left, extra: 3}
+    box: {input: count, allow: [X], max: 99, size: 2, print: {help: "X: the bottom half was not played (the home team did not need to bat). It is not a 0."}}
   - id: totals
     kind: record
     path: totals
     label: R H E boxes
+    print: {area: right, label: Totals}
     help: "The boxes at the end of the line, as written."
     fields:
       - {key: r, input: count, label: Runs, short: R, max: 999, size: 3}
@@ -44,11 +54,12 @@ sections:
     help: "Top to bottom as batted, subs and spares on their own rows. A spare not on the list: Someone else, then their name."
     when: {batting: [order, optional, every_game]}
     count: 30
+    print: {rows: 15}
     style: flow
     add: Add a batter
     columns:
-      - {key: player, input: player, write_in: name, label: Player, size: 12}
-      - {key: ab, input: count, label: At bats, short: AB, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: player, input: player, write_in: name, label: Player, size: 12, print: {label: "Player (First L.), in batting order"}}
+      - {key: ab, input: count, label: At bats, short: AB, max: 20, size: 2, when: {batting: [optional, every_game]}, print: {help: "AB at-bats, R runs, H hits, RBI runs batted in, HR home runs, BB walks; write 0 for none."}}
       - {key: r, input: count, label: Runs, short: R, max: 20, size: 2, when: {batting: [optional, every_game]}}
       - {key: h, input: count, label: Hits, short: H, max: 20, size: 2, when: {batting: [optional, every_game]}}
       - {key: rbi, input: count, label: Runs batted in, short: RBI, max: 20, size: 2, when: {batting: [optional, every_game]}}

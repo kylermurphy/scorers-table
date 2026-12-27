@@ -5,7 +5,7 @@
     "code": "ST-SP1",
     "title": "Slo-pitch score sheet"
   },
-  "fingerprint": "544d2f",
+  "fingerprint": "2c6406",
   "league": {
     "name": "Maple Park Slo-Pitch",
     "code": "MPSP"
@@ -80,15 +80,15 @@
           "size": 2,
           "print": {
             "label": null,
-            "help": null
+            "help": "X: the bottom half was not played (the home team did not need to bat). It is not a 0."
           }
         },
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "left",
           "label": "Runs by inning",
           "help": "The runs in each inning played, one box each. X: the bottom half was not needed. Add a box for extra innings.",
-          "extra": 1
+          "extra": 3
         }
       },
       {
@@ -125,8 +125,8 @@
         ],
         "print": {
           "page": 1,
-          "area": "full",
-          "label": "R H E boxes",
+          "area": "right",
+          "label": "Totals",
           "help": "The boxes at the end of the line, as written."
         }
       },
@@ -174,7 +174,7 @@
             "label": "Player",
             "size": 12,
             "print": {
-              "label": "Player",
+              "label": "Player (First L.), in batting order",
               "help": null
             }
           },
@@ -187,7 +187,7 @@
             "size": 2,
             "print": {
               "label": "At bats",
-              "help": null
+              "help": "AB at-bats, R runs, H hits, RBI runs batted in, HR home runs, BB walks; write 0 for none."
             }
           },
           {
@@ -256,15 +256,19 @@
           "area": "full",
           "label": "Batting order",
           "help": "Top to bottom as batted, subs and spares on their own rows. A spare not on the list: Someone else, then their name.",
-          "rows": 30,
+          "rows": 15,
           "prefill": null
         }
       }
     ],
     "print": {
-      "orient": "portrait",
+      "orient": "landscape",
       "pages": 1,
-      "how_to": null
+      "how_to": [
+        "The visitors bat first. Tick Batted first only if a coin toss sent the home team up first.",
+        "Innings: one box each, extra innings to the right; circle a box that reached the run limit. Fill in R (and H, E if there are boxes).",
+        "Called game: circle why, only if it stopped short of the full innings. Subs and spares bat on their own rows, as First L."
+      ]
     }
   },
   "blank": {

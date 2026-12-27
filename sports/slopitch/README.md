@@ -55,6 +55,18 @@ your league.
 
 You can also write the file by hand, as below.
 
+## The printed sheet
+
+The build also makes a PDF of this sheet (form `ST-SP1`, `docs/score-sheets-spec.md`): **one landscape page**, black
+only, on Letter or A4, one for each game and a blank. It is laid out like a scorebook page: the header with the visitors
+on the left, "Batted first" (tick a team only after a coin toss), the line score (runs by inning with 3 boxes for extra
+innings, then R and, when kept, H and E), "Called game" (circle why), and the two batting orders side by side, 15 rows
+each, visitors first. The batting columns follow `rules.batting` (`order`: names only; `optional`, `every_game`: AB R H
+RBI HR BB; `none`: no batting tables). Names are not printed in: the row is the batting order, which changes each
+game. A team with more than 15 batters writes the rest under the table; the entry page takes 30. The scorekeeper writes
+`X` for a bottom half not played and circles an inning that reached the run limit; the sheet does not print the
+limit's number. The words and places are the `print` keys of `sheet.yml`.
+
 ## The game file
 
 The top part is the same for every sport (`game_id`, `status`, `home`, `away`, `scorekeeper`, `checked_by`: see
