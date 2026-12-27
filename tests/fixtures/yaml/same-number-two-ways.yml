@@ -1,0 +1,2 @@
+# 1 and +1 are written differently, so this is not a repeated key; they are the same number, so the second value wins.
+counts: {1: first, +1: second, 2: two}

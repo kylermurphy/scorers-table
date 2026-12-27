@@ -1,0 +1,102 @@
+{
+  "value": {
+    "map": [
+      [
+        {
+          "str": "plain"
+        },
+        {
+          "str": "Plain text with spaces"
+        }
+      ],
+      [
+        {
+          "str": "apostrophe"
+        },
+        {
+          "str": "O’Neil"
+        }
+      ],
+      [
+        {
+          "str": "accents"
+        },
+        {
+          "str": "Zoë-Ann"
+        }
+      ],
+      [
+        {
+          "str": "quotes_inside"
+        },
+        {
+          "str": "He said \"hi\""
+        }
+      ],
+      [
+        {
+          "str": "single_inside"
+        },
+        {
+          "str": "It's"
+        }
+      ],
+      [
+        {
+          "str": "escapes"
+        },
+        {
+          "str": "tab\there\nnewline \\ backslash é A"
+        }
+      ],
+      [
+        {
+          "str": "non_printing"
+        },
+        {
+          "str": "a b​c\u0007d"
+        }
+      ],
+      [
+        {
+          "str": "emoji"
+        },
+        {
+          "str": "🏒"
+        }
+      ],
+      [
+        {
+          "str": "folded"
+        },
+        {
+          "str": "two lines\n"
+        }
+      ],
+      [
+        {
+          "str": "literal"
+        },
+        {
+          "str": "line one\nline two\n"
+        }
+      ],
+      [
+        {
+          "str": "empty_quoted"
+        },
+        {
+          "str": ""
+        }
+      ],
+      [
+        {
+          "str": "spaces"
+        },
+        {
+          "str": "  padded  "
+        }
+      ]
+    ]
+  }
+}

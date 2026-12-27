@@ -1,0 +1,10 @@
+{
+  "error": "duplicate",
+  "problems": [
+    {
+      "level": "error",
+      "at": "",
+      "message": "Line 2: the key 'q1' is written twice in one block (also on line 2). Keep one of them."
+    }
+  ]
+}

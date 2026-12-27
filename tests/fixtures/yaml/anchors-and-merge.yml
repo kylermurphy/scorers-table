@@ -1,0 +1,9 @@
+base: &base {periods: 2, overtime: none}
+copy: *base
+league:
+  <<: *base
+  name: Test
+list: &l [1, 2]
+again: *l
+word: &w hello
+word_again: *w

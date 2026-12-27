@@ -388,6 +388,15 @@ def read_yaml(path: Path, file: str) -> tuple[Any, list[Problem]]:
     except UnicodeDecodeError:
         return None, [Problem("error", "", "This file is not saved as UTF-8 text. Save it again as UTF-8 "
                                            "(most editors offer it under 'Save as' or 'Encoding').", file)]
+    return read_yaml_text(text, file)
+
+
+def read_yaml_text(text: str, file: str = "") -> tuple[Any, list[Problem]]:
+    """`read_yaml` on text already read (a leading byte-order mark is dropped): (data, problems). The entry page's
+    reader (`core.js`, `readYaml`) gives the same data, and the same problem for a key written twice
+    (tests/fixtures/yaml/)."""
+    if text.startswith("\ufeff"):
+        text = text[1:]
     try:
         return parse_yaml(text), []
     except yaml.YAMLError as exc:

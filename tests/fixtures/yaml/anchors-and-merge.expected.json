@@ -1,0 +1,135 @@
+{
+  "value": {
+    "map": [
+      [
+        {
+          "str": "base"
+        },
+        {
+          "map": [
+            [
+              {
+                "str": "periods"
+              },
+              {
+                "int": 2
+              }
+            ],
+            [
+              {
+                "str": "overtime"
+              },
+              {
+                "str": "none"
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "str": "copy"
+        },
+        {
+          "map": [
+            [
+              {
+                "str": "periods"
+              },
+              {
+                "int": 2
+              }
+            ],
+            [
+              {
+                "str": "overtime"
+              },
+              {
+                "str": "none"
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "str": "league"
+        },
+        {
+          "map": [
+            [
+              {
+                "str": "periods"
+              },
+              {
+                "int": 2
+              }
+            ],
+            [
+              {
+                "str": "overtime"
+              },
+              {
+                "str": "none"
+              }
+            ],
+            [
+              {
+                "str": "name"
+              },
+              {
+                "str": "Test"
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "str": "list"
+        },
+        {
+          "seq": [
+            {
+              "int": 1
+            },
+            {
+              "int": 2
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "str": "again"
+        },
+        {
+          "seq": [
+            {
+              "int": 1
+            },
+            {
+              "int": 2
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "str": "word"
+        },
+        {
+          "str": "hello"
+        }
+      ],
+      [
+        {
+          "str": "word_again"
+        },
+        {
+          "str": "hello"
+        }
+      ]
+    ]
+  }
+}

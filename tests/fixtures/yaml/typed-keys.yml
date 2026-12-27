@@ -1,0 +1,6 @@
+# Keys keep their type: 2 is a whole number, "two" text, 1.5 a decimal, true a boolean, ~ nothing.
+2: int key
+"3": text key
+1.5: float key
+true: bool key
+~: null key

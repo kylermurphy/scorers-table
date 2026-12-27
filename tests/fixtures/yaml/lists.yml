@@ -1,0 +1,8 @@
+ends: [1, 0, X, x, "X", 00]
+rows:
+  - {player: ann-b, num: 7, here: true, ft: MXM}
+  - {player: joe-k, num: "00", here: false}
+  -
+  - []
+  - {}
+deep: [[1, [2, [3]]], {a: [b]}]

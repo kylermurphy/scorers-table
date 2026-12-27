@@ -1,0 +1,47 @@
+# Every scalar trap the site's strict reader settles (scripts/core/problems.py StrictLoader).
+jersey_zero: 0
+jersey_double_zero: 00
+bond: 007
+quoted: "00"
+single: '7'
+negative: -5
+plus: +5
+minus_zero: -0
+float: 1.5
+float_point: 1.
+float_lead: .5
+float_exp: 1.0e+3
+float_minus_zero: -0.0
+float_whole: 9.0
+float_big: 12345678901234567.0
+float_small: 0.00001
+not_float_exp: 1e5
+hex: 0x1F
+octal: 0o17
+underscore: 1_000
+time: 12:34
+time_long: 1:02:03
+date: 2026-11-05
+datetime: 2026-11-05T19:00:00
+yes: yes
+no: no
+on: on
+off: off
+y: y
+team_code: NO
+true_lower: true
+true_title: True
+true_upper: TRUE
+false_lower: false
+tRUE: tRUE
+tilde: ~
+null_word: null
+null_title: Null
+empty:
+inf: .inf
+nan: .NaN
+equals: =
+dash: "-"
+colon_text: "a: b"
+version: 1.2.3
+id: 2026-11-05-1

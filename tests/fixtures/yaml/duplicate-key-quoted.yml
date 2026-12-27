@@ -1,0 +1,2 @@
+# "home" and home are the same key, written twice.
+final: {home: 1, "home": 2}

@@ -1,0 +1,16 @@
+plain: Plain text with spaces
+apostrophe: O’Neil
+accents: Zoë-Ann
+quotes_inside: 'He said "hi"'
+single_inside: "It's"
+escapes: "tab\there\nnewline \\ backslash \u00e9 \x41"
+non_printing: "a\u00a0b\u200bc\u0007d"
+emoji: "🏒"
+folded: >
+  two
+  lines
+literal: |
+  line one
+  line two
+empty_quoted: ""
+spaces: "  padded  "
