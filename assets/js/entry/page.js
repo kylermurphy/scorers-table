@@ -216,7 +216,7 @@
 
   const S = {
     base: "", season: null, resolved: null, sport: null, rules: null, pats: [], prompt: null,
-    file: null, origin: null, side: "home", controls: new Map(), places: new Map(), stash: null,
+    file: null, origin: null, side: null, controls: new Map(), places: new Map(), stash: null,
     draft: { problems: [], reading: null }, final: { problems: [] }, matches: null, timer: null, focus: null,
     files: { games: new Set(), drafts: new Map(), live: false }, lastCount: null, announceTimer: null, photoName: null,
   };
@@ -556,6 +556,7 @@
     S.origin = origin;
     S.stash = null;
     S.focus = null;
+    S.side = S.season.sides_order[0];             // the side listed first (slo-pitch: the visitors)
     if (!origin.pasted) S.matches = null;
     if (!S.file.has("status")) S.file.set("status", "draft");
     startMessage("");
