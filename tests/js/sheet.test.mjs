@@ -37,6 +37,15 @@ const OTHER = new Set([
   "basketball/unknown-side: sheet.lines.zzz",
   "basketball/unknown-side: sheet.players.zzz",
   "basketball/unknown-side: sheet.running.zzz",
+  "curling/ends-unknown-side: sheet.ends.zzz",
+  "curling/extra-unknown-side: sheet.extra.zzz",
+  "curling/final-unknown-key: sheet.final.third",
+  "curling/lineup-five: sheet.lineups.home.4.position",   // a row past the fourth
+  "curling/lineup-unknown-key: sheet.lineups.home.0.num",
+  "curling/lineups-unknown-side: sheet.lineups.zzz",
+  "curling/lineups-when-none: sheet.lineups", // a block this league leaves off the sheet
+  "curling/unknown-keys: sheet.draw",
+  "curling/unknown-keys: sheet.notes",
 ]);
 
 function yamlFile(file) {

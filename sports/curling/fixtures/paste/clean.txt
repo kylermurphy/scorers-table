@@ -1,0 +1,30 @@
+I straightened the photo and read one section at a time. The end boxes are clear; I found no extra ends.
+
+```yaml
+date: 2026-12-01
+status: draft
+home: Button Pushers
+away: Hurry Hard
+scorekeeper: Pat S.
+sheet:
+  hammer: away
+  ends:
+    home: [0, 0, 1, 1, 0, 3, 0, 2]
+    away: [0, 2, 0, 0, 1, 0, 2, 0]
+  final: {home: 7, away: 5}
+  lineups:
+    home:
+      - {name: Carol D., position: lead}
+      - {name: Ken W., position: second}
+      - {name: Linda F., position: vice}
+      - {name: Doug H., position: skip}
+    away:
+      - {name: Pat O., position: lead}
+      - {name: Brian S., position: second}
+      - {name: Joanne T., position: vice}
+      - {name: Wayne B., position: skip}
+review:
+  - {at: sheet.ends.home.5, note: "3 or 8? Looks like 3"}
+```
+
+Everything else is as written.

@@ -1,0 +1,13 @@
+The card has no date, so I left it out.
+
+```yaml
+status: draft
+home: Button Pushers
+away: Hurry Hard
+sheet:
+  hammer: home
+  ends:
+    home: [1, 0, 0, 0, 0, 0, 0, 0]
+    away: [0, 0, 0, 0, 0, 0, 0, 0]
+  final: {home: 1, away: 0}
+```

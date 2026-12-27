@@ -1,0 +1,26 @@
+The away rink's second was a spare. The card says Hurry Hard shook hands after six ends.
+
+```yaml
+game_id: 2026-12-08-1
+status: draft
+home: BP
+away: hurry hard
+sheet:
+  hammer: home
+  ends:
+    home: [2, 0, 1, 0, 3, 1, X, X]
+    away: [0, 1, 0, 2, 0, 0, X, X]
+  conceded: away
+  final: {home: 7, away: 3}
+  lineups:
+    home:
+      - {name: Carol D., position: lead}
+      - {name: Ken W., position: second}
+      - {name: Linda F., position: vice}
+      - {name: Doug H., position: skip}
+    away:
+      - {name: Pat O., position: lead}
+      - {name: Ron M., position: second, spare_for: Brian S.}
+      - {name: Joanne T., position: vice}
+      - {name: Wayne B., position: skip}
+```

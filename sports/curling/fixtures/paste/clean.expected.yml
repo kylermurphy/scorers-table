@@ -1,0 +1,34 @@
+# A name alone, with no jersey numbers, is matched but marked to check.
+matches:
+  - {at: sheet.lineups.home.0.player, player: carol-d, status: check}
+  - {at: sheet.lineups.home.1.player, player: ken-w, status: check}
+  - {at: sheet.lineups.home.2.player, player: linda-f, status: check}
+  - {at: sheet.lineups.home.3.player, player: doug-h, status: check}
+  - {at: sheet.lineups.away.0.player, player: pat-o, status: check}
+  - {at: sheet.lineups.away.1.player, player: brian-s, status: check}
+  - {at: sheet.lineups.away.2.player, player: joanne-t, status: check}
+  - {at: sheet.lineups.away.3.player, player: wayne-b, status: check}
+flags: [sheet.ends.home.5, sheet.lineups.home.0.player, sheet.lineups.home.1.player, sheet.lineups.home.2.player, sheet.lineups.home.3.player, sheet.lineups.away.0.player, sheet.lineups.away.1.player, sheet.lineups.away.2.player, sheet.lineups.away.3.player]
+file:
+  game_id: 2026-12-01-1
+  status: draft
+  home: aa
+  away: bb
+  scorekeeper: Pat S.
+  sheet:
+    hammer: away
+    ends:
+      home: [0, 0, 1, 1, 0, 3, 0, 2]
+      away: [0, 2, 0, 0, 1, 0, 2, 0]
+    final: {home: 7, away: 5}
+    lineups:
+      home:
+        - {player: carol-d, position: lead}
+        - {player: ken-w, position: second}
+        - {player: linda-f, position: vice}
+        - {player: doug-h, position: skip}
+      away:
+        - {player: pat-o, position: lead}
+        - {player: brian-s, position: second}
+        - {player: joanne-t, position: vice}
+        - {player: wayne-b, position: skip}

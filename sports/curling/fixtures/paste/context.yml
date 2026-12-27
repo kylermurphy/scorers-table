@@ -1,0 +1,18 @@
+# Made-up rinks, players and games for the paste fixtures.
+options: {ends: 8, extra_end: playoffs, lineups: recorded}
+teams:
+  - {id: aa, name: Button Pushers, code: BP}
+  - {id: bb, name: Hurry Hard, code: HH}
+players:
+  - {id: carol-d, name: Carol D., team: aa, position: lead}
+  - {id: ken-w, name: Ken W., team: aa, position: second}
+  - {id: linda-f, name: Linda F., team: aa, position: vice}
+  - {id: doug-h, name: Doug H., team: aa, position: skip}
+  - {id: pat-o, name: Pat O., team: bb, position: lead}
+  - {id: brian-s, name: Brian S., team: bb, position: second}
+  - {id: joanne-t, name: Joanne T., team: bb, position: vice}
+  - {id: wayne-b, name: Wayne B., team: bb, position: skip}
+  - {id: ron-m, name: Ron M., team: null, sub: true}
+schedule:
+  - {game_id: 2026-12-01-1, date: 2026-12-01, home: aa, away: bb, type: regular}
+  - {game_id: 2026-12-08-1, date: 2026-12-08, home: aa, away: bb, type: regular}
