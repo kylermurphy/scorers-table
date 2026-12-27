@@ -1,0 +1,18 @@
+# Two Ravens wear #5; Tom W. with #12 points at no Raven by number but one by name, so it is "check" (a misread
+# number); nobody on the Otters is called Zed Q.
+matches:
+  - {at: sheet.players.home.0.player, player: null, status: unmatched}
+  - {at: sheet.players.home.1.player, player: tom-w, status: check}
+  - {at: sheet.players.away.0.player, player: null, status: unmatched}
+flags: [sheet.players.home.0.player, sheet.players.home.1.player, sheet.players.away.0.player]
+file:
+  game_id: 2026-11-26-1
+  status: draft
+  home: ravens
+  away: otters
+  sheet:
+    periods: {home: [5, 5], away: [6, 6]}
+    final: {home: 10, away: 12}
+    players:
+      home: [{num: 5, pts: 10}, {player: tom-w}]
+      away: [{name: Zed Q., pts: 12}]

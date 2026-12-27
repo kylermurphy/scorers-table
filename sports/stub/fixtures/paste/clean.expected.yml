@@ -1,0 +1,16 @@
+matches:
+  - {at: sheet.players.home.0.player, player: ann-b, status: matched}
+  - {at: sheet.players.home.1.player, player: ben-t, status: matched}
+  - {at: sheet.players.away.0.player, player: tom-w, status: matched}
+flags: []
+file:
+  game_id: 2026-11-05-1
+  status: draft
+  home: otters
+  away: ravens
+  sheet:
+    periods: {home: [12, 9], away: [11, 9]}
+    final: {home: 21, away: 20}
+    players:
+      home: [{player: ann-b, pts: 9}, {player: ben-t, pts: 12}]
+      away: [{player: tom-w, pts: 20}]
