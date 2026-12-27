@@ -180,6 +180,17 @@ def test_unsaved_work_survives_a_reload_and_can_be_discarded(page):
     assert page.locator("[data-local]").is_hidden()
 
 
+def test_removing_a_row_is_kept_on_the_device_at_once(page):
+    open_game(page)
+    page.click("[data-add-row='sheet.players.home']")
+    page.fill("#b-sheet-players-home-0-pts", "4")
+    settle(page)
+    page.click("[data-remove='sheet.players.home.0']")
+    stored = page.evaluate(f"() => {{ const s = ST.entryPage.state(); "
+                           f"return localStorage.getItem('st-entry:' + s.season.season.id + ':{GAME}'); }}")
+    assert stored and "players" not in stored
+
+
 def test_a_flag_blocks_a_final_save_until_it_is_cleared(page):
     open_game(page)
     page.click("#b-sheet-periods-home-0")

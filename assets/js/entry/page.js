@@ -1060,7 +1060,7 @@
   function rerender(then) {
     const y = window.scrollY;
     renderSheet();
-    check(true);
+    check(false);                                  // an edit (a row added or removed): keep it on the device
     window.scrollTo(0, y);
     if (then) then();
   }

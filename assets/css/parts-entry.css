@@ -51,7 +51,8 @@
   flex-direction: column;
   gap: var(--st-stack-gap);
 }
-.st-entry-wide {
+/* Two classes: `.st-entry-box__input` further down sizes a box by its characters. */
+.st-entry-box__input.st-entry-wide {
   width: 100%;
 }
 .st-entry-picks {
@@ -90,7 +91,7 @@
   outline: 3px dashed var(--st-focus);
   outline-offset: -3px;
 }
-.st-entry-paste {
+.st-entry-box__input.st-entry-paste {
   width: 100%;
   min-height: 7rem;
   font-family: ui-monospace, monospace;
@@ -601,7 +602,7 @@ textarea.st-entry-box__input {
   flex-direction: column;
   align-items: stretch;
 }
-.st-entry-ask__input {
+.st-entry-box__input.st-entry-ask__input {
   width: 100%;
   font-family: var(--st-font-body);
 }
@@ -691,3 +692,6 @@ textarea.st-entry-box__input {
 .st-entry-page .st-table-wrap {
   position: relative;
 }
+
+/* The start screen's "See the prompt as text": a link on its own line, so a full touch target. */
+.st-entry-card [data-prompt-link] a { display: inline-flex; align-items: center; min-height: 44px; }

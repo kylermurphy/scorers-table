@@ -56,8 +56,13 @@ THEMES = ("light", "dark")
 WIDTHS = (360, 390)
 VARIANTS = ("colour", "logo", "empty", "longname")
 VARIANT_NAMES = {"colour": "League colour", "logo": "Logo", "empty": "Empty season", "longname": "Long name"}
-SHOT_PAGES = ("home", "schedule", "stats", "game")
-PAGE_ORDER = ("home", "schedule", "stats", "teams", "archive", "game", "player", "team", "season")
+SHOT_PAGES = ("home", "schedule", "stats", "game", "enter", "sheet")
+PAGE_ORDER = ("home", "schedule", "stats", "teams", "archive", "game", "player", "team", "season", "enter", "sheet")
+# The score sheet entry page (/enter/) is drawn by JavaScript: the sweep waits for what it draws, fails its GitHub
+# calls on purpose (the check never depends on the network) and leaves it out of the JavaScript-off comparison
+# (without JavaScript it says it needs it: scripts/check_entry.py checks that).
+ENTRY_READY = {"enter": "[data-start]:not([hidden])", "sheet": ".st-entry-section[data-section]"}
+GITHUB = ("https://api.github.com/", "https://raw.githubusercontent.com/")
 LONG_NAME = "The Northern Lakeshore and District Masters Recreational Sports Association"
 COLOUR, COLOUR_DARK = "#1D3A6E", "#3B63A8"
 TODAY = "2026-11-20"                                              # the sample season's as_of: repeatable builds
@@ -342,9 +347,18 @@ def load(page, url: str, ignore: tuple[str, ...] = ()) -> list[dict]:
     return found
 
 
-def check_page(page, url: str, checks: tuple[str, ...] = CHECKS[:-1]) -> tuple[list[dict], list[str]]:
-    """(findings, signatures of text whose contrast could not be measured) for one loaded page."""
-    found = load(page, url)
+def check_page(page, url: str, checks: tuple[str, ...] = CHECKS[:-1], ready: str | None = None
+               ) -> tuple[list[dict], list[str]]:
+    """(findings, signatures of text whose contrast could not be measured) for one loaded page. `ready` (an entry
+    page): a selector the page's script draws; GitHub's addresses are failed and not counted."""
+    if ready:
+        page.route(lambda u: u.startswith(GITHUB), lambda route: route.abort())
+    found = load(page, url, ignore=GITHUB if ready else ())
+    if ready and not any(f["broken"] for f in found):
+        try:
+            page.wait_for_selector(ready, timeout=15000)
+        except Exception:                                             # noqa: BLE001
+            found.append({"check": "console", "sig": "entry page", "value": f"never drew {ready}", "broken": True})
     if any(f["broken"] for f in found):
         for f in found:
             if f["check"] == "requests":
@@ -394,6 +408,16 @@ def discover(site: Path) -> dict[str, str]:
         elif kind == "team":
             files.sort(key=lambda p: ("Forfeit" not in p.read_text(encoding="utf-8"), str(p)))
         pages[kind] = f"{folder}/{files[0].parent.name}/"
+    if (site / "enter" / "index.html").is_file():
+        data = site / "enter" / "data"
+        if (data / "sheet.json").is_file():               # a sport with no sheet.yml draws nothing to check
+            pages["enter"] = "enter/"
+            season = json.loads((data / "season.json").read_text(encoding="utf-8"))
+            used = set(season["files"]["games"]) | {d["id"] for d in season["files"]["drafts"]}
+            games = [r["game_id"] for r in season["schedule"]
+                     if r.get("teams_known", True) and r.get("status") != "cancelled"]
+            if games:                                     # an empty sheet where there is one, else the first game
+                pages["sheet"] = "enter/?game=" + next((g for g in games if g not in used), games[0])
     return pages
 
 
@@ -423,10 +447,10 @@ def check_site(browser, origin: str, base: str, job: dict, opts: dict) -> dict:
             ctx = context(width, theme)
             page = ctx.new_page()
             for name, path in pages.items():
-                found, skipped = check_page(page, f"{origin}{base}/{path}", checks)
+                found, skipped = check_page(page, f"{origin}{base}/{path}", checks, ENTRY_READY.get(name))
                 loads += 1
                 unmeasured.update(skipped)
-                if "jsoff" in opts["checks"] and opts["jsoff"] and name not in texts:
+                if "jsoff" in opts["checks"] and opts["jsoff"] and name not in texts and name not in ENTRY_READY:
                     texts[name] = page.evaluate(JS_TEXT)["text"]
                 shot = f"{key}-{name}-{theme}-{width}.png"
                 planned = width == 390 and name in SHOT_PAGES
@@ -440,6 +464,8 @@ def check_site(browser, origin: str, base: str, job: dict, opts: dict) -> dict:
         ctx = context(width, theme, js=False)
         page = ctx.new_page()
         for name, path in pages.items():
+            if name in ENTRY_READY:
+                continue
             load(page, f"{origin}{base}/{path}")
             loads += 1
             off = page.evaluate(JS_TEXT)

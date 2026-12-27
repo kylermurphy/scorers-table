@@ -80,6 +80,10 @@ def check_one(browser, origin: str, path: str, *, theme: str, width: int, repo_r
         has_file = set(season["files"]["games"]) | {d["id"] for d in season["files"]["drafts"]}
         games = [r["game_id"] for r in season["schedule"] if r.get("teams_known", True)]
         game = next((g for g in games if g not in has_file), games[0])
+        narrow = page.evaluate("""() => { const t = document.querySelector('[data-paste]');
+          return t.offsetWidth < t.parentElement.clientWidth * 0.8 ? t.offsetWidth : 0; }""")
+        if narrow:
+            found.append(f"paste: the box to paste in is only {narrow} px wide")
         page.goto(url + "?game=" + game)
         page.wait_for_selector(".st-entry-section[data-section]")
         first = page.locator(".st-entry-sheet input[inputmode=numeric]").first
