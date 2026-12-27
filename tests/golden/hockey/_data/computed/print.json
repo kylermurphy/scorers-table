@@ -5,7 +5,7 @@
     "code": "ST-HO1",
     "title": "Hockey game sheet"
   },
-  "fingerprint": "642d9f",
+  "fingerprint": "b3930b",
   "league": {
     "name": "Northside Old-Timers Hockey",
     "code": "NOTH"
@@ -76,12 +76,12 @@
           }
         ],
         "print": {
-          "page": 1,
+          "page": 2,
           "area": "full",
           "label": "Rosters",
           "help": "Who dressed, with the jersey number on the sheet. A spare who is not on the list: Someone else, then their name.",
-          "rows": 25,
-          "prefill": null
+          "rows": 20,
+          "prefill": "players"
         }
       },
       {
@@ -110,7 +110,7 @@
             "short": "P",
             "print": {
               "label": "Period",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
           {
@@ -120,7 +120,7 @@
             "size": 5,
             "print": {
               "label": "Time",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
           {
@@ -129,7 +129,7 @@
             "label": "Team",
             "print": {
               "label": "Team",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
           {
@@ -166,7 +166,7 @@
             "short": "Str",
             "print": {
               "label": "Strength",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
           {
@@ -192,10 +192,10 @@
         ],
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "left",
           "label": "Scoring",
           "help": "One line per goal, both teams, in the order written. A time is minutes and seconds (412 is 4:12).",
-          "rows": 40
+          "rows": 22
         }
       },
       {
@@ -224,7 +224,7 @@
             "short": "P",
             "print": {
               "label": "Period",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
           {
@@ -234,7 +234,7 @@
             "size": 5,
             "print": {
               "label": "Time",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
           {
@@ -243,7 +243,7 @@
             "label": "Team",
             "print": {
               "label": "Team",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
           {
@@ -256,7 +256,7 @@
             },
             "print": {
               "label": "#",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           },
           {
@@ -293,10 +293,10 @@
         ],
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "right",
           "label": "Penalties",
-          "help": "A bench penalty: press Bench beside the number, and give who served it.",
-          "rows": 40
+          "help": "A bench penalty: write B in the # box, and who served it.",
+          "rows": 18
         }
       },
       {
@@ -343,8 +343,8 @@
         ],
         "print": {
           "page": 1,
-          "area": "full",
-          "label": "Goalies",
+          "area": "left",
+          "label": "Goalie",
           "help": "Each goalie who played, with goals against. With two, tick the one who got the win or loss.",
           "rows": 2,
           "prefill": null
@@ -364,9 +364,9 @@
           }
         },
         "print": {
-          "page": 1,
-          "area": "full",
-          "label": "Shootout, shot first",
+          "page": 2,
+          "area": "left",
+          "label": "Shootout: shot first",
           "help": "Only after a shootout."
         }
       },
@@ -404,16 +404,16 @@
             "label": "Scored",
             "print": {
               "label": "Scored",
-              "help": null
+              "help": "Team: tick the box. P: 1, 2, 3 (or OT). Time: minutes and seconds (mm:ss, like 04:12). Str: PP or SH, blank at even strength. EN, PS: tick. Bench penalty: B in #, plus who served."
             }
           }
         ],
         "print": {
-          "page": 1,
-          "area": "full",
-          "label": "Shootout shots",
+          "page": 2,
+          "area": "right",
+          "label": "Shots",
           "help": "Each team's shooters in the order they shot, and whether each shot scored.",
-          "rows": 20,
+          "rows": 5,
           "prefill": null
         }
       },
@@ -440,7 +440,7 @@
         },
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "right",
           "label": "Score by period",
           "help": "The score-by-periods boxes, as written.",
           "extra": 0
@@ -486,16 +486,20 @@
         ],
         "print": {
           "page": 1,
-          "area": "full",
+          "area": "right",
           "label": "Overtime, shootout and final",
           "help": "OT is the overtime goals (0 for a scoreless one); SO is 1 for the shootout winner and 0 for the other."
         }
       }
     ],
     "print": {
-      "orient": "portrait",
-      "pages": 1,
-      "how_to": null
+      "orient": "landscape",
+      "pages": 2,
+      "how_to": [
+        "Page 1 is kept during play. Before the game, check page 2: cross off anyone who did not dress, add spares and numbers.",
+        "Goalies: each who played in net, with goals against (not empty-net or shootout goals). Two goalies: tick Dec for the one with the win or loss.",
+        "Score: goals in each period; OT (0 if scoreless) and SO (winner 1, loser 0) only if played; Final. Shootout: write Y if a shot scored, N if not."
+      ]
     }
   },
   "blank": {
@@ -517,12 +521,112 @@
           "away": {
             "id": "grey-owls",
             "name": "Grey Owls",
-            "code": "OWL"
+            "code": "OWL",
+            "players": [
+              {
+                "num": "2",
+                "name": "Ike L."
+              },
+              {
+                "num": "6",
+                "name": "Mae S."
+              },
+              {
+                "num": "23",
+                "name": "Ola M."
+              },
+              {
+                "num": "32",
+                "name": "Ben F."
+              },
+              {
+                "num": "57",
+                "name": "Ida G."
+              },
+              {
+                "num": "59",
+                "name": "Joy P."
+              },
+              {
+                "num": "62",
+                "name": "Val E."
+              },
+              {
+                "num": "66",
+                "name": "Ida P."
+              },
+              {
+                "num": "89",
+                "name": "Hana S."
+              },
+              {
+                "num": "91",
+                "name": "Finn K."
+              },
+              {
+                "num": "96",
+                "name": "Bo S."
+              },
+              {
+                "num": "",
+                "name": "Cleo P."
+              }
+            ]
           },
           "home": {
             "id": "blades",
             "name": "Blades",
-            "code": "BLA"
+            "code": "BLA",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "7",
+                "name": "Jax F."
+              },
+              {
+                "num": "36",
+                "name": "Max T."
+              },
+              {
+                "num": "40",
+                "name": "Noa A."
+              },
+              {
+                "num": "51",
+                "name": "Val J."
+              },
+              {
+                "num": "56",
+                "name": "Ada C."
+              },
+              {
+                "num": "61",
+                "name": "Eve L."
+              },
+              {
+                "num": "71",
+                "name": "Jax D."
+              },
+              {
+                "num": "78",
+                "name": "Tam C."
+              },
+              {
+                "num": "90",
+                "name": "Mae T."
+              },
+              {
+                "num": "95",
+                "name": "Eve B."
+              },
+              {
+                "num": "",
+                "name": "Kai G."
+              }
+            ]
           }
         },
         {
@@ -536,12 +640,112 @@
           "away": {
             "id": "huskies",
             "name": "Huskies",
-            "code": "HUS"
+            "code": "HUS",
+            "players": [
+              {
+                "num": "44",
+                "name": "Quin E."
+              },
+              {
+                "num": "45",
+                "name": "Mae C."
+              },
+              {
+                "num": "54",
+                "name": "Bo M."
+              },
+              {
+                "num": "55",
+                "name": "Eli G."
+              },
+              {
+                "num": "62",
+                "name": "Ada N."
+              },
+              {
+                "num": "64",
+                "name": "Ada H."
+              },
+              {
+                "num": "74",
+                "name": "Hana W."
+              },
+              {
+                "num": "75",
+                "name": "Amy K."
+              },
+              {
+                "num": "79",
+                "name": "Rae F."
+              },
+              {
+                "num": "83",
+                "name": "Zed C."
+              },
+              {
+                "num": "86",
+                "name": "Finn S."
+              },
+              {
+                "num": "",
+                "name": "Pia T."
+              }
+            ]
           },
           "home": {
             "id": "ice-dogs",
             "name": "Ice Dogs",
-            "code": "ICE"
+            "code": "ICE",
+            "players": [
+              {
+                "num": "12",
+                "name": "Nell B."
+              },
+              {
+                "num": "20",
+                "name": "Ted L."
+              },
+              {
+                "num": "38",
+                "name": "Rae H."
+              },
+              {
+                "num": "50",
+                "name": "Abe F."
+              },
+              {
+                "num": "69",
+                "name": "Ada S."
+              },
+              {
+                "num": "70",
+                "name": "Ike G."
+              },
+              {
+                "num": "72",
+                "name": "Pax F."
+              },
+              {
+                "num": "77",
+                "name": "Hal E."
+              },
+              {
+                "num": "90",
+                "name": "Eli P."
+              },
+              {
+                "num": "93",
+                "name": "Ada M."
+              },
+              {
+                "num": "97",
+                "name": "Gus G."
+              },
+              {
+                "num": "",
+                "name": "Lou F."
+              }
+            ]
           }
         },
         {
@@ -555,12 +759,112 @@
           "away": {
             "id": "lumberjacks",
             "name": "Lumberjacks",
-            "code": "LUM"
+            "code": "LUM",
+            "players": [
+              {
+                "num": "18",
+                "name": "Cal B."
+              },
+              {
+                "num": "28",
+                "name": "Eli F."
+              },
+              {
+                "num": "34",
+                "name": "Amy P."
+              },
+              {
+                "num": "38",
+                "name": "Gwen W."
+              },
+              {
+                "num": "42",
+                "name": "Ola T."
+              },
+              {
+                "num": "49",
+                "name": "Mae F."
+              },
+              {
+                "num": "50",
+                "name": "Tam K."
+              },
+              {
+                "num": "51",
+                "name": "Oz L."
+              },
+              {
+                "num": "57",
+                "name": "Joy N."
+              },
+              {
+                "num": "73",
+                "name": "Finn F."
+              },
+              {
+                "num": "91",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Cal P."
+              }
+            ]
           },
           "home": {
             "id": "wolves",
             "name": "Wolves",
-            "code": "WOL"
+            "code": "WOL",
+            "players": [
+              {
+                "num": "3",
+                "name": "Pax W."
+              },
+              {
+                "num": "8",
+                "name": "Val D."
+              },
+              {
+                "num": "13",
+                "name": "Quin M."
+              },
+              {
+                "num": "17",
+                "name": "Noa F."
+              },
+              {
+                "num": "37",
+                "name": "Noa H."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Dee S."
+              },
+              {
+                "num": "50",
+                "name": "Quin N."
+              },
+              {
+                "num": "56",
+                "name": "Ben E."
+              },
+              {
+                "num": "70",
+                "name": "Wes T."
+              },
+              {
+                "num": "80",
+                "name": "Kai M."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
           }
         }
       ]
@@ -580,12 +884,112 @@
           "away": {
             "id": "blades",
             "name": "Blades",
-            "code": "BLA"
+            "code": "BLA",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "7",
+                "name": "Jax F."
+              },
+              {
+                "num": "36",
+                "name": "Max T."
+              },
+              {
+                "num": "40",
+                "name": "Noa A."
+              },
+              {
+                "num": "51",
+                "name": "Val J."
+              },
+              {
+                "num": "56",
+                "name": "Ada C."
+              },
+              {
+                "num": "61",
+                "name": "Eve L."
+              },
+              {
+                "num": "71",
+                "name": "Jax D."
+              },
+              {
+                "num": "78",
+                "name": "Tam C."
+              },
+              {
+                "num": "90",
+                "name": "Mae T."
+              },
+              {
+                "num": "95",
+                "name": "Eve B."
+              },
+              {
+                "num": "",
+                "name": "Kai G."
+              }
+            ]
           },
           "home": {
             "id": "ice-dogs",
             "name": "Ice Dogs",
-            "code": "ICE"
+            "code": "ICE",
+            "players": [
+              {
+                "num": "12",
+                "name": "Nell B."
+              },
+              {
+                "num": "20",
+                "name": "Ted L."
+              },
+              {
+                "num": "38",
+                "name": "Rae H."
+              },
+              {
+                "num": "50",
+                "name": "Abe F."
+              },
+              {
+                "num": "69",
+                "name": "Ada S."
+              },
+              {
+                "num": "70",
+                "name": "Ike G."
+              },
+              {
+                "num": "72",
+                "name": "Pax F."
+              },
+              {
+                "num": "77",
+                "name": "Hal E."
+              },
+              {
+                "num": "90",
+                "name": "Eli P."
+              },
+              {
+                "num": "93",
+                "name": "Ada M."
+              },
+              {
+                "num": "97",
+                "name": "Gus G."
+              },
+              {
+                "num": "",
+                "name": "Lou F."
+              }
+            ]
           }
         },
         {
@@ -599,12 +1003,112 @@
           "away": {
             "id": "lumberjacks",
             "name": "Lumberjacks",
-            "code": "LUM"
+            "code": "LUM",
+            "players": [
+              {
+                "num": "18",
+                "name": "Cal B."
+              },
+              {
+                "num": "28",
+                "name": "Eli F."
+              },
+              {
+                "num": "34",
+                "name": "Amy P."
+              },
+              {
+                "num": "38",
+                "name": "Gwen W."
+              },
+              {
+                "num": "42",
+                "name": "Ola T."
+              },
+              {
+                "num": "49",
+                "name": "Mae F."
+              },
+              {
+                "num": "50",
+                "name": "Tam K."
+              },
+              {
+                "num": "51",
+                "name": "Oz L."
+              },
+              {
+                "num": "57",
+                "name": "Joy N."
+              },
+              {
+                "num": "73",
+                "name": "Finn F."
+              },
+              {
+                "num": "91",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Cal P."
+              }
+            ]
           },
           "home": {
             "id": "grey-owls",
             "name": "Grey Owls",
-            "code": "OWL"
+            "code": "OWL",
+            "players": [
+              {
+                "num": "2",
+                "name": "Ike L."
+              },
+              {
+                "num": "6",
+                "name": "Mae S."
+              },
+              {
+                "num": "23",
+                "name": "Ola M."
+              },
+              {
+                "num": "32",
+                "name": "Ben F."
+              },
+              {
+                "num": "57",
+                "name": "Ida G."
+              },
+              {
+                "num": "59",
+                "name": "Joy P."
+              },
+              {
+                "num": "62",
+                "name": "Val E."
+              },
+              {
+                "num": "66",
+                "name": "Ida P."
+              },
+              {
+                "num": "89",
+                "name": "Hana S."
+              },
+              {
+                "num": "91",
+                "name": "Finn K."
+              },
+              {
+                "num": "96",
+                "name": "Bo S."
+              },
+              {
+                "num": "",
+                "name": "Cleo P."
+              }
+            ]
           }
         },
         {
@@ -618,12 +1122,112 @@
           "away": {
             "id": "huskies",
             "name": "Huskies",
-            "code": "HUS"
+            "code": "HUS",
+            "players": [
+              {
+                "num": "44",
+                "name": "Quin E."
+              },
+              {
+                "num": "45",
+                "name": "Mae C."
+              },
+              {
+                "num": "54",
+                "name": "Bo M."
+              },
+              {
+                "num": "55",
+                "name": "Eli G."
+              },
+              {
+                "num": "62",
+                "name": "Ada N."
+              },
+              {
+                "num": "64",
+                "name": "Ada H."
+              },
+              {
+                "num": "74",
+                "name": "Hana W."
+              },
+              {
+                "num": "75",
+                "name": "Amy K."
+              },
+              {
+                "num": "79",
+                "name": "Rae F."
+              },
+              {
+                "num": "83",
+                "name": "Zed C."
+              },
+              {
+                "num": "86",
+                "name": "Finn S."
+              },
+              {
+                "num": "",
+                "name": "Pia T."
+              }
+            ]
           },
           "home": {
             "id": "wolves",
             "name": "Wolves",
-            "code": "WOL"
+            "code": "WOL",
+            "players": [
+              {
+                "num": "3",
+                "name": "Pax W."
+              },
+              {
+                "num": "8",
+                "name": "Val D."
+              },
+              {
+                "num": "13",
+                "name": "Quin M."
+              },
+              {
+                "num": "17",
+                "name": "Noa F."
+              },
+              {
+                "num": "37",
+                "name": "Noa H."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Dee S."
+              },
+              {
+                "num": "50",
+                "name": "Quin N."
+              },
+              {
+                "num": "56",
+                "name": "Ben E."
+              },
+              {
+                "num": "70",
+                "name": "Wes T."
+              },
+              {
+                "num": "80",
+                "name": "Kai M."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
           }
         }
       ]
@@ -643,12 +1247,112 @@
           "away": {
             "id": "lumberjacks",
             "name": "Lumberjacks",
-            "code": "LUM"
+            "code": "LUM",
+            "players": [
+              {
+                "num": "18",
+                "name": "Cal B."
+              },
+              {
+                "num": "28",
+                "name": "Eli F."
+              },
+              {
+                "num": "34",
+                "name": "Amy P."
+              },
+              {
+                "num": "38",
+                "name": "Gwen W."
+              },
+              {
+                "num": "42",
+                "name": "Ola T."
+              },
+              {
+                "num": "49",
+                "name": "Mae F."
+              },
+              {
+                "num": "50",
+                "name": "Tam K."
+              },
+              {
+                "num": "51",
+                "name": "Oz L."
+              },
+              {
+                "num": "57",
+                "name": "Joy N."
+              },
+              {
+                "num": "73",
+                "name": "Finn F."
+              },
+              {
+                "num": "91",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Cal P."
+              }
+            ]
           },
           "home": {
             "id": "blades",
             "name": "Blades",
-            "code": "BLA"
+            "code": "BLA",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "7",
+                "name": "Jax F."
+              },
+              {
+                "num": "36",
+                "name": "Max T."
+              },
+              {
+                "num": "40",
+                "name": "Noa A."
+              },
+              {
+                "num": "51",
+                "name": "Val J."
+              },
+              {
+                "num": "56",
+                "name": "Ada C."
+              },
+              {
+                "num": "61",
+                "name": "Eve L."
+              },
+              {
+                "num": "71",
+                "name": "Jax D."
+              },
+              {
+                "num": "78",
+                "name": "Tam C."
+              },
+              {
+                "num": "90",
+                "name": "Mae T."
+              },
+              {
+                "num": "95",
+                "name": "Eve B."
+              },
+              {
+                "num": "",
+                "name": "Kai G."
+              }
+            ]
           }
         },
         {
@@ -662,12 +1366,112 @@
           "away": {
             "id": "ice-dogs",
             "name": "Ice Dogs",
-            "code": "ICE"
+            "code": "ICE",
+            "players": [
+              {
+                "num": "12",
+                "name": "Nell B."
+              },
+              {
+                "num": "20",
+                "name": "Ted L."
+              },
+              {
+                "num": "38",
+                "name": "Rae H."
+              },
+              {
+                "num": "50",
+                "name": "Abe F."
+              },
+              {
+                "num": "69",
+                "name": "Ada S."
+              },
+              {
+                "num": "70",
+                "name": "Ike G."
+              },
+              {
+                "num": "72",
+                "name": "Pax F."
+              },
+              {
+                "num": "77",
+                "name": "Hal E."
+              },
+              {
+                "num": "90",
+                "name": "Eli P."
+              },
+              {
+                "num": "93",
+                "name": "Ada M."
+              },
+              {
+                "num": "97",
+                "name": "Gus G."
+              },
+              {
+                "num": "",
+                "name": "Lou F."
+              }
+            ]
           },
           "home": {
             "id": "wolves",
             "name": "Wolves",
-            "code": "WOL"
+            "code": "WOL",
+            "players": [
+              {
+                "num": "3",
+                "name": "Pax W."
+              },
+              {
+                "num": "8",
+                "name": "Val D."
+              },
+              {
+                "num": "13",
+                "name": "Quin M."
+              },
+              {
+                "num": "17",
+                "name": "Noa F."
+              },
+              {
+                "num": "37",
+                "name": "Noa H."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Dee S."
+              },
+              {
+                "num": "50",
+                "name": "Quin N."
+              },
+              {
+                "num": "56",
+                "name": "Ben E."
+              },
+              {
+                "num": "70",
+                "name": "Wes T."
+              },
+              {
+                "num": "80",
+                "name": "Kai M."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
           }
         },
         {
@@ -681,12 +1485,112 @@
           "away": {
             "id": "huskies",
             "name": "Huskies",
-            "code": "HUS"
+            "code": "HUS",
+            "players": [
+              {
+                "num": "44",
+                "name": "Quin E."
+              },
+              {
+                "num": "45",
+                "name": "Mae C."
+              },
+              {
+                "num": "54",
+                "name": "Bo M."
+              },
+              {
+                "num": "55",
+                "name": "Eli G."
+              },
+              {
+                "num": "62",
+                "name": "Ada N."
+              },
+              {
+                "num": "64",
+                "name": "Ada H."
+              },
+              {
+                "num": "74",
+                "name": "Hana W."
+              },
+              {
+                "num": "75",
+                "name": "Amy K."
+              },
+              {
+                "num": "79",
+                "name": "Rae F."
+              },
+              {
+                "num": "83",
+                "name": "Zed C."
+              },
+              {
+                "num": "86",
+                "name": "Finn S."
+              },
+              {
+                "num": "",
+                "name": "Pia T."
+              }
+            ]
           },
           "home": {
             "id": "grey-owls",
             "name": "Grey Owls",
-            "code": "OWL"
+            "code": "OWL",
+            "players": [
+              {
+                "num": "2",
+                "name": "Ike L."
+              },
+              {
+                "num": "6",
+                "name": "Mae S."
+              },
+              {
+                "num": "23",
+                "name": "Ola M."
+              },
+              {
+                "num": "32",
+                "name": "Ben F."
+              },
+              {
+                "num": "57",
+                "name": "Ida G."
+              },
+              {
+                "num": "59",
+                "name": "Joy P."
+              },
+              {
+                "num": "62",
+                "name": "Val E."
+              },
+              {
+                "num": "66",
+                "name": "Ida P."
+              },
+              {
+                "num": "89",
+                "name": "Hana S."
+              },
+              {
+                "num": "91",
+                "name": "Finn K."
+              },
+              {
+                "num": "96",
+                "name": "Bo S."
+              },
+              {
+                "num": "",
+                "name": "Cleo P."
+              }
+            ]
           }
         }
       ]
@@ -706,12 +1610,112 @@
           "away": {
             "id": "blades",
             "name": "Blades",
-            "code": "BLA"
+            "code": "BLA",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "7",
+                "name": "Jax F."
+              },
+              {
+                "num": "36",
+                "name": "Max T."
+              },
+              {
+                "num": "40",
+                "name": "Noa A."
+              },
+              {
+                "num": "51",
+                "name": "Val J."
+              },
+              {
+                "num": "56",
+                "name": "Ada C."
+              },
+              {
+                "num": "61",
+                "name": "Eve L."
+              },
+              {
+                "num": "71",
+                "name": "Jax D."
+              },
+              {
+                "num": "78",
+                "name": "Tam C."
+              },
+              {
+                "num": "90",
+                "name": "Mae T."
+              },
+              {
+                "num": "95",
+                "name": "Eve B."
+              },
+              {
+                "num": "",
+                "name": "Kai G."
+              }
+            ]
           },
           "home": {
             "id": "wolves",
             "name": "Wolves",
-            "code": "WOL"
+            "code": "WOL",
+            "players": [
+              {
+                "num": "3",
+                "name": "Pax W."
+              },
+              {
+                "num": "8",
+                "name": "Val D."
+              },
+              {
+                "num": "13",
+                "name": "Quin M."
+              },
+              {
+                "num": "17",
+                "name": "Noa F."
+              },
+              {
+                "num": "37",
+                "name": "Noa H."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Dee S."
+              },
+              {
+                "num": "50",
+                "name": "Quin N."
+              },
+              {
+                "num": "56",
+                "name": "Ben E."
+              },
+              {
+                "num": "70",
+                "name": "Wes T."
+              },
+              {
+                "num": "80",
+                "name": "Kai M."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
           }
         },
         {
@@ -725,12 +1729,112 @@
           "away": {
             "id": "huskies",
             "name": "Huskies",
-            "code": "HUS"
+            "code": "HUS",
+            "players": [
+              {
+                "num": "44",
+                "name": "Quin E."
+              },
+              {
+                "num": "45",
+                "name": "Mae C."
+              },
+              {
+                "num": "54",
+                "name": "Bo M."
+              },
+              {
+                "num": "55",
+                "name": "Eli G."
+              },
+              {
+                "num": "62",
+                "name": "Ada N."
+              },
+              {
+                "num": "64",
+                "name": "Ada H."
+              },
+              {
+                "num": "74",
+                "name": "Hana W."
+              },
+              {
+                "num": "75",
+                "name": "Amy K."
+              },
+              {
+                "num": "79",
+                "name": "Rae F."
+              },
+              {
+                "num": "83",
+                "name": "Zed C."
+              },
+              {
+                "num": "86",
+                "name": "Finn S."
+              },
+              {
+                "num": "",
+                "name": "Pia T."
+              }
+            ]
           },
           "home": {
             "id": "lumberjacks",
             "name": "Lumberjacks",
-            "code": "LUM"
+            "code": "LUM",
+            "players": [
+              {
+                "num": "18",
+                "name": "Cal B."
+              },
+              {
+                "num": "28",
+                "name": "Eli F."
+              },
+              {
+                "num": "34",
+                "name": "Amy P."
+              },
+              {
+                "num": "38",
+                "name": "Gwen W."
+              },
+              {
+                "num": "42",
+                "name": "Ola T."
+              },
+              {
+                "num": "49",
+                "name": "Mae F."
+              },
+              {
+                "num": "50",
+                "name": "Tam K."
+              },
+              {
+                "num": "51",
+                "name": "Oz L."
+              },
+              {
+                "num": "57",
+                "name": "Joy N."
+              },
+              {
+                "num": "73",
+                "name": "Finn F."
+              },
+              {
+                "num": "91",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Cal P."
+              }
+            ]
           }
         }
       ]
@@ -750,12 +1854,112 @@
           "away": {
             "id": "ice-dogs",
             "name": "Ice Dogs",
-            "code": "ICE"
+            "code": "ICE",
+            "players": [
+              {
+                "num": "12",
+                "name": "Nell B."
+              },
+              {
+                "num": "20",
+                "name": "Ted L."
+              },
+              {
+                "num": "38",
+                "name": "Rae H."
+              },
+              {
+                "num": "50",
+                "name": "Abe F."
+              },
+              {
+                "num": "69",
+                "name": "Ada S."
+              },
+              {
+                "num": "70",
+                "name": "Ike G."
+              },
+              {
+                "num": "72",
+                "name": "Pax F."
+              },
+              {
+                "num": "77",
+                "name": "Hal E."
+              },
+              {
+                "num": "90",
+                "name": "Eli P."
+              },
+              {
+                "num": "93",
+                "name": "Ada M."
+              },
+              {
+                "num": "97",
+                "name": "Gus G."
+              },
+              {
+                "num": "",
+                "name": "Lou F."
+              }
+            ]
           },
           "home": {
             "id": "grey-owls",
             "name": "Grey Owls",
-            "code": "OWL"
+            "code": "OWL",
+            "players": [
+              {
+                "num": "2",
+                "name": "Ike L."
+              },
+              {
+                "num": "6",
+                "name": "Mae S."
+              },
+              {
+                "num": "23",
+                "name": "Ola M."
+              },
+              {
+                "num": "32",
+                "name": "Ben F."
+              },
+              {
+                "num": "57",
+                "name": "Ida G."
+              },
+              {
+                "num": "59",
+                "name": "Joy P."
+              },
+              {
+                "num": "62",
+                "name": "Val E."
+              },
+              {
+                "num": "66",
+                "name": "Ida P."
+              },
+              {
+                "num": "89",
+                "name": "Hana S."
+              },
+              {
+                "num": "91",
+                "name": "Finn K."
+              },
+              {
+                "num": "96",
+                "name": "Bo S."
+              },
+              {
+                "num": "",
+                "name": "Cleo P."
+              }
+            ]
           }
         }
       ]

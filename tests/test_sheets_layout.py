@@ -33,8 +33,8 @@ except ImportError:                                 # pragma: no cover - CI alwa
 
 # Sports whose print: keys come with their own package (docs/score-sheets-spec.md, 6, 2a-2d). Take a sport off when
 # its sheet fits its pages and speaks paper words: the tests below fail while a listed sport already passes.
-FIT_PENDING = {"hockey"}
-WORDING_PENDING = {"hockey"}
+FIT_PENDING = set()
+WORDING_PENDING = set()
 
 FORBIDDEN = re.compile(r"\b(tap|taps|tapping|press|presses|button|buttons)\b|\bAdd a\b", re.IGNORECASE)
 

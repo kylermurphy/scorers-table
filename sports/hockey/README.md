@@ -56,6 +56,20 @@ as a draft with the boxes to check flagged. Check them against the paper before 
 
 You can also write the file by hand, as below.
 
+## The printed sheet
+
+The PDF (form ST-HO1, from the Schedule page) is two sides of one landscape sheet: print it double-sided.
+
+* **Page 1, kept during play:** the game's details, **Scoring** (22 goals: period, time as mm:ss, team, scorer, two
+  assists, strength, empty net, penalty shot), **Penalties** (18 lines), each team's **goalies** (number, goals
+  against, shots when the league records them, a tick for the decision), **score by period**, then OT, SO and Final.
+* **Page 2:** both **rosters** (20 rows a team, regular players printed in: cross off anyone who did not dress; blank rows for spares), who **shot first**
+  and each team's **shootout** shots (5 rows), and how to fill the sheet in.
+
+On paper a bench penalty is **B** in the # box with the server's number under "Served by" (the entry page's **Bench**
+button), and a shootout shot is **Y** (scored) or **N** (missed). More goals, penalties or players than the rows:
+write them in the margin; the entry page takes up to 40 goals, 40 penalties and 25 players.
+
 ## The game file
 
 The top part is the same for every sport (`game_id`, `status`, `home`, `away`, `scorekeeper`, `checked_by`: see

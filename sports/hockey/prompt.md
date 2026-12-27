@@ -2,6 +2,8 @@
 
 **Times are always text in quotes**: `"4:12"`, `"12:09"`, never `4:12` without quotes (another reader turns it into a number). Copy the time as written; do not convert between time played and time left.
 
+**If it is the printed sheet** (form ST-HO1; two sides of one page, so ask for both): page 1 has Scoring, Penalties, Goalie and score boxes; page 2 has the rosters (names may be pre-printed: leave out anyone crossed off), "shot first" and the Shots tables. **Team** is two tick boxes with team codes. A **B** in a penalty's # box is a bench penalty (`num: bench`); "Served by" is `served_by`. **Str** empty is even strength (leave `strength` out). In the Shots tables **Y** is `scored: true` and **N** is `false`. Times are written mm:ss: `04:12` may be copied as `"4:12"`.
+
 **1. Game.** The two team names (`home`, `away`: whichever the sheet calls home and visitors; flag it if it does not say), the date, the game number if printed, and the scorekeeper as "First L." (first name and last initial only).
 
 **2. Rosters.** One row per player who dressed, for each team, top to bottom: `name` as "First L." (never a full surname) and `num`, the jersey number (0 to 99; write `"00"` in quotes). Leave out rows with nothing written, and players crossed off. Read the two teams as separate sections: same-looking rows are different players. The goalies are roster rows too.
