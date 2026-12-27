@@ -1082,7 +1082,7 @@ SOURCE_LANDING = SOURCE + ["landing", "landing.yml", "scripts", "Gemfile", "Gemf
 
 def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Path = ROOT, overlay: bool = True,
                    after_data=None) -> tuple[Path, subprocess.CompletedProcess, str]:
-    """Copy the source, write league.yml (`league_text(the source's text)`), run build.py, the main Jekyll build
+    """Copy the source, write league.yml (`league_text(the source's text)`), run build.py, make_sheets.py, the main Jekyll build
     (with _config.landing.yml when `overlay`) and build_preview.sh, all under BASE. `after_data(the copy)` runs between
     build.py and Jekyll (a test that adds files to the source). Returns (the copy, the script's result, the main
     Jekyll build's output)."""
@@ -1107,6 +1107,9 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
     assert built.returncode == 0, built.stdout + built.stderr
     if after_data:
         after_data(root)
+    sheets = subprocess.run([sys.executable, str(root / "scripts" / "make_sheets.py"), "--root", str(root)],
+                            cwd=root, capture_output=True, text=True, env=env)     # the printable score sheets
+    assert sheets.returncode == 0, sheets.stdout + sheets.stderr
     configs = ["_config.yml"] + (["_config.landing.yml"] if overlay else []) + ["_config.ci.yml"]
     main = subprocess.run([*jekyll, "build", "--config", ",".join(configs), "--baseurl", BASE],
                           cwd=root, capture_output=True, text=True, env=env)
