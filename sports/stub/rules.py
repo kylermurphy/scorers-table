@@ -1,4 +1,4 @@
-"""The rules of the stub sport (docs/stage-4-spec.md, section 3.7): check, read, present, derive.
+"""The rules of the stub sport (docs/stage-4-spec.md, section 3.7): check, read, readable, present, derive.
 
 All four are pure: no I/O, randomness or clock, only the standard library and `scripts.core.model`, so the
 stage 7 JavaScript port can match them line for line. `check` returns every problem, with paths relative to
@@ -15,6 +15,7 @@ The sheet:
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 
 from scripts.core.model import Line, Problem, Reading, Score
@@ -254,6 +255,18 @@ def _check_player_id(out, row, row_at, side, ctx, seen):
     if not player.sub and player.team != side_team:
         out.warning(at, f"{player.label} is not on this side's team ({side_team}). "
                         "If a spare filled in, mark them sub: true in players.yml.")
+
+
+# ------------------------------------------------------------------ readable
+
+def readable(sheet, ctx, problems):
+    """May `read` be called on a sheet `check` gave these problems? No error and, checked as a finished file, still
+    no error: a draft with an empty box does not read."""
+    if any(p.level == "error" for p in problems):
+        return False
+    if ctx.folder == "games":
+        return True
+    return not any(p.level == "error" for p in check(sheet, replace(ctx, folder="games")))
 
 
 # ------------------------------------------------------------------ read

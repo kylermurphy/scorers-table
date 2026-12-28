@@ -1,0 +1,30 @@
+# Dave M. with Greg T.'s number fits two players, so neither is picked; two players are called Chris B.
+matches:
+  - {at: sheet.players.home.0.player, player: null, status: unmatched}
+  - {at: sheet.players.home.1.player, player: al-b, status: matched}
+  - {at: sheet.players.away.0.player, player: null, status: unmatched}
+  - {at: sheet.players.away.1.player, player: null, status: unmatched}
+flags: [sheet.players.home.0.num, sheet.players.home.0.player, sheet.players.away.0.player,
+        sheet.players.away.1.player]
+file:
+  game_id: 2026-11-12-1
+  status: draft
+  home: rapids
+  away: pines
+  sheet:
+    players:
+      home:
+        - {name: Dave M., num: 11, here: true}
+        - {player: al-b, num: 5, here: true}
+      away:
+        - {name: Chris B., here: true}
+        - {name: Ray Z., num: 33, here: true}
+    running:
+      home: {2: 5}
+      away: {3: 33}
+    lines:
+      home: [2, 2, 2, 2]
+      away: [3, 3, 3, 3]
+    boxes:
+      home: {q1: 2, q2: 2, q3: 2, q4: 2, ot: null, final: 2}
+      away: {q1: 3, q2: 3, q3: 3, q4: 3, ot: null, final: 3}

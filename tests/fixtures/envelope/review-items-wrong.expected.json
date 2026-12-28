@@ -1,0 +1,39 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "review.0.note",
+      "message": "is required. Add a 'note:' line."
+    },
+    {
+      "level": "error",
+      "at": "review.1",
+      "message": "must be a block of 'key: value' lines, not 'just a note'."
+    },
+    {
+      "level": "error",
+      "at": "review.2.where",
+      "message": "'where' is not a known key here. Allowed: at, note."
+    },
+    {
+      "level": "error",
+      "at": "review.2.at",
+      "message": "must be some text (not empty), not 7. Put it in quotes if it is meant as text."
+    },
+    {
+      "level": "error",
+      "at": "review.2.note",
+      "message": "must be some text (not empty), not ''."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}

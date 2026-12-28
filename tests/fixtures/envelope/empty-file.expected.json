@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "",
+      "message": "This file is empty. A game file starts with game_id, status, home, away and checked_by."
+    }
+  ],
+  "envelope": {
+    "readable": false,
+    "row": null,
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": null,
+    "forfeit": null,
+    "sheet": null
+  }
+}

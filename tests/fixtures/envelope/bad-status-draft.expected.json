@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "status",
+      "message": "'drft' is not allowed. Did you mean 'draft'? Use one of: draft."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}

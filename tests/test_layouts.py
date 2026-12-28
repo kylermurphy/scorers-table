@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 
 import pytest
@@ -161,3 +162,20 @@ def test_a_page_without_its_css_reports_only_that(browser, pages):
     found, _ = _check(browser, f"{pages}/nocss.html")
     assert [(f["check"], f["sig"]) for f in found] == [("requests", "/site.css")]
     assert found[0]["broken"] and "no other check was run" in found[0]["value"]
+
+
+def test_discover_includes_the_entry_page_and_one_open_game(tmp_path):
+    """The sweep checks /enter/'s start screen and a sheet: the first game with no file, by ?game=."""
+    for page in ("index.html", "enter/index.html"):
+        (tmp_path / page).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / page).write_text("x", encoding="utf-8")
+    data = tmp_path / "enter" / "data"
+    data.mkdir()
+    season = {"files": {"games": ["g1"], "drafts": [{"id": "g2"}]},
+              "schedule": [{"game_id": "g0", "status": "cancelled"}, *({"game_id": g} for g in ("g1", "g2", "g3"))]}
+    (data / "season.json").write_text(json.dumps(season), encoding="utf-8")
+    assert "enter" not in sweep.discover(tmp_path)                       # no sheet.json: nothing is drawn
+    (data / "sheet.json").write_text("{}", encoding="utf-8")
+    pages = sweep.discover(tmp_path)
+    assert (pages["enter"], pages["sheet"]) == ("enter/", "enter/?game=g3")
+    assert set(sweep.ENTRY_READY) <= set(sweep.PAGE_ORDER) and set(sweep.ENTRY_READY) <= set(pages)

@@ -83,12 +83,13 @@ class Site:
 
 def make_site(tmp: Path, jekyll: list[str], *, league: str = "", real: bool = False, empty: bool = False,
               sample_flag: bool = False, baseurl: str = "", url: str = "", logo: bool = False,
-              site_url: str = "", live_baseurl: str | None = None, edit=None) -> Site:
+              site_url: str = "", live_baseurl: str | None = None, edit=None, after=None) -> Site:
     """Copy the source, change league.yml, run build.py and Jekyll.
     league: lines appended to league.yml; real: the sample season stands in as the real one (sample_data false);
     empty: sample_data false with the real season left empty; sample_flag: build.py --sample (the /preview/ copy);
     live_baseurl: the live site's base path, as the preview copies are built with it (see build_preview.sh);
-    edit: a function called with the copied source folder before build.py runs (to change a sport, say)."""
+    edit: a function called with the copied source folder before build.py runs (to change a sport, say);
+    after: one called with it between build.py and Jekyll (as the score sheets are made)."""
     root = tmp / "src"
     root.mkdir()
     for name in SOURCE:
@@ -117,6 +118,8 @@ def make_site(tmp: Path, jekyll: list[str], *, league: str = "", real: bool = Fa
     if site_url:
         args += ["--site-url", site_url]
     assert build.main(args) == 0
+    if after:
+        after(root)
 
     configs = [root / "_config.yml"]
     if url or live_baseurl is not None:
@@ -328,8 +331,12 @@ def test_nothing_is_loaded_from_another_site(site):
             assert is_local(link.get("href", "")), (name, link)
         for src in page.srcs:
             assert is_local(src), (name, src)
-        # the only off-site link on a page is the scorers-table credit
-        assert [h for h in page.hrefs if not is_local(h)] == [CREDIT], name
+        # the only off-site link on a page is the scorers-table credit (and, on the entry page, the two files its
+        # note for a browser with JavaScript off points to, in the template's repository)
+        off = [h for h in page.hrefs if not is_local(h)]
+        if name == "enter/index.html":
+            off = [h for h in off if not h.startswith(CREDIT + "/blob/main/")]
+        assert off == [CREDIT], name
         assert "fonts.googleapis" not in page.html and "<iframe" not in page.html
 
 
@@ -345,7 +352,8 @@ def test_the_site_is_marked_noindex_unless_the_league_allows_search_engines(site
         assert Page(file.read_text(encoding="utf-8")).robots() == ["noindex, nofollow"], file
     on = make_site(tmp_path_factory.mktemp("search"), jekyll, league="search_engines: true")
     for file in on.pages():
-        assert Page(file.read_text(encoding="utf-8")).robots() == [], file
+        always = file.relative_to(on.out).as_posix() == "enter/index.html"      # the entry page is never listed
+        assert Page(file.read_text(encoding="utf-8")).robots() == (["noindex, nofollow"] if always else []), file
 
 
 def test_the_league_colour_is_an_attribute_and_an_inline_style_only_when_set(site, tmp_path_factory, jekyll):
@@ -1074,7 +1082,7 @@ SOURCE_LANDING = SOURCE + ["landing", "landing.yml", "scripts", "Gemfile", "Gemf
 
 def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Path = ROOT, overlay: bool = True,
                    after_data=None) -> tuple[Path, subprocess.CompletedProcess, str]:
-    """Copy the source, write league.yml (`league_text(the source's text)`), run build.py, the main Jekyll build
+    """Copy the source, write league.yml (`league_text(the source's text)`), run build.py, make_sheets.py, the main Jekyll build
     (with _config.landing.yml when `overlay`) and build_preview.sh, all under BASE. `after_data(the copy)` runs between
     build.py and Jekyll (a test that adds files to the source). Returns (the copy, the script's result, the main
     Jekyll build's output)."""
@@ -1099,6 +1107,9 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
     assert built.returncode == 0, built.stdout + built.stderr
     if after_data:
         after_data(root)
+    sheets = subprocess.run([sys.executable, str(root / "scripts" / "make_sheets.py"), "--root", str(root)],
+                            cwd=root, capture_output=True, text=True, env=env)     # the printable score sheets
+    assert sheets.returncode == 0, sheets.stdout + sheets.stderr
     configs = ["_config.yml"] + (["_config.landing.yml"] if overlay else []) + ["_config.ci.yml"]
     main = subprocess.run([*jekyll, "build", "--config", ",".join(configs), "--baseurl", BASE],
                           cwd=root, capture_output=True, text=True, env=env)

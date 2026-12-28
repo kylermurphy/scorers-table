@@ -1,0 +1,19 @@
+The away rink's second was a spare, Gail K., playing for Brian S.
+
+```yaml
+date: 2026-12-08
+home: BP
+away: HH
+sheet:
+  hammer: home
+  ends:
+    home: [1, 0, 2, 0, 1, 0, 1, 1]
+    away: [0, 1, 0, 1, 0, 2, 0, 1]
+  final: {home: 6, away: 5}
+  lineups:
+    away:
+      - {name: Pat O., position: lead}
+      - {name: Gail K., position: second, spare_for: Brian S.}
+      - {name: Joanne T., position: vice}
+      - {name: Wayne B., position: skip}
+```

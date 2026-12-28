@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "game_id",
+      "message": "'2025-01-01-9' is not a game in schedule.csv. Did you mean '2027-04-08-1'? Add the game to the schedule first."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": null,
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": null,
+    "forfeit": null,
+    "sheet": {}
+  }
+}

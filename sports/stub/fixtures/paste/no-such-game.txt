@@ -1,0 +1,6 @@
+```yaml
+date: 2026-11-05
+home: Ravens
+away: Otters
+sheet: {}
+```

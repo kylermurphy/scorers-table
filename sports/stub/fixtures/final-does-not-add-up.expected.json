@@ -1,0 +1,10 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "final.home",
+      "message": "the Final box says 22, but the halves add up to 21"
+    }
+  ],
+  "reading": null
+}

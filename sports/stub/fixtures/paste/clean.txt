@@ -1,0 +1,16 @@
+I read the sheet one section at a time. Everything was clear.
+
+```yaml
+date: 2026-11-05
+home: Otters
+away: RAV
+sheet:
+  periods: {home: [12, 9], away: [11, 9]}
+  final: {home: 21, away: 20}
+  players:
+    home:
+      - {name: Ann B., num: 7, pts: 9}
+      - {name: Ben T., num: 12, pts: 12}
+    away:
+      - {name: Tom W., num: 3, pts: 20}
+```

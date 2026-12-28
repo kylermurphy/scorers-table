@@ -1,0 +1,26 @@
+# Two players are called Chris B.; Ron B. with Gary T.'s number fits two players, so neither is picked.
+matches:
+  - {at: sheet.batting.home.0.player, player: null, status: unmatched}
+  - {at: sheet.batting.home.1.player, player: linda-m, status: matched}
+  - {at: sheet.batting.away.0.player, player: null, status: unmatched}
+  - {at: sheet.batting.away.1.player, player: null, status: unmatched}
+flags: [sheet.runs.home.2, sheet.batting.away.0.player, sheet.batting.away.1.player, sheet.batting.home.0.player]
+file:
+  game_id: 2027-06-23-1
+  status: draft
+  home: sluggers
+  away: mudcats
+  sheet:
+    runs:
+      away: [1, 0, 0, 0, 0, 0, 0]
+      home: [0, 0, 2, 0, 0, 0, X]
+    totals:
+      away: {r: 1}
+      home: {r: 2}
+    batting:
+      away:
+        - {name: Chris B.}
+        - {name: Ray Z.}
+      home:
+        - {name: Ron B.}
+        - {player: linda-m}

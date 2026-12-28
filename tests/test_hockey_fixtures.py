@@ -17,7 +17,7 @@ import pytest
 
 from scripts.core.model import Player, SportContext, Team
 from scripts.core.problems import call_sport, parse_yaml
-from scripts.core.sports import SPORTS_ROOT, load_sport
+from scripts.core.sports import SPORTS_ROOT, load_sport, readable
 
 FIXTURES = Path(__file__).resolve().parent.parent / "sports" / "hockey" / "fixtures"
 CASES = sorted(p.name[:-len(".yml")] for p in FIXTURES.glob("*.yml") if p.name != "context.yml")
@@ -47,15 +47,6 @@ def context_for(case):
                         game_type=fixture["game_type"], folder=fixture["folder"])
 
 
-def readable(sheet, ctx):
-    """`read` is for a sheet `check` accepted. A draft reads when it has no error and, written as a finished file,
-    its only errors are roster rows with no player id yet (a spare written in by name)."""
-    if any(p.level == "error" for p in SPORT.rules.check(sheet, ctx)):
-        return False
-    final = [p for p in SPORT.rules.check(sheet, replace(ctx, folder="games")) if p.level == "error"]
-    return all(p.at.startswith("roster.") and p.at.endswith(".player") for p in final)
-
-
 def run(name):
     """(problems as dicts, reading as a dict or None) for one case, through call_sport so the shapes are checked too."""
     case = load_case(name)
@@ -63,7 +54,7 @@ def run(name):
     problems = call_sport("check", SPORT.rules.check, case["sheet"], ctx)
     result = [{"level": p.level, "at": p.at, "message": p.message} for p in problems]
     reading = None
-    if readable(case["sheet"], ctx):
+    if readable(SPORT.rules, case["sheet"], ctx, problems):
         read = call_sport("read", SPORT.rules.read, case["sheet"], ctx)
         reading = {"score": asdict(read.score), "lines": [asdict(ln) for ln in read.lines], "team_lines": read.team_lines,
                    "facts": read.facts}

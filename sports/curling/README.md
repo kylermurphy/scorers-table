@@ -9,6 +9,8 @@ This page is for whoever types the game files. How the files fit into a season i
 the `sheet:` part. The checks live in `rules.py`; `fixtures/` holds one game for every check below, and the
 JavaScript copy of the rules (for the entry page, stage 7) is tested against the same files.
 
+- [Entering a game](#entering-a-game)
+- [The printed sheet](#the-printed-sheet)
 - [The game file](#the-game-file)
 - [The boxes](#the-boxes)
 - [The hammer](#the-hammer)
@@ -24,6 +26,48 @@ The **hammer** is the last stone of an end. A rink that scores without it has **
 team of four: lead, second, vice and skip (the skip leads it and usually throws the last stones). Rinks **shake hands** to concede.
 A **draw** is one game time and a **sheet** is one lane of ice (A, B, C...); both live in `schedule.csv`
 (`date`, `time`, `surface`), not in the game file.
+
+## Entering a game
+
+The entry page at `/enter/` (not linked from the site: bookmark it) draws the score card box by box and checks it as
+you type. Pick the game, then copy the card in this order:
+
+1. **Hammer in end 1**: the rink that threw the last stone of the first end.
+2. **Ends**: one box per end for each rink (switch rinks with the two buttons): the points, 0 if nobody scored there, `X`
+   for an end not played.
+3. **Extra ends**: only if the game was level after the last end; **Add a box** for each extra end after the first.
+4. **Shook hands** (the rink that conceded) or **Time called**, when the game stopped early.
+5. **Total**: each rink's Total box, as written.
+6. **Lineups** (when the league records them): each rink's players in throwing order, lead first, with the position. For a
+   spare, choose who they are **spare for**. A spare who is not in the player list: **Someone else…** and type their
+   name as written (a draft only, until they are added to `players.yml`).
+
+Fix or flag every error the page shows. Save as a draft whenever you like; save as final once nothing is wrong and
+`checked_by` is filled in. A forfeit has no sheet: use the Forfeit button.
+
+**From a photo, with a chat assistant.** Press **Copy the prompt**, attach close-up photos of the end boxes, the hammer
+box and the lineups, send, and paste the whole answer back into the page. It opens as a draft with the boxes to check
+flagged. Curlers wear no numbers, so every name the page matches is marked for you to check. The prompt is `prompt.md`;
+it holds nothing about your league.
+
+You can also write the file by hand, as below.
+
+## The printed sheet
+
+The site also makes a **curling score card** as a PDF (form ST-CU1: black only, one portrait page on Letter or A4), from
+the same `sheet.yml` as the entry page, so the paper and the page have the same boxes in the same order. There is one
+for each game of each game day from today on, with the date, time, sheet and rinks printed in, and a blank one.
+
+From the top: the game's details and the two rinks, with lines for the scorekeeper and whoever checks the card; a
+tick box for the hammer in end 1; the card itself, one line per rink: a box per end (as many ends as the league
+plays), two extra-end boxes and the Total, with room for a pen (boxes about 10 mm high and 11 mm wide or more); **Shook hands** and **Time
+called**; a lineup table of four numbered rows for each rink (player, position, spare for), left off when
+`rules.lineups` is `none`; eight ruled **Notes** lines (for the game file's `notes`, which the entry page has no box
+for: add them to the file by hand); and a short how-to. Lineups are never printed in: the row is the
+throwing order, which can change from game to game. A forfeit needs no card.
+
+Fill it in with a dark pen. Write 0 for the rink that did not score in an end, and `X` in both rows for an end not
+played. If a game runs to a third extra end, write it beside the two boxes and add it by hand on the entry page.
 
 ## The game file
 

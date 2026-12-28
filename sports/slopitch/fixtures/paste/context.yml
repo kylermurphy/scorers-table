@@ -1,0 +1,17 @@
+# Made-up teams, players and games for the paste fixtures.
+options: {batting: optional, team_hits: kept, team_errors: none}
+teams:
+  - {id: sluggers, name: Sluggers, code: SLU}
+  - {id: mudcats, name: Mudcats, code: MUD}
+players:
+  - {id: gary-t, name: Gary T., team: sluggers, number: "3"}
+  - {id: linda-m, name: Linda M., team: sluggers, number: "11"}
+  - {id: ron-b, name: Ron B., team: sluggers, number: "14"}
+  - {id: norm-w, name: Norm W., team: mudcats, number: "7"}
+  - {id: sheila-r, name: Sheila R., team: mudcats, number: "9"}
+  - {id: chris-b, name: Chris B., team: mudcats, number: "4"}
+  - {id: chris-b-2, name: Chris B., team: null, number: "21", sub: true}
+  - {id: jo-k, name: Jo K., team: null, number: "8", sub: true}
+schedule:
+  - {game_id: 2027-06-16-1, date: 2027-06-16, home: sluggers, away: mudcats, type: regular}
+  - {game_id: 2027-06-23-1, date: 2027-06-23, home: sluggers, away: mudcats, type: regular}

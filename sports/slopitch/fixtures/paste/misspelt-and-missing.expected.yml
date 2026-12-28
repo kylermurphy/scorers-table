@@ -1,0 +1,26 @@
+matches:
+  - {at: sheet.batting.home.0.player, player: gary-t, status: check}
+  - {at: sheet.batting.home.1.player, player: linda-m, status: check}
+  - {at: sheet.batting.away.0.player, player: norm-w, status: check}
+  - {at: sheet.batting.away.1.player, player: sheila-r, status: check}
+flags: [sheet.batting.away.0.player, sheet.batting.away.1.player, sheet.batting.home.0.player,
+        sheet.batting.home.1.player]
+file:
+  game_id: 2027-06-23-1
+  status: draft
+  home: sluggers
+  away: mudcats
+  sheet:
+    runs:
+      away: [0, 0, 1, 0, 0, 0, 0]
+      home: [0, 2, 0, 0, 0, 0, X]
+    totals:
+      away: {r: 1}
+      home: {r: 2}
+    batting:
+      away:
+        - {player: norm-w}
+        - {player: sheila-r}
+      home:
+        - {player: gary-t}
+        - {player: linda-m}

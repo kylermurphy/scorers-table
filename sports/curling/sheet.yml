@@ -1,0 +1,85 @@
+# sports/curling/sheet.yml: the curling score card, box by box (the README's "The boxes", as data). The entry page
+# draws it, the PDF stage will print it (docs/stage-7-spec.md, section 2). Whether a value is right is rules.py's (and
+# rules.js's) business, not this file's.
+form: {code: ST-CU1, title: Curling score card}
+blocks: [hammer, ends, extra, conceded, time_called, final, lineups]
+# The printed card's ruled Notes lines: for the game file's `notes`, not a box of the sheet.
+print: {notes: 8}
+# The order of the sections is the order of the keys in a saved file (the README's).
+sections:
+  - id: hammer
+    kind: field
+    path: hammer
+    label: Hammer in end 1
+    help: "The rink that threw the last stone of the first end (the LSFE box on the card)."
+    print: {help: "Tick the rink that threw the last stone of the first end (LSFE: last stone, first end)."}
+    box: {input: side}
+  - id: ends
+    kind: boxes
+    path: ends
+    label: Ends
+    short: End
+    help: "The points each rink scored in each end: 0 if nobody did, X for an end not played."
+    count: {option: ends}
+    print: {scale: 2, help: "Each rink's points in each end. The rink that did not score gets 0; a blank end is 0 for both."}
+    box:
+      input: count
+      allow: [X]
+      max: 8
+      size: 2
+      print: {help: "An end not played: write X in both rows."}
+  - id: extra
+    kind: boxes
+    path: extra
+    label: Extra ends
+    short: Extra end
+    help: "Only when the game was level after the last end: one box per rink for each extra end."
+    count: 1
+    more: true
+    print: {join: ends, help: "Only for a game still level after the last end: one box for each rink for each extra end."}
+    box: {input: count, max: 8, size: 2}
+  - id: conceded
+    kind: field
+    path: conceded
+    label: Shook hands
+    help: "The rink that conceded, if one did. Write X in the ends not played."
+    print: {help: "If the rinks shook hands early, tick the rink that conceded."}
+    box: {input: side}
+  - id: time_called
+    kind: field
+    path: time_called
+    label: Time called
+    help: "Tick if ice time ran out. Write X in the ends not played."
+    print: {help: "Tick if ice time ran out before the last end."}
+    box: {input: tick}
+  - id: final
+    kind: field
+    sides: true
+    path: final
+    label: Total
+    help: "The Total box, as written."
+    print: {join: ends, help: "Add up each rink's ends and extra ends."}
+    box: {input: count, size: 3}
+  - id: lineups
+    kind: rows
+    path: lineups
+    label: Lineups
+    help: "In throwing order, lead first. A spare who is not on the list: Someone else, then their name."
+    when: {lineups: [recorded]}
+    count: 4
+    style: flow
+    add: Add a player
+    print: {scale: 2, numbered: true, help: "Each rink in throwing order, lead first. Write names as First L. (like Pat S.)."}
+    columns:
+      - {key: player, input: player, write_in: name, label: Player, size: 12}
+      - key: position
+        input: choice
+        values: [lead, second, vice, skip]
+        label: Position
+        short: Pos
+        print: {label: Position, help: "Position: write lead, second, vice (third) or skip."}
+      - key: spare_for
+        input: player
+        label: Spare for
+        size: 12
+        print: {help: "Spare for: beside a spare's name, the regular player they replaced."}

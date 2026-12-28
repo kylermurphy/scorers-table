@@ -1,0 +1,35 @@
+# A name alone, with no jersey numbers, is matched but marked to check.
+matches:
+  - {at: sheet.lineups.home.0.player, player: carol-d, status: check}
+  - {at: sheet.lineups.home.1.player, player: ken-w, status: check}
+  - {at: sheet.lineups.home.2.player, player: linda-f, status: check}
+  - {at: sheet.lineups.home.3.player, player: doug-h, status: check}
+  - {at: sheet.lineups.away.0.player, player: pat-o, status: check}
+  - {at: sheet.lineups.away.1.player, player: ron-m, status: check}
+  - {at: sheet.lineups.away.2.player, player: joanne-t, status: check}
+  - {at: sheet.lineups.away.3.player, player: wayne-b, status: check}
+  - {at: sheet.lineups.away.1.spare_for, player: brian-s, status: check}
+flags: [sheet.lineups.home.0.player, sheet.lineups.home.1.player, sheet.lineups.home.2.player, sheet.lineups.home.3.player, sheet.lineups.away.0.player, sheet.lineups.away.1.player, sheet.lineups.away.2.player, sheet.lineups.away.3.player, sheet.lineups.away.1.spare_for]
+file:
+  game_id: 2026-12-08-1
+  status: draft
+  home: aa
+  away: bb
+  sheet:
+    hammer: home
+    ends:
+      home: [2, 0, 1, 0, 3, 1, X, X]
+      away: [0, 1, 0, 2, 0, 0, X, X]
+    conceded: away
+    final: {home: 7, away: 3}
+    lineups:
+      home:
+        - {player: carol-d, position: lead}
+        - {player: ken-w, position: second}
+        - {player: linda-f, position: vice}
+        - {player: doug-h, position: skip}
+      away:
+        - {player: pat-o, position: lead}
+        - {player: ron-m, position: second, spare_for: brian-s}
+        - {player: joanne-t, position: vice}
+        - {player: wayne-b, position: skip}

@@ -11,8 +11,8 @@ name: Build and deploy
 #     workflow wakes every hour and the `gate` job lets only the hour named by `nightly_hour` in league.yml
 #     (on the league's `timezone` clock, default 3 AM) go on to build. The other 23 wake-ups stop after a few
 #     seconds.
-#   * The nightly run skips the tests, the colour contrast and fallback checks, the Chromium install and the
-#     sideways-scroll check (that code was checked when it was pushed). It still checks the data, builds,
+#   * The nightly run skips the tests (Python and JavaScript), the colour contrast and fallback checks, the Chromium
+#     install and the sideways-scroll check (that code was checked when it was pushed). It still checks the data, builds,
 #     checks links and publishes. Each of those steps says `if: github.event_name != 'schedule'`; pull
 #     requests, pushes and "Run workflow" run all of them.
 #   * The tests include the browser tests (Playwright with Chromium: the landing page's nested looks and the
@@ -24,7 +24,7 @@ name: Build and deploy
 # "GitHub Actions") before the first run on main, or the "Set up Pages" step fails.
 #
 # Actions are pinned to the major version tag (v4, v5...), all of which exist. GitHub moves a major tag
-# forward for compatible fixes. Only the actions published by GitHub itself are used, plus ruby/setup-ruby
+# forward for compatible fixes. Only the actions published by GitHub itself (setup-node among them) are used, plus ruby/setup-ruby
 # (the Ruby community's standard action); nothing else third-party.
 
 on:
@@ -116,6 +116,18 @@ jobs:
         if: github.event_name != 'schedule'
         run: python -m playwright install --with-deps chromium
 
+      # 2a. The entry page's JavaScript (stage 7): its core and every sport's rules.js against the same shared fixtures
+      #     as the Python (tests/js/). Node's own test runner, no packages to install; a few seconds. Node 24 is the
+      #     long-term-support line until April 2028; the code also runs on Node 22.
+      - uses: actions/setup-node@v4
+        if: github.event_name != 'schedule'
+        with:
+          node-version: "24"
+
+      - name: Run the JavaScript tests
+        if: github.event_name != 'schedule'
+        run: node --test "tests/js/*.test.mjs"
+
       # 2. Every test, the Jekyll smoke test, the design-system parity test and the Chromium tests included. With
       #    CI set (GitHub sets it), a missing Ruby, Playwright or browser fails the run instead of skipping tests.
       - name: Run tests
@@ -160,6 +172,13 @@ jobs:
       - name: Build the data
         run: python scripts/build.py --annotations --site-url "$SITE_ORIGIN$BASE_PATH"
 
+      # 5b. The printable score sheets (score-sheets/: a PDF for each game day from today on, and a blank one), drawn
+      #     from what step 5 wrote. On every run, nightly ones too, as "from today on" moves. Before Jekyll, which
+      #     publishes the folder; the Schedule page links only the files that exist. Removes the folder when
+      #     league.yml says `score_sheets: false` (or the root is the landing page).
+      - name: Make the score sheets
+        run: python scripts/make_sheets.py --time
+
       # 6. Build the site. Jekyll takes `baseurl` on the command line, `url` from a file made here.
       #    _config.landing.yml (step 5) comes before it: with `landing_page: true` it makes the root the landing
       #    page and 404.html and leaves the league's own pages out; with the switch off it changes nothing.
@@ -188,6 +207,13 @@ jobs:
       - name: Check the demos for sideways scroll
         if: github.event_name != 'schedule'
         run: python scripts/sweep_layouts.py --built _site --checks overflow,requests --widths 360
+
+      # The score sheet entry page of each demo (/<sport>/enter/) in Chromium: open a game, type, see a problem on its
+      # box, paste a clean chat answer, the save panel, 360 and 390 px in both themes, JavaScript off. A sport whose
+      # sheet.yml is not written yet is skipped. Skipped at night with the Chromium install it needs.
+      - name: Check the entry pages
+        if: github.event_name != 'schedule'
+        run: python scripts/check_entry.py
 
       # 9. Main only: hand the built site to the deploy job.
       - name: Upload the site

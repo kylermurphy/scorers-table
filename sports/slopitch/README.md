@@ -9,6 +9,7 @@ This page is for whoever types the game files. How the files fit into a season i
 `sheet:` part. The checks live in `rules.py`; `fixtures/` holds one game for every check below, and the JavaScript copy
 of the rules (for the entry page, stage 7) is tested against the same files.
 
+- [Entering a game](#entering-a-game)
 - [The game file](#the-game-file)
 - [The boxes](#the-boxes)
 - [How the numbers come from it](#how-the-numbers-come-from-it)
@@ -30,6 +31,42 @@ AB (at-bats), R (runs), H (hits), RBI (runs batted in), HR (home runs) and BB (w
 here, AVG (batting average) is H / AB, written `.333`, and OBP (on-base percentage) is (H + BB) / (AB + BB). A
 **diamond** is one field and a **week** is one game day; both live in `schedule.csv` (`date`, `time`, `surface`), not in
 the game file.
+
+## Entering a game
+
+The entry page at `/enter/` (not linked from the site: bookmark it) draws this sheet box by box and checks it as you
+type. It shows the visitors first, as the site does. Pick the game, then copy the scorebook in this order:
+
+1. **Batted first**: only after a coin toss, tap the home team if it batted first. Otherwise leave it empty.
+2. **Runs by inning**: one box per inning played, `X` for a bottom half not needed. Add a box for an extra inning.
+3. **R H E boxes**, as written (H and E only when your league keeps them).
+4. **Called game**: only for a game shorter than the full innings, why it stopped.
+5. **Batting order**: each team's rows top to bottom, a substitute or spare on their own row, with a line (AB R H RBI
+   HR BB) when your league keeps lines. A spare not in the player list: choose **Someone else…** and type their name as
+   written (a draft only, until they are added to `players.yml`).
+
+Fix or flag every error the page shows. Save as a draft whenever you like; save as final once nothing is wrong and
+`checked_by` is filled in. A forfeit has no sheet: use the Forfeit button.
+
+**From a photo, with a chat assistant.** Press **Copy the prompt**, attach close-up photos of the line score and both
+batting pages, send, and paste the whole answer back into the page. It opens as a draft with the boxes to check
+flagged. Check them against the paper before you save it as final. The prompt is `prompt.md`; it holds nothing about
+your league.
+
+You can also write the file by hand, as below.
+
+## The printed sheet
+
+The build also makes a PDF of this sheet (form `ST-SP1`, `docs/score-sheets-spec.md`): **one landscape page**, black
+only, on Letter or A4, one for each game and a blank. It is laid out like a scorebook page: the header with the visitors
+on the left; the line score (runs by inning with 3 boxes for extra innings, then R and, when kept, H and E, on the
+same lines) with "Batted first" (tick a team only after a coin toss) and "Called game" (circle why) beside it; and the
+two batting orders side by side, 15 numbered rows each, visitors first. The batting columns follow `rules.batting` (`order`: names only; `optional`, `every_game`: AB R H
+RBI HR BB; `none`: no batting tables). Names are not printed in: the row is the batting order, which changes each
+game. A team with more than 15 batters writes the rest under the table; the entry page takes 30. The scorekeeper writes
+`X` for a bottom half not played and circles an inning that reached the run limit. The how-to prints the league's
+`rules.run_limit` ("A half-inning stops at 5 runs"; `[placeholder]` until the league sets it; no such line when it is
+0) and says which of R, H and E the line has. The words and places are the `print` keys of `sheet.yml`.
 
 ## The game file
 
@@ -227,10 +264,10 @@ sheet:
   runs:                       # 22-4 after five innings: the mercy rule
     away: [3, 5, 5, 4, 5]
     home: [0, 1, 0, 2, 1]
-  called: mercy               # mercy, time, weather, darkness or other
   totals:
     away: {r: 22, h: 24}
     home: {r: 4, h: 6}
+  called: mercy               # mercy, time, weather, darkness or other
   batting: ...                # the batting order as usual
 ```
 

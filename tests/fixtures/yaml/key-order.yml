@@ -1,0 +1,6 @@
+# Number-like keys keep the order they were written in (a JavaScript object would put 2 before 10).
+running: {10: 4, 2: 23, x: 1, 1: 7, -3: a, "5": quoted, 007: bond}
+nested:
+  b: 1
+  a: {z: 1, 3: 2, y: 3}
+  20: last

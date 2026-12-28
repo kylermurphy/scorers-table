@@ -1,0 +1,374 @@
+{
+  "value": {
+    "map": [
+      [
+        {
+          "str": "jersey_zero"
+        },
+        {
+          "int": 0
+        }
+      ],
+      [
+        {
+          "str": "jersey_double_zero"
+        },
+        {
+          "str": "00"
+        }
+      ],
+      [
+        {
+          "str": "bond"
+        },
+        {
+          "str": "007"
+        }
+      ],
+      [
+        {
+          "str": "quoted"
+        },
+        {
+          "str": "00"
+        }
+      ],
+      [
+        {
+          "str": "single"
+        },
+        {
+          "str": "7"
+        }
+      ],
+      [
+        {
+          "str": "negative"
+        },
+        {
+          "int": -5
+        }
+      ],
+      [
+        {
+          "str": "plus"
+        },
+        {
+          "int": 5
+        }
+      ],
+      [
+        {
+          "str": "minus_zero"
+        },
+        {
+          "int": 0
+        }
+      ],
+      [
+        {
+          "str": "float"
+        },
+        {
+          "float": "1.5"
+        }
+      ],
+      [
+        {
+          "str": "float_point"
+        },
+        {
+          "float": "1.0"
+        }
+      ],
+      [
+        {
+          "str": "float_lead"
+        },
+        {
+          "float": "0.5"
+        }
+      ],
+      [
+        {
+          "str": "float_exp"
+        },
+        {
+          "float": "1000.0"
+        }
+      ],
+      [
+        {
+          "str": "float_minus_zero"
+        },
+        {
+          "float": "-0.0"
+        }
+      ],
+      [
+        {
+          "str": "float_whole"
+        },
+        {
+          "float": "9.0"
+        }
+      ],
+      [
+        {
+          "str": "float_big"
+        },
+        {
+          "float": "1.2345678901234568e+16"
+        }
+      ],
+      [
+        {
+          "str": "float_small"
+        },
+        {
+          "float": "1e-05"
+        }
+      ],
+      [
+        {
+          "str": "not_float_exp"
+        },
+        {
+          "str": "1e5"
+        }
+      ],
+      [
+        {
+          "str": "hex"
+        },
+        {
+          "str": "0x1F"
+        }
+      ],
+      [
+        {
+          "str": "octal"
+        },
+        {
+          "str": "0o17"
+        }
+      ],
+      [
+        {
+          "str": "underscore"
+        },
+        {
+          "str": "1_000"
+        }
+      ],
+      [
+        {
+          "str": "time"
+        },
+        {
+          "str": "12:34"
+        }
+      ],
+      [
+        {
+          "str": "time_long"
+        },
+        {
+          "str": "1:02:03"
+        }
+      ],
+      [
+        {
+          "str": "date"
+        },
+        {
+          "str": "2026-11-05"
+        }
+      ],
+      [
+        {
+          "str": "datetime"
+        },
+        {
+          "str": "2026-11-05T19:00:00"
+        }
+      ],
+      [
+        {
+          "str": "yes"
+        },
+        {
+          "str": "yes"
+        }
+      ],
+      [
+        {
+          "str": "no"
+        },
+        {
+          "str": "no"
+        }
+      ],
+      [
+        {
+          "str": "on"
+        },
+        {
+          "str": "on"
+        }
+      ],
+      [
+        {
+          "str": "off"
+        },
+        {
+          "str": "off"
+        }
+      ],
+      [
+        {
+          "str": "y"
+        },
+        {
+          "str": "y"
+        }
+      ],
+      [
+        {
+          "str": "team_code"
+        },
+        {
+          "str": "NO"
+        }
+      ],
+      [
+        {
+          "str": "true_lower"
+        },
+        {
+          "bool": true
+        }
+      ],
+      [
+        {
+          "str": "true_title"
+        },
+        {
+          "bool": true
+        }
+      ],
+      [
+        {
+          "str": "true_upper"
+        },
+        {
+          "bool": true
+        }
+      ],
+      [
+        {
+          "str": "false_lower"
+        },
+        {
+          "bool": false
+        }
+      ],
+      [
+        {
+          "str": "tRUE"
+        },
+        {
+          "str": "tRUE"
+        }
+      ],
+      [
+        {
+          "str": "tilde"
+        },
+        {
+          "null": true
+        }
+      ],
+      [
+        {
+          "str": "null_word"
+        },
+        {
+          "null": true
+        }
+      ],
+      [
+        {
+          "str": "null_title"
+        },
+        {
+          "null": true
+        }
+      ],
+      [
+        {
+          "str": "empty"
+        },
+        {
+          "null": true
+        }
+      ],
+      [
+        {
+          "str": "inf"
+        },
+        {
+          "str": ".inf"
+        }
+      ],
+      [
+        {
+          "str": "nan"
+        },
+        {
+          "str": ".NaN"
+        }
+      ],
+      [
+        {
+          "str": "equals"
+        },
+        {
+          "str": "="
+        }
+      ],
+      [
+        {
+          "str": "dash"
+        },
+        {
+          "str": "-"
+        }
+      ],
+      [
+        {
+          "str": "colon_text"
+        },
+        {
+          "str": "a: b"
+        }
+      ],
+      [
+        {
+          "str": "version"
+        },
+        {
+          "str": "1.2.3"
+        }
+      ],
+      [
+        {
+          "str": "id"
+        },
+        {
+          "str": "2026-11-05-1"
+        }
+      ]
+    ]
+  }
+}

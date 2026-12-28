@@ -1,0 +1,15 @@
+{
+  "problems": [
+    {
+      "level": "warning",
+      "at": "periods.home.1",
+      "message": "is empty. Fill in the points for half 2."
+    },
+    {
+      "level": "warning",
+      "at": "final",
+      "message": "is empty. Fill in the Final box, for home and away."
+    }
+  ],
+  "reading": null
+}

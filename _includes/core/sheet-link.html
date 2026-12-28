@@ -1,0 +1,11 @@
+{%- comment -%}
+  core/sheet-link.html: a button (put it inside an .st-list) to one printable score sheet (score-sheets/<name>.pdf, written by
+  scripts/make_sheets.py). Prints nothing when the file does not exist, so there is never a dead link (a league with
+  `score_sheets: false`, a local preview without reportlab).
+  Params: name (a date, or "blank"), label.
+{%- endcomment -%}
+{%- assign _shl_path = include.name | prepend: "/score-sheets/" | append: ".pdf" -%}
+{%- assign _shl = site.static_files | where: "path", _shl_path -%}
+{%- if _shl.size > 0 %}
+<a class="st-button st-button--quiet" href="{{ _shl_path | relative_url }}">{{ include.label }}</a>
+{%- endif -%}

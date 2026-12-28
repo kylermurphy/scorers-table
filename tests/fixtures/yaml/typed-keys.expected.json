@@ -1,0 +1,46 @@
+{
+  "value": {
+    "map": [
+      [
+        {
+          "int": 2
+        },
+        {
+          "str": "int key"
+        }
+      ],
+      [
+        {
+          "str": "3"
+        },
+        {
+          "str": "text key"
+        }
+      ],
+      [
+        {
+          "float": "1.5"
+        },
+        {
+          "str": "float key"
+        }
+      ],
+      [
+        {
+          "bool": true
+        },
+        {
+          "str": "bool key"
+        }
+      ],
+      [
+        {
+          "null": true
+        },
+        {
+          "str": "null key"
+        }
+      ]
+    ]
+  }
+}

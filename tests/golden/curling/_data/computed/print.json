@@ -1,0 +1,529 @@
+{
+  "format": 1,
+  "paper": "letter",
+  "form": {
+    "code": "ST-CU1",
+    "title": "Curling score card"
+  },
+  "fingerprint": "64d814",
+  "league": {
+    "name": "Pine Lake Curling Club",
+    "code": "PLCC"
+  },
+  "sport": {
+    "id": "curling",
+    "name": "Curling"
+  },
+  "words": {
+    "surface": "Sheet",
+    "visitors": "Visitors",
+    "home": "Home"
+  },
+  "sides_order": [
+    "home",
+    "away"
+  ],
+  "matchup": "vs",
+  "season": {
+    "id": "sample-2026-27",
+    "label": "2026–27",
+    "today": "2026-11-20"
+  },
+  "sheet": {
+    "form": {
+      "code": "ST-CU1",
+      "title": "Curling score card"
+    },
+    "blocks": [
+      "hammer",
+      "ends",
+      "extra",
+      "conceded",
+      "time_called",
+      "final",
+      "lineups"
+    ],
+    "sections": [
+      {
+        "id": "hammer",
+        "kind": "field",
+        "path": "hammer",
+        "label": "Hammer in end 1",
+        "help": "The rink that threw the last stone of the first end (the LSFE box on the card).",
+        "box": {
+          "input": "side",
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Hammer in end 1",
+          "help": "Tick the rink that threw the last stone of the first end (LSFE: last stone, first end).",
+          "scale": 1
+        }
+      },
+      {
+        "id": "ends",
+        "kind": "boxes",
+        "path": "ends.{side}",
+        "label": "Ends",
+        "short": "End",
+        "help": "The points each rink scored in each end: 0 if nobody did, X for an end not played.",
+        "count": 8,
+        "box": {
+          "input": "count",
+          "allow": [
+            "X"
+          ],
+          "max": 8,
+          "size": 2,
+          "print": {
+            "label": null,
+            "help": "An end not played: write X in both rows."
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Ends",
+          "help": "Each rink's points in each end. The rink that did not score gets 0; a blank end is 0 for both.",
+          "scale": 2,
+          "join": null,
+          "extra": 0
+        }
+      },
+      {
+        "id": "extra",
+        "kind": "boxes",
+        "path": "extra.{side}",
+        "label": "Extra ends",
+        "short": "Extra end",
+        "help": "Only when the game was level after the last end: one box per rink for each extra end.",
+        "count": 1,
+        "more": true,
+        "box": {
+          "input": "count",
+          "max": 8,
+          "size": 2,
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Extra ends",
+          "help": "Only for a game still level after the last end: one box for each rink for each extra end.",
+          "scale": 1,
+          "join": "ends",
+          "extra": 1
+        }
+      },
+      {
+        "id": "conceded",
+        "kind": "field",
+        "path": "conceded",
+        "label": "Shook hands",
+        "help": "The rink that conceded, if one did. Write X in the ends not played.",
+        "box": {
+          "input": "side",
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Shook hands",
+          "help": "If the rinks shook hands early, tick the rink that conceded.",
+          "scale": 1
+        }
+      },
+      {
+        "id": "time_called",
+        "kind": "field",
+        "path": "time_called",
+        "label": "Time called",
+        "help": "Tick if ice time ran out. Write X in the ends not played.",
+        "box": {
+          "input": "tick",
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Time called",
+          "help": "Tick if ice time ran out before the last end.",
+          "scale": 1
+        }
+      },
+      {
+        "id": "final",
+        "kind": "field",
+        "sides": true,
+        "path": "final.{side}",
+        "label": "Total",
+        "help": "The Total box, as written.",
+        "box": {
+          "input": "count",
+          "size": 3,
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Total",
+          "help": "Add up each rink's ends and extra ends.",
+          "scale": 1,
+          "join": "ends"
+        }
+      },
+      {
+        "id": "lineups",
+        "kind": "rows",
+        "path": "lineups.{side}",
+        "label": "Lineups",
+        "help": "In throwing order, lead first. A spare who is not on the list: Someone else, then their name.",
+        "count": 4,
+        "style": "flow",
+        "add": "Add a player",
+        "columns": [
+          {
+            "key": "player",
+            "input": "player",
+            "write_in": "name",
+            "label": "Player",
+            "size": 12,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "position",
+            "input": "choice",
+            "values": [
+              "lead",
+              "second",
+              "vice",
+              "skip"
+            ],
+            "label": "Position",
+            "short": "Pos",
+            "print": {
+              "label": "Position",
+              "help": "Position: write lead, second, vice (third) or skip."
+            }
+          },
+          {
+            "key": "spare_for",
+            "input": "player",
+            "label": "Spare for",
+            "size": 12,
+            "print": {
+              "label": null,
+              "help": "Spare for: beside a spare's name, the regular player they replaced."
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Lineups",
+          "help": "Each rink in throwing order, lead first. Write names as First L. (like Pat S.).",
+          "scale": 2,
+          "rows": 4,
+          "numbered": true,
+          "prefill": null
+        }
+      }
+    ],
+    "print": {
+      "orient": "portrait",
+      "pages": 1,
+      "how_to": null,
+      "notes": 8
+    }
+  },
+  "blank": {
+    "file": "blank.pdf"
+  },
+  "days": [
+    {
+      "date": "2026-11-26",
+      "file": "2026-11-26.pdf",
+      "games": [
+        {
+          "game_id": "2026-11-26-1",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "A",
+          "type": "Regular",
+          "away": {
+            "id": "takeouts",
+            "name": "Takeouts",
+            "code": "TO"
+          },
+          "home": {
+            "id": "button-pushers",
+            "name": "Button Pushers",
+            "code": "BP"
+          }
+        },
+        {
+          "game_id": "2026-11-26-2",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "B",
+          "type": "Regular",
+          "away": {
+            "id": "stone-cold",
+            "name": "Stone Cold",
+            "code": "SC"
+          },
+          "home": {
+            "id": "free-guards",
+            "name": "Free Guards",
+            "code": "FG"
+          }
+        },
+        {
+          "game_id": "2026-11-26-3",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "8:45 PM",
+          "venue": "[Venue]",
+          "surface": "C",
+          "type": "Regular",
+          "away": {
+            "id": "hog-liners",
+            "name": "Hog Liners",
+            "code": "HL"
+          },
+          "home": {
+            "id": "hurry-hard",
+            "name": "Hurry Hard",
+            "code": "HH"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "file": "2026-12-03.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-03-1",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "A",
+          "type": "Regular",
+          "away": {
+            "id": "button-pushers",
+            "name": "Button Pushers",
+            "code": "BP"
+          },
+          "home": {
+            "id": "free-guards",
+            "name": "Free Guards",
+            "code": "FG"
+          }
+        },
+        {
+          "game_id": "2026-12-03-2",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "B",
+          "type": "Regular",
+          "away": {
+            "id": "hog-liners",
+            "name": "Hog Liners",
+            "code": "HL"
+          },
+          "home": {
+            "id": "takeouts",
+            "name": "Takeouts",
+            "code": "TO"
+          }
+        },
+        {
+          "game_id": "2026-12-03-3",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "8:45 PM",
+          "venue": "[Venue]",
+          "surface": "C",
+          "type": "Regular",
+          "away": {
+            "id": "stone-cold",
+            "name": "Stone Cold",
+            "code": "SC"
+          },
+          "home": {
+            "id": "hurry-hard",
+            "name": "Hurry Hard",
+            "code": "HH"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "file": "2026-12-10.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-10-1",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "A",
+          "type": "Regular",
+          "away": {
+            "id": "hog-liners",
+            "name": "Hog Liners",
+            "code": "HL"
+          },
+          "home": {
+            "id": "button-pushers",
+            "name": "Button Pushers",
+            "code": "BP"
+          }
+        },
+        {
+          "game_id": "2026-12-10-2",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "B",
+          "type": "Regular",
+          "away": {
+            "id": "free-guards",
+            "name": "Free Guards",
+            "code": "FG"
+          },
+          "home": {
+            "id": "hurry-hard",
+            "name": "Hurry Hard",
+            "code": "HH"
+          }
+        },
+        {
+          "game_id": "2026-12-10-3",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "8:45 PM",
+          "venue": "[Venue]",
+          "surface": "C",
+          "type": "Regular",
+          "away": {
+            "id": "stone-cold",
+            "name": "Stone Cold",
+            "code": "SC"
+          },
+          "home": {
+            "id": "takeouts",
+            "name": "Takeouts",
+            "code": "TO"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "file": "2026-12-17.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-1",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "A",
+          "type": "Regular",
+          "away": {
+            "id": "button-pushers",
+            "name": "Button Pushers",
+            "code": "BP"
+          },
+          "home": {
+            "id": "hurry-hard",
+            "name": "Hurry Hard",
+            "code": "HH"
+          }
+        },
+        {
+          "game_id": "2026-12-17-2",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "B",
+          "type": "Regular",
+          "away": {
+            "id": "stone-cold",
+            "name": "Stone Cold",
+            "code": "SC"
+          },
+          "home": {
+            "id": "hog-liners",
+            "name": "Hog Liners",
+            "code": "HL"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "file": "2026-12-22.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-3",
+          "date": "2026-12-22",
+          "date_label": "Tue Dec 22, 2026",
+          "time": "8:45 PM",
+          "venue": "[Venue]",
+          "surface": "C",
+          "type": "Regular",
+          "away": {
+            "id": "free-guards",
+            "name": "Free Guards",
+            "code": "FG"
+          },
+          "home": {
+            "id": "takeouts",
+            "name": "Takeouts",
+            "code": "TO"
+          }
+        }
+      ]
+    }
+  ]
+}

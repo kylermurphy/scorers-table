@@ -404,3 +404,37 @@ None of these breaks a page. Details: [`docs/qa/layouts.md`](qa/layouts.md).
 6. **Team, player and archive pages are checked by machine in every cell, but by eye only in three** (Hockey ×
    Scoreboard, Slo-pitch × Classic, Curling × Basketball, in the final review): the sweep screenshots only Home,
    Schedule, Stats and a game.
+
+## 11. Stage 7, the entry page: left open
+
+For the person using the page: [`entry.md`](entry.md).
+
+1. **Chat assistants are not tried yet** on this template's sheets or prompts. The page names ChatGPT and Claude; the
+   spec asked the docs to say which were tried. Someone needs to try a real sheet of each sport. Chat assistants
+   misread sheets, which is why a pasted answer is always a draft.
+2. **Drafts without `github:`, or in a private repository**, are not copied onto the site (they are unchecked and
+   may name someone not yet in `players.yml`), so the page says to download one from GitHub and choose the file.
+   Finished games open by `?game=<id>` from the site's own copy (`enter/data/files/games/`), which leaves out who kept
+   and checked the sheet. The demos copy their drafts too.
+3. **The running score is a long scroll** on a phone (basketball, 50 boxes a block, for each team).
+4. **Choosing a player does not fill in the jersey number.**
+5. **Printable score sheets** from the same `sheet.yml` are built (section 12). A second paper form for a league that
+   keeps its own sheet is not.
+
+
+## 12. Printable score sheets: left open
+
+For printing them: [`entry.md`](entry.md#print-a-score-sheet). The decisions:
+[`score-sheets-spec.md`](score-sheets-spec.md), section 7.
+
+1. **Not yet printed and filled in with a real pen.** The pages have been read on screen and checked by machine only.
+   Print each sport's sheet on an office printer (both sides for basketball and hockey), fill it in, and check that
+   every box has room and page 2 comes out the right way up.
+2. **Fewer lines on paper than the file takes:** basketball 12 players a team (file 15) and 3 Notes lines (file 20);
+   hockey 19 goals and 19 penalties (file 40 each) and 20 roster rows (file 25); slo-pitch 15 batters a team (file 30).
+   The rest is written in a margin and typed in as usual.
+3. **Curling's Notes lines have no box on the entry page:** a note is added to the game file's `notes:` by hand.
+4. **No photo reader.** The corner squares and `geometry.json` are there for one; nothing reads them. The chat prompts
+   have not been tried on a filled-in printed sheet.
+5. **No second paper form** for a league that keeps its own sheet, and no officials', signature, timeout or team-foul
+   boxes (only what the game file holds).

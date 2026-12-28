@@ -1,0 +1,5 @@
+# A league with three halves.
+fixture: {folder: games, game_type: regular, options: {periods: 3}}
+sheet:
+  periods: {home: [1, 2, 3], away: [0, 0, 0]}
+  final: {home: 6, away: 0}

@@ -961,6 +961,30 @@ def build_pairs() -> list:
         _pair("muted", "surface", "text", "muted/sport-card", plain="a sport card's one-line description",
               why="parts-shell.css .st-sport-card__blurb (muted on the card's surface)"),
     ]
+    # the entry page (parts-entry.css, stage 7): boxes, circles and tally boxes, the side switch, problems, flags.
+    # Errors and warnings also carry an icon and a word, never colour alone; these pairs make each mark visible.
+    P += [
+        _pair("text", "surface", "text", "text/entry-box", plain="text typed in a box",
+              why="parts-entry.css .st-entry-box__input (text on surface)"),
+        _pair("muted", "surface", "ui", "muted/entry-box-edge", plain="the edge of an empty box, circle or tally box",
+              why="parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px)"),
+        _pair("hot", "surface", "ui", "hot/entry-error-edge", plain="the outline of a box with an error",
+              why="parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon"),
+        _pair("accent", "surface", "ui", "accent/entry-warning-edge", plain="the outline of a box with a warning",
+              why="parts-entry.css .st-entry-box.is-warning (2 px dashed accent) and the warning icon"),
+        _pair("surface", ("surface", "text"), "text", "surface/entry-made", plain="the letter in a filled (made) circle",
+              why="parts-entry.css .st-entry-mark.is-on (surface on a text-coloured disc)"),
+        _pair("text", "surface", "ui", "text/entry-slash", plain="a slashed tally box and a missed circle's edge",
+              why="parts-entry.css .st-entry-tick.is-on (a text-coloured slash), .st-entry-mark.is-off border"),
+        _pair("badge-text", ("surface", "badge-bg"), "text", "badge-text/entry-flag", plain="the flag mark on a box",
+              why="parts-entry.css .st-entry-flag, .st-entry-tag--unmatched (badge-text on badge-bg)"),
+        _pair("text", "surface-2", "text", "text/entry-switch", plain="a team name on the side switch",
+              why="parts-entry.css .st-entry-switch__side (text on the surface-2 track)"),
+        _pair("muted", "surface-2", "text", "muted/entry-disabled", plain="a disabled box or button",
+              why="parts-entry.css .st-entry-box.is-disabled, .st-button:disabled (muted on surface-2)"),
+        _pair("hot", ("surface-2", "surface"), "ui", "hot/entry-count", plain="the ring of an error count",
+              why="parts-entry.css .st-entry-count--error (a hot ring on a surface chip)"),
+    ]
     # marks, badges, ranks (parts-scores.css .is-mark, .st-legend__key--mark/--limit; base.css .st-badge)
     P += [
         _pair("mark-text", ("surface", "mark-bg"), "text", "mark-text/mark-bg", not_in=("scoreboard",)),

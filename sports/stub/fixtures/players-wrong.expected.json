@@ -1,0 +1,45 @@
+{
+  "problems": [
+    {
+      "level": "warning",
+      "at": "players.home.1.player",
+      "message": "#3 Tom W. is not on this side's team (otters). If a spare filled in, mark them sub: true in players.yml."
+    },
+    {
+      "level": "error",
+      "at": "players.home.2.player",
+      "message": "'ann-b' is listed twice in this game (also at players.home.0.player)."
+    },
+    {
+      "level": "error",
+      "at": "players.home.3.player",
+      "message": "'nobody' is not a player id in players.yml."
+    },
+    {
+      "level": "error",
+      "at": "players.home.4.player",
+      "message": "7 is not a player id in players.yml."
+    },
+    {
+      "level": "error",
+      "at": "players.home.5.player",
+      "message": "is empty. Fill in the player's id from players.yml."
+    },
+    {
+      "level": "error",
+      "at": "players.home.6",
+      "message": "must be a block like {player: ann-b, pts: 9}."
+    },
+    {
+      "level": "error",
+      "at": "players.home.7.num",
+      "message": "'num' is not a box in a player row. Use 'player' or 'pts'."
+    },
+    {
+      "level": "warning",
+      "at": "players.away",
+      "message": "the players' points add up to 8, but the Final box says 20"
+    }
+  ],
+  "reading": null
+}

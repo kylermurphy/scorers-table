@@ -1,0 +1,15 @@
+game_id: 2026-11-19-1
+home: otters
+away: ravens
+sheet:
+  periods: {home: [10, 10], away: [8, 9]}
+  final: {home: 20, away: 17}
+  players:
+    home:
+      - {name: Anne B., num: 7, pts: 8}
+      - {name: Joe K., pts: 2}
+    away:
+      - {name: Lou D., num: "00"}
+      - {name: Sam P., pts: 4}
+review:
+  - {at: final.away, note: "17 or 11?"}

@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "photo",
+      "message": "'/sheets/x.jpg' must be a path inside the season folder, like sheets/2026-11-05-1.jpg (no leading '/')."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": "Lee M.",
+    "scorekeeper": null,
+    "notes": [],
+    "photo": null,
+    "forfeit": null,
+    "sheet": {}
+  }
+}

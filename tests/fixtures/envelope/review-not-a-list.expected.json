@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "review",
+      "message": "must be a list (one '- item' per line), not 'check the score'."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}

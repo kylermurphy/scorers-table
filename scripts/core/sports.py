@@ -20,7 +20,7 @@ from typing import Any, Callable, Iterable
 from scripts.core.model import LAYOUTS, Problem, SportDef
 from scripts.core.model import STAT_RESERVED as _MODEL_STAT_RESERVED
 from scripts.core.problems import (
-    ID_RE, Checker, InternalError, display_path, join_path, one_of, read_yaml, suggest,
+    ID_RE, Checker, InternalError, call_sport, display_path, join_path, one_of, read_yaml, suggest,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -30,6 +30,9 @@ KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 # The four functions of rules.py and how many positional arguments each takes (spec 3.3).
 RULES_FUNCTIONS = {"check": 2, "read": 2, "present": 2, "derive": 2}
+# Optional functions of rules.py: readable(sheet, ctx, problems) says whether `read` may be called on a sheet whose
+# check gave `problems` (stage 7 spec 3.1; the core's default, below, is "no error").
+RULES_OPTIONAL = {"readable": 3}
 SAMPLE_FUNCTION = ("sheet", 3)
 
 OPTION_TYPES = ("int", "bool", "choice", "text")
@@ -727,10 +730,24 @@ def _check_function(c: Checker, module: ModuleType, name: str, arity: int, args_
 def check_rules_module(module: ModuleType, file: str) -> list[Problem]:
     """rules.py must define check(sheet, ctx), read(sheet, ctx), present(reading, ctx), derive(counts, group)."""
     c = Checker(file)
-    docs = {"check": "sheet, ctx", "read": "sheet, ctx", "present": "reading, ctx", "derive": "counts, group"}
+    docs = {"check": "sheet, ctx", "read": "sheet, ctx", "present": "reading, ctx", "derive": "counts, group",
+            "readable": "sheet, ctx, problems"}
     for name, arity in RULES_FUNCTIONS.items():
         _check_function(c, module, name, arity, docs[name])
+    for name, arity in RULES_OPTIONAL.items():
+        if getattr(module, name, None) is not None:
+            _check_function(c, module, name, arity, docs[name])
     return c.problems
+
+
+def readable(rules: ModuleType, sheet: Any, ctx: Any, problems: list[Problem]) -> bool:
+    """May `read` be called on this sheet, whose `check` gave `problems`? The sport's own `readable(sheet, ctx,
+    problems)` when rules.py has one (a draft may read with some boxes still empty), else the core's answer: when
+    no problem is an error. The fixture tests, the entry page (`core.js`, `readable`) and the build share it."""
+    func = getattr(rules, "readable", None)
+    if func is None:
+        return not any(p.level == "error" for p in problems)
+    return call_sport("readable", func, sheet, ctx, problems)
 
 
 def check_sample_module(module: ModuleType, file: str) -> list[Problem]:

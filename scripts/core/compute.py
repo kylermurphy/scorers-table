@@ -62,6 +62,7 @@ class BuildOutput:
         default_factory=lambda: {"_games": {}, "_players": {}, "_teams": {}, "_archive": {}})
     calendars: dict[str, str] = field(default_factory=dict)        # "league.ics" -> text
     sheets: list[tuple[Path, str]] = field(default_factory=list)   # (photo in data/, file name under sheets/)
+    entry: dict[str, str] | None = None                            # enter/data/: name -> text; None = the page is off
     active: str = ""
     seasons: list[str] = field(default_factory=list)
 

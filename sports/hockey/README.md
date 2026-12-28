@@ -9,6 +9,7 @@ This page is for whoever types the game files. How the files fit into a season i
 the `sheet:` part. The checks live in `rules.py`; `fixtures/` holds one game for every check below, and the
 JavaScript copy of the rules (for the entry page, stage 7) is tested against the same files.
 
+- [Entering a game](#entering-a-game)
 - [The game file](#the-game-file)
 - [The boxes](#the-boxes)
 - [How the numbers come from it](#how-the-numbers-come-from-it)
@@ -28,6 +29,47 @@ the other team is on the **power play** (PP); a goal scored by the short team is
 **goals-against average** (GAA, lower is better), **save percentage** (SV%) and a **shutout** (SHO: no goal against).
 Pages write shutouts **SHO** because **SO** already means shootout. A **pad** is one sheet of ice and a **week** is one
 game night; both live in `schedule.csv` (`date`, `time`, `surface`), not in the game file.
+
+## Entering a game
+
+The entry page at `/enter/` (not linked from the site: bookmark it) draws this sheet box by box and checks it as you
+type. Pick the game, then copy the paper in this order:
+
+1. **Rosters**: each player who dressed and their jersey number, for both teams. A spare who is not in the player
+   list: choose **Someone else…** and type their name as written (a draft only, until they are added to `players.yml`).
+2. **Scoring**: one line per goal, both teams, in the order written: period, time (type `412` for 4:12), team,
+   scorer, assists, and the strength, empty-net and penalty-shot marks when the sheet has them.
+3. **Penalties**, the same way. A bench penalty: press **Bench** beside the number box (it writes `bench`), and give
+   who served it.
+4. **Goalies**: each one who played, with goals against (and shots, if the league records them). With two, tick the
+   one who got the win or loss.
+5. **Shootout**, only if there was one: who shot first, then each shot and whether it scored (**Scored** or **Missed**).
+6. **Score by period**, then OT, SO and Final for each team, as written.
+
+Fix or flag every error the page shows. Save as a draft whenever you like; save as final once nothing is wrong and
+`checked_by` is filled in. A forfeit has no sheet: use the Forfeit button.
+
+**From a photo, with a chat assistant.** Press **Copy the prompt**, attach close-up photos of the rosters, the scoring
+and penalty summaries, the goalies and the score boxes, send, and paste the whole answer back into the page. It opens
+as a draft with the boxes to check flagged. Check them against the paper before you save it as final. The prompt is
+`prompt.md`; it holds nothing about your league.
+
+You can also write the file by hand, as below.
+
+## The printed sheet
+
+The PDF (form ST-HO1, from the Schedule page) is two sides of one landscape sheet: print it double-sided.
+
+* **Page 1, kept during play:** the game's details, **Scoring** (19 goals: period, time as mm:ss, team, scorer, two
+  assists, strength, empty net, penalty shot), **Penalties** (19 lines), each team's **goalies** (number, goals
+  against, shots when the league records them, a tick for the decision), the score on one line per team (each
+  period, then OT, SO and Final), and the how-to lines for the codes, the goalies and the score.
+* **Page 2:** both **rosters** (20 rows a team, regular players printed in: cross off anyone who did not dress; blank rows for spares), who **shot first**
+  and each team's **shootout** shots (5 numbered rows), and the rest of the how-to.
+
+On paper a bench penalty is **B** in the # box with the server's number under "Served by" (the entry page's **Bench**
+button), and a shootout shot is **Y** (scored) or **N** (missed). More goals, penalties or players than the rows:
+write them in the margin; the entry page takes up to 40 goals, 40 penalties and 25 players.
 
 ## The game file
 

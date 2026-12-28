@@ -1,0 +1,6 @@
+```yaml
+home: Otters
+away: Ravens
+sheet:
+  final: {home: 3, away: 1}
+```

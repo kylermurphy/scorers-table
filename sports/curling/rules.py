@@ -1,4 +1,4 @@
-"""The rules of curling (docs/stage-5-curling-spec.md, sections 2-5): check, read, present, derive.
+"""The rules of curling (docs/stage-5-curling-spec.md, sections 2-5): check, read, readable, present, derive.
 
 All four are pure: no I/O, randomness or clock, only the standard library and `scripts.core.model`, so the
 stage 7 JavaScript port can match them line for line. `check` returns every problem, with paths relative to
@@ -29,6 +29,8 @@ keeps it where it was, and a rink that scores without the hammer has stolen the 
 the lineups.
 """
 from __future__ import annotations
+
+from dataclasses import replace
 
 from scripts.core.model import Line, Problem, Reading, Score
 
@@ -482,6 +484,19 @@ def _check_spare_for(out, row, at, side, in_lineup):
     if player is not None and not player.sub and player.team == mine:
         out.warning(sat, f"{player.label} is a regular player of {out.team(side)}, not a spare. Take out spare_for, or mark "
                          "them sub: true in players.yml.")
+
+
+# ------------------------------------------------------------------ readable
+
+def readable(sheet, ctx, problems):
+    """May `read` be called on a sheet `check` gave these problems? No error and, written as a finished file, its
+    only errors are lineup rows with no player id yet (a spare written in by name)."""
+    if any(p.level == "error" for p in problems):
+        return False
+    if ctx.folder == "games":
+        return True
+    final = [p for p in check(sheet, replace(ctx, folder="games")) if p.level == "error"]
+    return all(p.at.startswith("lineups.") and p.at.endswith(".player") for p in final)
 
 
 # ------------------------------------------------------------------ read

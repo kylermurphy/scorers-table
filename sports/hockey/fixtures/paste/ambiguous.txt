@@ -1,0 +1,25 @@
+Two rows were hard: "Chris B." has no number I can see, and the number beside "Len T." looks like 4.
+
+```yaml
+date: 2026-11-12
+home: Rapids
+away: Pines
+sheet:
+  roster:
+    home:
+      - {name: Len T., num: 4}
+      - {name: Gord P., num: 12}
+    away:
+      - {name: Chris B.}
+      - {name: Ray Z., num: 33}
+  goals:
+    - {period: 1, time: "4:12", side: home, num: 12}
+  goalies:
+    home: [{num: 4, ga: 0}]
+    away: [{num: 33, ga: 1}]
+  score:
+    home: {periods: [1, 0, 0], ot: ~, so: ~, final: 1}
+    away: {periods: [0, 0, 0], ot: ~, so: ~, final: 0}
+review:
+  - {at: sheet.roster.home.0.num, note: "4 or 9? Looks like 4"}
+```

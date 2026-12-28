@@ -1,0 +1,16 @@
+Two numbers were hard to read.
+
+```
+date: 2026-11-26
+home: Ravens
+away: Otters
+sheet:
+  periods: {home: [5, 5], away: [6, 6]}
+  final: {home: 10, away: 12}
+  players:
+    home:
+      - {num: 5, pts: 10}
+      - {name: Tom W., num: 12}
+    away:
+      - {name: Zed Q., pts: 12}
+```

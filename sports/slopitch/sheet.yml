@@ -1,0 +1,83 @@
+# sports/slopitch/sheet.yml: the slo-pitch scorebook page, box by box (the README's "The boxes", as data). The entry
+# page draws it, the PDF stage will print it (docs/stage-7-spec.md, section 2). Whether a value is right is
+# rules.py's (and rules.js's) business, not this file's.
+form: {code: ST-SP1, title: Slo-pitch score sheet}
+blocks: [bats_first, runs, totals, called, batting]
+# The printed sheet (docs/score-sheets-spec.md): one landscape page like a scorebook page. The keys named `print` change
+# the PDF only; the entry page never sees them.
+print:
+  orient: landscape
+  how_to:
+    - "The visitors bat first. Tick Batted first only if a coin toss sent the home team up first."
+    - text: "Runs by inning: one box each, extra innings to the right. A half-inning stops at {run_limit} runs: circle that box."
+      unless: {run_limit: [0]}
+    - text: "Runs by inning: one box each, extra innings to the right."
+      when: {run_limit: [0]}
+    - text: "The last inning and extra innings have no run limit."
+      when: {open_innings: [last]}
+      unless: {run_limit: [0]}
+    - text: "R: the team's runs. H, E: its hits and errors."
+      when: {team_hits: [kept], team_errors: [kept]}
+    - text: "R: the team's runs. H: its hits."
+      when: {team_hits: [kept], team_errors: [none]}
+    - text: "R: the team's runs. E: its errors."
+      when: {team_hits: [none], team_errors: [kept]}
+    - text: "R: the team's runs."
+      when: {team_hits: [none], team_errors: [none]}
+    - "Called game: circle why, only if it stopped short of the full innings. Subs and spares bat on their own rows, as First L."
+# The order of the sections, and of the boxes in a section, is the order of the keys in a saved file (the README's and
+# sample.py's: runs, totals, called, batting; a row is {player, ab, r, h, rbi, hr, bb}), so a file opened and saved
+# unchanged stays the same.
+sections:
+  - id: bats_first
+    kind: field
+    path: bats_first
+    label: Batted first
+    help: "Only after a coin toss: tap the home team if it batted first. Otherwise leave this empty."
+    print: {area: right}
+    box: {input: side}
+  - id: runs
+    kind: boxes
+    path: runs
+    label: Runs by inning
+    short: Inn
+    help: "The runs in each inning played, one box each. X: the bottom half was not needed. Add a box for extra innings."
+    count: {option: innings}
+    more: true
+    print: {area: left, width: 0.58, extra: 3, scale: 1.4}
+    box: {input: count, allow: [X], max: 99, size: 2, print: {help: "X: the bottom half was not played (the home team did not need to bat). It is not a 0."}}
+  - id: totals
+    kind: record
+    path: totals
+    label: R H E boxes
+    print: {join: runs, label: Totals}
+    help: "The boxes at the end of the line, as written."
+    fields:
+      - {key: r, input: count, label: Runs, short: R, max: 999, size: 3}
+      - {key: h, input: count, label: Hits, short: H, max: 99, size: 2, when: {team_hits: [kept]}}
+      - {key: e, input: count, label: Errors, short: E, max: 99, size: 2, when: {team_errors: [kept]}}
+  - id: called
+    kind: field
+    path: called
+    label: Called game
+    help: "Only for a game shorter than the full innings: why it stopped."
+    print: {area: right}
+    box: {input: choice, values: [mercy, time, weather, darkness, other]}
+  - id: batting
+    kind: rows
+    path: batting
+    label: Batting order
+    help: "Top to bottom as batted, subs and spares on their own rows. A spare not on the list: Someone else, then their name."
+    when: {batting: [order, optional, every_game]}
+    count: 30
+    print: {rows: 15, numbered: true}
+    style: flow
+    add: Add a batter
+    columns:
+      - {key: player, input: player, write_in: name, label: Player, size: 12, print: {label: "Player (First L.), in batting order"}}
+      - {key: ab, input: count, label: At bats, short: AB, max: 20, size: 2, when: {batting: [optional, every_game]}, print: {help: "AB at-bats, R runs, H hits, RBI runs batted in, HR home runs, BB walks; write 0 for none."}}
+      - {key: r, input: count, label: Runs, short: R, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: h, input: count, label: Hits, short: H, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: rbi, input: count, label: Runs batted in, short: RBI, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: hr, input: count, label: Home runs, short: HR, max: 20, size: 2, when: {batting: [optional, every_game]}}
+      - {key: bb, input: count, label: Walks, short: BB, max: 20, size: 2, when: {batting: [optional, every_game]}}

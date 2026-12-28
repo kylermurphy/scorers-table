@@ -1,0 +1,23 @@
+Two Mudcats rows were hard: there are two Chris B. and I see no number, and the number beside "Ron B." looks like 3.
+
+```yaml
+date: 2027-06-23
+home: Sluggers
+away: Mudcats
+sheet:
+  runs:
+    away: [1, 0, 0, 0, 0, 0, 0]
+    home: [0, 0, 2, 0, 0, 0, X]
+  totals:
+    away: {r: 1}
+    home: {r: 2}
+  batting:
+    away:
+      - {name: Chris B.}
+      - {name: Ray Z., num: 33}
+    home:
+      - {name: Ron B., num: 3}
+      - {name: Linda M., num: 11}
+review:
+  - {at: sheet.runs.home.2, note: "2 or 7? Looks like 2"}
+```

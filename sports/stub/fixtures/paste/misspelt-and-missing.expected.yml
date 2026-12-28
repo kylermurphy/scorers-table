@@ -1,0 +1,18 @@
+# "Anne B." fits only #7 by number; Joe K. has no number on the sheet; "00" stays text; a spare is found by name.
+matches:
+  - {at: sheet.players.home.0.player, player: ann-b, status: check}
+  - {at: sheet.players.home.1.player, player: joe-k, status: check}
+  - {at: sheet.players.away.0.player, player: lou-d, status: matched}
+  - {at: sheet.players.away.1.player, player: sam-p, status: check}
+flags: [sheet.final.away, sheet.players.home.0.player, sheet.players.home.1.player, sheet.players.away.1.player]
+file:
+  game_id: 2026-11-19-1
+  status: draft
+  home: otters
+  away: ravens
+  sheet:
+    periods: {home: [10, 10], away: [8, 9]}
+    final: {home: 20, away: 17}
+    players:
+      home: [{player: ann-b, pts: 8}, {player: joe-k, pts: 2}]
+      away: [{player: lou-d}, {player: sam-p, pts: 4}]

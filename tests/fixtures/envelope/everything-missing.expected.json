@@ -1,0 +1,44 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "game_id",
+      "message": "is required. Add a 'game_id:' line."
+    },
+    {
+      "level": "error",
+      "at": "status",
+      "message": "is required. Add a 'status:' line."
+    },
+    {
+      "level": "error",
+      "at": "home",
+      "message": "is required. Add a 'home:' line."
+    },
+    {
+      "level": "error",
+      "at": "away",
+      "message": "is required. Add a 'away:' line."
+    },
+    {
+      "level": "error",
+      "at": "checked_by",
+      "message": "is required. Add a 'checked_by:' line."
+    },
+    {
+      "level": "error",
+      "at": "sheet",
+      "message": "is required. Add the 'sheet:' block with the scores, or 'forfeit: <team id>' for a forfeit."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": null
+  }
+}

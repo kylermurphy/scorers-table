@@ -1,0 +1,28 @@
+matches:
+  - {at: sheet.players.home.0.player, player: dave-m, status: matched}
+  - {at: sheet.players.home.1.player, player: greg-t, status: check}
+  - {at: sheet.players.away.0.player, player: mike-r, status: check}
+  - {at: sheet.players.away.1.player, player: jim-f, status: check}
+flags: [sheet.players.home.1.player, sheet.players.away.0.player, sheet.players.away.1.player]
+file:
+  game_id: 2026-11-12-1
+  status: draft
+  home: rapids
+  away: pines
+  sheet:
+    players:
+      home:
+        - {player: dave-m, num: 23, here: true}
+        - {player: greg-t, num: 11, here: true}
+      away:
+        - {player: mike-r, num: 7, here: true}
+        - {player: jim-f, here: true}
+    running:
+      home: {2: 23, 4: 11}
+      away: {2: 7}
+    lines:
+      home: [4, 4, 4, 4]
+      away: [2, 2, 2, 2]
+    boxes:
+      home: {q1: 4, q2: 4, q3: 4, q4: 4, ot: null, final: 4}
+      away: {q1: 2, q2: 2, q3: 2, q4: 2, ot: null, final: 2}

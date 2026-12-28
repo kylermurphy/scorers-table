@@ -126,5 +126,15 @@ sport_previews: true
 
 # --- Optional ----------------------------------------------------------------------------
 
-# Where the repository lives, for the score sheet entry page (a later stage).
+# Where the repository lives, for the score sheet entry page (/enter/): its "Save to GitHub" link opens a new file
+# there, and it lists the files already saved (a public repository). Without it the page saves by Copy and Download.
 # github: {repo: "my-league/website", branch: main}
+
+# The score sheet entry page (/enter/: unlisted, never on search engines). false leaves it out of the site.
+# Default: true.
+# entry_page: false
+
+# The printable score sheets (PDF), made on every deploy: one for each game day from today on, with the teams and
+# players printed in, and a blank one. The Schedule page links them. Write the paper your printer takes,
+# letter or a4, or false for no sheets and no links. Default: letter.
+# score_sheets: a4

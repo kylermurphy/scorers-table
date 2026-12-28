@@ -9,14 +9,40 @@ This page is for whoever types the game files. How the files fit into a season i
 is the `sheet:` part. The checks live in `rules.py`; `fixtures/` holds one game for every check below, and the
 JavaScript copy of the rules (for the entry page) is tested against the same files.
 
+- [Entering a game](#entering-a-game)
 - [The game file](#the-game-file)
 - [The boxes](#the-boxes)
+- [The printed sheet](#the-printed-sheet)
 - [How the numbers come from it](#how-the-numbers-come-from-it)
 - [What is checked](#what-is-checked)
 - [How to](#how-to): overtime, a tie, a sub, a flagrant or technical foul, a forfeit
 - [Settings the league may change](#settings-the-league-may-change)
 - [The Masters preset](#the-masters-preset)
 - [What the site shows](#what-the-site-shows)
+
+## Entering a game
+
+The entry page at `/enter/` (not linked from the site: bookmark it) draws this sheet box by box and checks it as you
+type. Pick the game, then copy the paper in this order:
+
+1. **Players**, top to bottom as on the sheet: `#`, the player, the Here tick, the free-throw circles (tap once for
+   made, twice for missed), the foul and T boxes. A sub who is not in the player list: choose **Someone else…** and type
+   their name as written (a draft only, until they are added to `players.yml`).
+2. **Running score**: in each team's boxes, the scorer's jersey number beside the new total. Mark the four
+   end-of-quarter lines under the totals they were drawn under.
+3. **Score boxes**: Q1 to Q4 as running totals, the OT box if there was overtime, and Final. A league that plays no
+   overtime leaves OT empty.
+4. **Notes**: flagrant fouls (and slash the player's foul box too).
+
+Fix or flag every error the page shows. Save as a draft whenever you like; save as final once nothing is wrong and
+`checked_by` is filled in. A forfeit has no sheet: use the Forfeit button.
+
+**From a photo, with a chat assistant.** Press **Copy the prompt**, attach close-up photos of the two rosters, the
+running score and the score boxes, send, and paste the whole answer back into the page. It opens as a draft with the
+boxes to check flagged. Check them against the paper before you save it as final. The prompt is
+`prompt.md`; it holds nothing about your league.
+
+You can also write the file by hand, as below.
 
 ## The game file
 
@@ -73,6 +99,23 @@ the paths below leave that off.
 | `lines.<side>` | The running total each end-of-quarter line was drawn under: `[Q1, Q2, Q3, Q4]`. Write 0 if a team had not scored. |
 | `boxes.<side>` | `q1` to `q4` (the running total at the end of each quarter), `ot` (the total after overtime, or `null`) and `final`. |
 | `notes` | The Notes box: `{side, num, q, kind, text}`. `kind` is `flagrant` or `note`; `q` is 1 to 4 or `OT`. |
+
+## The printed sheet
+
+Form `ST-BB1` comes from the same `sheet.yml` as the entry page, so every box on paper is a box you type. It is two
+landscape pages: **print on both sides of one sheet** (flip on the short edge). Letter by default, A4 by setting.
+
+| Page | What is on it |
+|---|---|
+| Front | Game details and teams; both rosters (12 lines each: player, #, Here, free-throw circles under "FT 1-10", fouls, T); running score 1 to 100; score boxes; 3 lines of Notes. |
+| Back | Free-throw circles under "FT 11-20" (names and numbers printed again); running score 101 to 250; how to fill in the sheet. |
+
+* A game's sheet has each team's regular players printed in, in number order. Write a sub's name on an empty line.
+* There are 12 lines a team, though a game file takes 15 players. A team that dresses more writes the extra
+  players in a margin, and they are typed in on the entry page as usual.
+* The paper has 3 Notes lines (the file takes 20). Write more in a margin.
+* The ends of quarters have no boxes: draw a line under the team's total in the running score.
+* A blank sheet (no names, "Home" and "Visitors") is for games that are not in the schedule.
 
 ## How the numbers come from it
 

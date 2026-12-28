@@ -1,0 +1,11 @@
+# A finished file, everything in order: the photo is found by its name (sheets/<game_id>.jpg).
+fixture: {stem: 2026-11-05-1, folder: games}
+file:
+  game_id: 2026-11-05-1
+  status: final
+  home: otters
+  away: ravens
+  scorekeeper: Pat S.
+  checked_by: Lee M.
+  notes: [{text: Started ten minutes late.}]
+  sheet: {final: {home: 21, away: 20}}

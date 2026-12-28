@@ -39,14 +39,17 @@ if str(ROOT) not in sys.path:
 from scripts import landing                                                          # noqa: E402
 from scripts.core.compute import BuildOutput, compute                                # noqa: E402
 from scripts.core.config import load_league                                          # noqa: E402
+from scripts.core.entry_data import entry_files                                      # noqa: E402
 from scripts.core.fmt import parse_date                                              # noqa: E402
 from scripts.core.loader import load_data                                            # noqa: E402
 from scripts.core.model import League, Problem                                       # noqa: E402
+from scripts.core.sheet_spec import load_sheet_spec                                  # noqa: E402
 from scripts.core.problems import (                                                  # noqa: E402
     EXIT_INTERNAL, EXIT_OK, InternalError, has_errors, report,
 )
 from scripts.core.sports import SITE_PATHS, preview_entries                          # noqa: E402
 from scripts.core.writer import write_output                                         # noqa: E402
+from scripts.sheets.plan import FILE as PRINT_FILE, sheet_plan                       # noqa: E402
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -91,6 +94,11 @@ def _config_yml(out_root: Path, root: Path) -> Path:
                 ROOT / "_config.yml")
 
 
+def _paper(league: League) -> str | bool:
+    """league.yml `score_sheets`: "letter" (the default, also when it is left out), "a4", or false (no score sheets)."""
+    return league.score_sheets
+
+
 def build(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     data_dir = Path(args.data).resolve() if args.data else root / "data"
@@ -127,6 +135,16 @@ def build(args: argparse.Namespace) -> int:
                                 sport_preview=league.sport_def.name if sport_preview else "",
                                 sport_previews=banner_links)
         problems = problems + found
+    if league.entry_page and not (plain and league.landing_page) and not has_errors(problems):
+        output.entry, found = entry_files(league, data, root=root, data_dir=data_dir, demo=bool(sport_preview))   # enter/data/ (stage 7)
+        problems = problems + found
+    paper = _paper(league)
+    if paper and not (plain and league.landing_page) and not has_errors(problems):        # print.json (score sheets)
+        sheet, found = load_sheet_spec(league.sport_def.folder, f"sports/{league.sport_def.id}", league.sport_def.spec)
+        if output.entry is None:                         # else entry_files has reported them already
+            problems = problems + found
+        if sheet is not None:
+            output.data[PRINT_FILE] = sheet_plan(league, data, sheet, paper=paper, demo=bool(sport_preview) or preview)
     if words is not None and not has_errors(problems) and not args.check:      # each demo league, about 2 s each
         page, found = landing.build_page(league, words, root, today=today)
         problems = problems + found

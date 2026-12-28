@@ -1,0 +1,74 @@
+[
+  {
+    "name": "a win",
+    "problems": []
+  },
+  {
+    "name": "a tie where ties are allowed",
+    "problems": []
+  },
+  {
+    "name": "a tie where they are not",
+    "problems": [
+      {
+        "level": "error",
+        "at": "sheet.score.home.final",
+        "message": "This league does not allow tied games, but this one ended 3-3; check the Final boxes and the overtime boxes."
+      }
+    ]
+  },
+  {
+    "name": "a tied playoff game",
+    "problems": [
+      {
+        "level": "error",
+        "at": "sheet.boxes.home.final",
+        "message": "A playoff game cannot end tied (0-0); check the Final boxes and the overtime boxes."
+      }
+    ]
+  },
+  {
+    "name": "a playoff win",
+    "problems": []
+  },
+  {
+    "name": "a final box left empty",
+    "problems": [
+      {
+        "level": "error",
+        "at": "sheet.final.home",
+        "message": "This game has no final score for both sides; fill in the Final boxes."
+      }
+    ]
+  },
+  {
+    "name": "a final box that is not a number",
+    "problems": [
+      {
+        "level": "error",
+        "at": "sheet.final.home",
+        "message": "This game has no final score for both sides; fill in the Final boxes."
+      }
+    ]
+  },
+  {
+    "name": "a final box that is true",
+    "problems": [
+      {
+        "level": "error",
+        "at": "sheet.final.home",
+        "message": "This game has no final score for both sides; fill in the Final boxes."
+      }
+    ]
+  },
+  {
+    "name": "only the away path",
+    "problems": [
+      {
+        "level": "error",
+        "at": "sheet.final.away",
+        "message": "A playoff game cannot end tied (2-2); check the Final boxes and the overtime boxes."
+      }
+    ]
+  }
+]

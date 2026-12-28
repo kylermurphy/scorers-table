@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "warning",
+      "at": "photo",
+      "message": "'sheets/nope.jpg' is not in the season folder. Add the photo there, or remove the 'photo:' line."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": "Lee M.",
+    "scorekeeper": null,
+    "notes": [],
+    "photo": null,
+    "forfeit": null,
+    "sheet": {}
+  }
+}

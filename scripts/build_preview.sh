@@ -29,7 +29,8 @@
 # source folder, then Jekyll builds into _site/<copy>/ with baseurl "<BASE_PATH>/<copy>" and `live_baseurl`
 # "<BASE_PATH>" (where the live site is, for the banner's links). A sport copy reads a temporary root written by
 # scripts/preview_root.py (the sport's sample league and sample seasons, nothing of the real league). The copies share
-# the source folder, so they are built one after another. Finally `build.py` runs again for the real data, so a local
+# the source folder, so they are built one after another. Each copy also gets its own printable score sheets (scripts/make_sheets.py;
+# skipped with a note on a computer without reportlab). Finally `build.py` runs again for the real data, so a local
 # checkout is left as it was (this also happens when a step fails, or the script is interrupted): the restore is the
 # plain `build.py` again, which also puts back landing.json and _config.landing.yml (the copies' builds swap
 # _data/computed/ whole, but they never use the landing overlay: _config.yml leaves landing/ out of every copy).
@@ -78,6 +79,21 @@ if [ -n "$origin" ]; then
   main_args+=(--site-url "$origin$base_path")
 fi
 
+# The score sheets of whatever _data/computed/ holds now. Without reportlab there are none (and no links): the last
+# copy's are removed so they are not published as this one's.
+sheets=1
+if ! python3 -c 'import reportlab' 2>/dev/null; then
+  sheets=0
+  echo "reportlab is not installed (pip install -r requirements.txt): no score sheets in the copies"
+fi
+make_sheets() {
+  if [ "$sheets" = 1 ]; then
+    python3 scripts/make_sheets.py
+  else
+    rm -rf score-sheets
+  fi
+}
+
 tmp=$(mktemp -d)
 restore=0
 cleanup() {
@@ -90,6 +106,8 @@ cleanup() {
     if [ "$restore_status" != 0 ]; then
       status=$restore_status
       cat "$tmp/restore-report.txt" >&2
+    elif [ "$sheets" = 1 ]; then
+      make_sheets >"$tmp/restore-sheets.txt" 2>&1 || { status=$?; cat "$tmp/restore-sheets.txt" >&2; }
     fi
   fi
   rm -rf "$tmp"
@@ -116,6 +134,7 @@ build_copy() {
     cat "$tmp/$folder-report.txt" >&2
     return "$status"
   fi
+  make_sheets
   JEKYLL_ENV="${JEKYLL_ENV:-production}" bundle exec jekyll build \
     --config "_config.yml,$tmp/$folder-config.yml" --destination "_site/$folder"
 }

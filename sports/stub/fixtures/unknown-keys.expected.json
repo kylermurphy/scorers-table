@@ -1,0 +1,20 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "fouls",
+      "message": "'fouls' is not a box on the stub sheet. Use one of: periods, overtime, final, players."
+    },
+    {
+      "level": "error",
+      "at": "2",
+      "message": "'2' is not a box on the stub sheet. Use one of: periods, overtime, final, players."
+    },
+    {
+      "level": "error",
+      "at": "periods.neutral",
+      "message": "'neutral' is not a side. Use 'home' or 'away'."
+    }
+  ],
+  "reading": null
+}

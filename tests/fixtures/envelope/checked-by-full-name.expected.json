@@ -1,0 +1,24 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "checked_by",
+      "message": "'Lee Morgan' should be 'First L.' (a first name and the last initial, never a full name)."
+    },
+    {
+      "level": "error",
+      "at": "scorekeeper",
+      "message": "'pat' should be 'First L.' (a first name and the last initial, never a full name)."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}

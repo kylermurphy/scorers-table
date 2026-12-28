@@ -56,13 +56,18 @@ THEMES = ("light", "dark")
 WIDTHS = (360, 390)
 VARIANTS = ("colour", "logo", "empty", "longname")
 VARIANT_NAMES = {"colour": "League colour", "logo": "Logo", "empty": "Empty season", "longname": "Long name"}
-SHOT_PAGES = ("home", "schedule", "stats", "game")
-PAGE_ORDER = ("home", "schedule", "stats", "teams", "archive", "game", "player", "team", "season")
+SHOT_PAGES = ("home", "schedule", "stats", "game", "enter", "sheet")
+PAGE_ORDER = ("home", "schedule", "stats", "teams", "archive", "game", "player", "team", "season", "enter", "sheet")
+# The score sheet entry page (/enter/) is drawn by JavaScript: the sweep waits for what it draws, fails its GitHub
+# calls on purpose (the check never depends on the network) and leaves it out of the JavaScript-off comparison
+# (without JavaScript it says it needs it: scripts/check_entry.py checks that).
+ENTRY_READY = {"enter": "[data-start]:not([hidden])", "sheet": ".st-entry-section[data-section]"}
+GITHUB = ("https://api.github.com/", "https://raw.githubusercontent.com/")
 LONG_NAME = "The Northern Lakeshore and District Masters Recreational Sports Association"
 COLOUR, COLOUR_DARK = "#1D3A6E", "#3B63A8"
 TODAY = "2026-11-20"                                              # the sample season's as_of: repeatable builds
 NOT_COPIED = {".git", "_site", "data", "docs", "tests", "_games", "_players", "_teams", "_archive", "calendar",
-              ".jekyll-cache", "__pycache__", "_config.landing.yml", "vendor", ".pytest_cache", "node_modules"}
+              ".jekyll-cache", "__pycache__", "_config.landing.yml", "score-sheets", "vendor", ".pytest_cache", "node_modules"}
 
 
 class BuildFailed(Exception):
@@ -129,6 +134,8 @@ def build_site(source: Path, out: Path, sport: str, layout: str, variant: str | 
         if variant != "empty":                                    # --sport-preview forces the sample season
             cmd += ["--sport-preview", sport]
         _run(cmd)
+        # the printable score sheets (their links on the Schedule page); it wipes the last site's first
+        _run([sys.executable, str(ROOT / "scripts" / "make_sheets.py"), "--root", str(source)])
         overlay = Path(tmp) / "overlay.yml"
         overlay.write_text(f'url: ""\nbaseurl: "/{key}"\nlive_baseurl: ""\nlive_landing: true\n', encoding="utf-8")
         _run(["bundle", "exec", "jekyll", "build", "--config", f"_config.yml,{overlay}",
@@ -303,10 +310,11 @@ JS_LOGO = "() => {" + _JS_COMMON + r"""
 }"""
 
 
-def load(page, url: str) -> list[dict]:
+def load(page, url: str, ignore: tuple[str, ...] = ()) -> list[dict]:
     """Open `url`, wait for its fonts. Returns the requests and console findings; a finding with `broken` set
-    means the page is missing a file or its CSS, so nothing else measured on it would mean anything."""
-    requests, console = [], []
+    means the page is missing a file or its CSS, so nothing else measured on it would mean anything. Requests to
+    an address starting with one of `ignore` are not findings (the entry page's GitHub calls, failed on purpose)."""
+    requests, console, ignored = [], [], []
 
     def on_console(msg):
         if msg.type == "error":
@@ -315,8 +323,10 @@ def load(page, url: str) -> list[dict]:
     handlers = {
         "console": on_console,
         "pageerror": lambda e: console.append(str(e)),
-        "requestfailed": lambda r: requests.append((r.url, r.failure or "failed", r.resource_type)),
-        "response": lambda r: r.status >= 400 and requests.append((r.url, f"HTTP {r.status}", r.request.resource_type)),
+        "requestfailed": lambda r: (ignored if r.url.startswith(ignore or "\0") else requests).append(
+            (r.url, r.failure or "failed", r.resource_type)),
+        "response": lambda r: r.status >= 400 and (ignored if r.url.startswith(ignore or "\0") else requests).append(
+            (r.url, f"HTTP {r.status}", r.request.resource_type)),
     }
     for event, handler in handlers.items():
         page.on(event, handler)
@@ -333,15 +343,24 @@ def load(page, url: str) -> list[dict]:
     failures = {u: "stylesheet did not load" for u in unstyled}
     failures.update({u: why for u, why, _ in requests})           # one finding for each address
     found = [{"check": "requests", "sig": path(u), "value": why, "broken": broken} for u, why in failures.items()]
-    if requests:            # Chromium also logs each failed request to the console: one finding is enough
+    if requests or ignored:  # Chromium also logs each failed request to the console: one finding is enough
         console = [c for c in console if not c.startswith("Failed to load resource")]
     found += [{"check": "console", "sig": c[:120], "value": "error", "broken": broken} for c in console]
     return found
 
 
-def check_page(page, url: str, checks: tuple[str, ...] = CHECKS[:-1]) -> tuple[list[dict], list[str]]:
-    """(findings, signatures of text whose contrast could not be measured) for one loaded page."""
-    found = load(page, url)
+def check_page(page, url: str, checks: tuple[str, ...] = CHECKS[:-1], ready: str | None = None
+               ) -> tuple[list[dict], list[str]]:
+    """(findings, signatures of text whose contrast could not be measured) for one loaded page. `ready` (an entry
+    page): a selector the page's script draws; GitHub's addresses are failed and not counted."""
+    if ready:
+        page.route(lambda u: u.startswith(GITHUB), lambda route: route.abort())
+    found = load(page, url, ignore=GITHUB if ready else ())
+    if ready and not any(f["broken"] for f in found):
+        try:
+            page.wait_for_selector(ready, timeout=15000)
+        except Exception:                                             # noqa: BLE001
+            found.append({"check": "console", "sig": "entry page", "value": f"never drew {ready}", "broken": True})
     if any(f["broken"] for f in found):
         for f in found:
             if f["check"] == "requests":
@@ -391,6 +410,16 @@ def discover(site: Path) -> dict[str, str]:
         elif kind == "team":
             files.sort(key=lambda p: ("Forfeit" not in p.read_text(encoding="utf-8"), str(p)))
         pages[kind] = f"{folder}/{files[0].parent.name}/"
+    if (site / "enter" / "index.html").is_file():
+        data = site / "enter" / "data"
+        if (data / "sheet.json").is_file():               # a sport with no sheet.yml draws nothing to check
+            pages["enter"] = "enter/"
+            season = json.loads((data / "season.json").read_text(encoding="utf-8"))
+            used = set(season["files"]["games"]) | {d["id"] for d in season["files"]["drafts"]}
+            games = [r["game_id"] for r in season["schedule"]
+                     if r.get("teams_known", True) and r.get("status") != "cancelled"]
+            if games:                                     # an empty sheet where there is one, else the first game
+                pages["sheet"] = "enter/?game=" + next((g for g in games if g not in used), games[0])
     return pages
 
 
@@ -420,10 +449,10 @@ def check_site(browser, origin: str, base: str, job: dict, opts: dict) -> dict:
             ctx = context(width, theme)
             page = ctx.new_page()
             for name, path in pages.items():
-                found, skipped = check_page(page, f"{origin}{base}/{path}", checks)
+                found, skipped = check_page(page, f"{origin}{base}/{path}", checks, ENTRY_READY.get(name))
                 loads += 1
                 unmeasured.update(skipped)
-                if "jsoff" in opts["checks"] and opts["jsoff"] and name not in texts:
+                if "jsoff" in opts["checks"] and opts["jsoff"] and name not in texts and name not in ENTRY_READY:
                     texts[name] = page.evaluate(JS_TEXT)["text"]
                 shot = f"{key}-{name}-{theme}-{width}.png"
                 planned = width == 390 and name in SHOT_PAGES
@@ -437,6 +466,8 @@ def check_site(browser, origin: str, base: str, job: dict, opts: dict) -> dict:
         ctx = context(width, theme, js=False)
         page = ctx.new_page()
         for name, path in pages.items():
+            if name in ENTRY_READY:
+                continue
             load(page, f"{origin}{base}/{path}")
             loads += 1
             off = page.evaluate(JS_TEXT)

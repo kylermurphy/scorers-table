@@ -24,6 +24,10 @@ sport the template ships with, and the teams are the ones in its sample season; 
 example follows, and slo-pitch's how-tos are [below](#slo-pitch-how-tos). The stub (`sports/stub/`, two halves and a Final box) stays as the core's test
 sport.
 
+**Typing a game.** The easiest way to make a game file is the entry page at `/enter/`, which draws your sport's
+sheet as boxes, checks it as you type and saves it to GitHub: see [`entry.md`](entry.md). This page is about the files
+themselves, for typing or fixing one by hand.
+
 ## What lives where
 
 ```
@@ -219,6 +223,10 @@ sheet:
 | `notes` | Optional. Shown on the game page: `notes: [{text: "Started ten minutes late."}]`. |
 | `sheet` | The sport's boxes. Sides are always `home` and `away`, never team ids. |
 
+No page shows `scorekeeper` or `checked_by`. The entry page's public copies of finished games
+(`enter/data/files/games/`) leave both out, and comments too. `notes` are public: don't name anyone there you would not
+put on the site.
+
 Only files in `games/` count. If a file in `games/` has an error, the whole build stops, so a half-finished
 file does not belong there.
 
@@ -296,13 +304,33 @@ review:
   - {at: sheet.boxes.home.final, note: Check this score against the photo.}
 ```
 
-When the draft is done, move the file to `games/`, change `status` to `final` and delete the `review` lines.
+When the draft is done, move the file to `games/`, change `status` to `final` and delete the `review` lines. The
+entry page does this for you: it saves the new file in `games/` and links you to delete the draft
+([`entry.md`](entry.md)). `review` entries are the page's flags.
 
 ### `sheets/`
 
 Photos of the paper score sheets, named after the game: `sheets/2026-11-05-1.jpg` (or `.png`, `.pdf`). They
-stay in the repository so you can check a file against its sheet. They are **not** shown on the site, unless
+stay in the repository so you can check a file against its sheet. The entry page does not upload them: you do
+(its save steps link to the upload page). They are **not** shown on the site, unless
 you set `photos: true` in `league.yml`.
+
+### `score-sheets/` (the printable sheets)
+
+Every deploy, nightly ones too, makes the PDFs the Schedule page links: one per game day from today on
+(`<date>.pdf`; a sport demo: the next game day only), `blank.pdf`, and `geometry.json` (where every box is). Cancelled
+games and games with unknown teams are left out. You never edit them; they are not in the repository. What goes on them
+comes from `schedule.csv`, `teams.yml` and `players.yml` (basketball and hockey print each team's regulars, not the
+subs). `build.py` writes the list of what to print (`_data/computed/print.json`) and `make_sheets.py` draws it:
+
+```
+pip install -r requirements.txt        # reportlab
+python scripts/build.py --sample       # or without --sample for your own season
+python scripts/make_sheets.py          # writes score-sheets/
+```
+
+`score_sheets:` in `league.yml` is `letter` (the default, also when the line is left out), `a4`, or `false` (no sheets
+and no links). With `landing_page: true` the front page has no sheets; each sport demo has its own.
 
 ## How to
 
@@ -311,6 +339,8 @@ You can do all of this in GitHub's web editor: open the file, click the pencil, 
 [Checking your work](#checking-your-work)).
 
 ### Add a game after a game night
+
+With the entry page: [`entry.md`](entry.md). By hand:
 
 1. Make sure the game is a row in `schedule.csv`.
 2. Create `data/<season>/games/<game_id>.yml` and copy the paper sheet into it, box for box.

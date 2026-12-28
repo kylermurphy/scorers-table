@@ -34,9 +34,11 @@ exclude:
   - landing/
   - landing.yml
 
-# Written by scripts/build.py: the calendar files, and the score sheet photos when `photos: true`.
+# Written by scripts/build.py: the calendar files, and the score sheet photos when `photos: true`; by
+# scripts/make_sheets.py: the printable score sheets (score-sheets/).
 include:
   - calendar
+  - score-sheets
   - sheets
 
 # One page per game, player, team and archive season. scripts/build.py writes the stub files that make them.

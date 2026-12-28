@@ -1,0 +1,19 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "sheet",
+      "message": "must not be here: a forfeited game has no sheet. Remove the 'sheet:' block, or the 'forfeit:' line."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": "ravens",
+    "sheet": null
+  }
+}

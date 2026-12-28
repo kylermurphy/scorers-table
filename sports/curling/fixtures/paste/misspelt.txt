@@ -1,0 +1,24 @@
+Two names were hard to read; I wrote them as I saw them. The away rink's second was a spare.
+
+```yaml
+date: 2026-12-01
+home: Button Pushers
+away: Hurry Hard
+sheet:
+  hammer: away
+  ends:
+    home: [0, 0, 1, 1, 0, 3, 0, 2]
+    away: [0, 2, 0, 0, 1, 0, 2, 0]
+  final: {home: 7, away: 5}
+  lineups:
+    home:
+      - {name: Carol D., position: lead}
+      - {name: Kenn W., position: second}
+      - {name: Linda F., position: vice}
+      - {name: Doug H., position: skip}
+    away:
+      - {name: Pat O., position: lead}
+      - {name: Rom M., position: second, spare_for: Brian S.}
+      - {name: Joanne T., position: vice}
+      - {name: Wayne B., position: skip, spare_for: Brain S.}
+```

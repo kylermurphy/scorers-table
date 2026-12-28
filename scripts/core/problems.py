@@ -164,7 +164,7 @@ class InternalError(Exception):
 
 
 def call_sport(name: str, func: Callable[..., Any], *args: Any) -> Any:
-    """Call a sport function (check, read, present, derive) and check the shape of what it returns, so a
+    """Call a sport function (check, read, present, derive, readable) and check the shape of what it returns, so a
     sport bug stops the build with exit 2 here instead of crashing the core later. If the function raises,
     or returns the wrong shape, the InternalError names the function and its file (the traceback rides on
     `__cause__`). Any other `name` is called without a shape check."""
@@ -305,9 +305,15 @@ def _check_result_derive(value: Any, args: tuple) -> str | None:
     return None
 
 
+def _check_result_readable(value: Any, args: tuple) -> str | None:
+    if not isinstance(value, bool):
+        return f"readable() must return True or False, not {value!r}"
+    return None
+
+
 _RESULT_CHECKS: dict[str, Callable[[Any, tuple], str | None]] = {
     "check": _check_result_check, "read": _check_result_read, "present": _check_result_present,
-    "derive": _check_result_derive,
+    "derive": _check_result_derive, "readable": _check_result_readable,
 }
 
 
@@ -382,6 +388,15 @@ def read_yaml(path: Path, file: str) -> tuple[Any, list[Problem]]:
     except UnicodeDecodeError:
         return None, [Problem("error", "", "This file is not saved as UTF-8 text. Save it again as UTF-8 "
                                            "(most editors offer it under 'Save as' or 'Encoding').", file)]
+    return read_yaml_text(text, file)
+
+
+def read_yaml_text(text: str, file: str = "") -> tuple[Any, list[Problem]]:
+    """`read_yaml` on text already read (a leading byte-order mark is dropped): (data, problems). The entry page's
+    reader (`core.js`, `readYaml`) gives the same data, and the same problem for a key written twice
+    (tests/fixtures/yaml/)."""
+    if text.startswith("\ufeff"):
+        text = text[1:]
     try:
         return parse_yaml(text), []
     except yaml.YAMLError as exc:

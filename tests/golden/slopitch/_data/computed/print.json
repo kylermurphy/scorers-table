@@ -1,0 +1,567 @@
+{
+  "format": 1,
+  "paper": "letter",
+  "form": {
+    "code": "ST-SP1",
+    "title": "Slo-pitch score sheet"
+  },
+  "fingerprint": "29783d",
+  "league": {
+    "name": "Maple Park Slo-Pitch",
+    "code": "MPSP"
+  },
+  "sport": {
+    "id": "slopitch",
+    "name": "Slo-pitch"
+  },
+  "words": {
+    "surface": "Diamond",
+    "visitors": "Visitors",
+    "home": "Home"
+  },
+  "sides_order": [
+    "away",
+    "home"
+  ],
+  "matchup": "at",
+  "season": {
+    "id": "sample-2026-27",
+    "label": "2026–27",
+    "today": "2026-11-20"
+  },
+  "sheet": {
+    "form": {
+      "code": "ST-SP1",
+      "title": "Slo-pitch score sheet"
+    },
+    "blocks": [
+      "bats_first",
+      "runs",
+      "totals",
+      "called",
+      "batting"
+    ],
+    "sections": [
+      {
+        "id": "bats_first",
+        "kind": "field",
+        "path": "bats_first",
+        "label": "Batted first",
+        "help": "Only after a coin toss: tap the home team if it batted first. Otherwise leave this empty.",
+        "box": {
+          "input": "side",
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "right",
+          "width": null,
+          "label": "Batted first",
+          "help": "Only after a coin toss: tap the home team if it batted first. Otherwise leave this empty.",
+          "scale": 1
+        }
+      },
+      {
+        "id": "runs",
+        "kind": "boxes",
+        "path": "runs.{side}",
+        "label": "Runs by inning",
+        "short": "Inn",
+        "help": "The runs in each inning played, one box each. X: the bottom half was not needed. Add a box for extra innings.",
+        "count": 7,
+        "more": true,
+        "box": {
+          "input": "count",
+          "allow": [
+            "X"
+          ],
+          "max": 99,
+          "size": 2,
+          "print": {
+            "label": null,
+            "help": "X: the bottom half was not played (the home team did not need to bat). It is not a 0."
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "left",
+          "width": 0.58,
+          "label": "Runs by inning",
+          "help": "The runs in each inning played, one box each. X: the bottom half was not needed. Add a box for extra innings.",
+          "scale": 1.4,
+          "join": null,
+          "extra": 3
+        }
+      },
+      {
+        "id": "totals",
+        "kind": "record",
+        "path": "totals.{side}",
+        "label": "R H E boxes",
+        "help": "The boxes at the end of the line, as written.",
+        "fields": [
+          {
+            "key": "r",
+            "input": "count",
+            "label": "Runs",
+            "short": "R",
+            "max": 999,
+            "size": 3,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "h",
+            "input": "count",
+            "label": "Hits",
+            "short": "H",
+            "max": 99,
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Totals",
+          "help": "The boxes at the end of the line, as written.",
+          "scale": 1,
+          "join": "runs"
+        }
+      },
+      {
+        "id": "called",
+        "kind": "field",
+        "path": "called",
+        "label": "Called game",
+        "help": "Only for a game shorter than the full innings: why it stopped.",
+        "box": {
+          "input": "choice",
+          "values": [
+            "mercy",
+            "time",
+            "weather",
+            "darkness",
+            "other"
+          ],
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "print": {
+          "page": 1,
+          "area": "right",
+          "width": null,
+          "label": "Called game",
+          "help": "Only for a game shorter than the full innings: why it stopped.",
+          "scale": 1
+        }
+      },
+      {
+        "id": "batting",
+        "kind": "rows",
+        "path": "batting.{side}",
+        "label": "Batting order",
+        "help": "Top to bottom as batted, subs and spares on their own rows. A spare not on the list: Someone else, then their name.",
+        "count": 30,
+        "style": "flow",
+        "add": "Add a batter",
+        "columns": [
+          {
+            "key": "player",
+            "input": "player",
+            "write_in": "name",
+            "label": "Player",
+            "size": 12,
+            "print": {
+              "label": "Player (First L.), in batting order",
+              "help": null
+            }
+          },
+          {
+            "key": "ab",
+            "input": "count",
+            "label": "At bats",
+            "short": "AB",
+            "max": 20,
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": "AB at-bats, R runs, H hits, RBI runs batted in, HR home runs, BB walks; write 0 for none."
+            }
+          },
+          {
+            "key": "r",
+            "input": "count",
+            "label": "Runs",
+            "short": "R",
+            "max": 20,
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "h",
+            "input": "count",
+            "label": "Hits",
+            "short": "H",
+            "max": 20,
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "rbi",
+            "input": "count",
+            "label": "Runs batted in",
+            "short": "RBI",
+            "max": 20,
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "hr",
+            "input": "count",
+            "label": "Home runs",
+            "short": "HR",
+            "max": 20,
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "bb",
+            "input": "count",
+            "label": "Walks",
+            "short": "BB",
+            "max": 20,
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "full",
+          "width": null,
+          "label": "Batting order",
+          "help": "Top to bottom as batted, subs and spares on their own rows. A spare not on the list: Someone else, then their name.",
+          "scale": 1,
+          "rows": 15,
+          "numbered": true,
+          "prefill": null
+        }
+      }
+    ],
+    "print": {
+      "orient": "landscape",
+      "pages": 1,
+      "how_to": [
+        {
+          "text": "The visitors bat first. Tick Batted first only if a coin toss sent the home team up first.",
+          "page": 1
+        },
+        {
+          "text": "Runs by inning: one box each, extra innings to the right. A half-inning stops at [placeholder] runs: circle that box.",
+          "page": 1
+        },
+        {
+          "text": "The last inning and extra innings have no run limit.",
+          "page": 1
+        },
+        {
+          "text": "R: the team's runs. H: its hits.",
+          "page": 1
+        },
+        {
+          "text": "Called game: circle why, only if it stopped short of the full innings. Subs and spares bat on their own rows, as First L.",
+          "page": 1
+        }
+      ]
+    }
+  },
+  "blank": {
+    "file": "blank.pdf"
+  },
+  "days": [
+    {
+      "date": "2026-11-26",
+      "file": "2026-11-26.pdf",
+      "games": [
+        {
+          "game_id": "2026-11-26-1",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "long-balls",
+            "name": "Long Balls",
+            "code": "LGB"
+          },
+          "home": {
+            "id": "sluggers",
+            "name": "Sluggers",
+            "code": "SLG"
+          }
+        },
+        {
+          "game_id": "2026-11-26-2",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "bunters",
+            "name": "Bunters",
+            "code": "BUN"
+          },
+          "home": {
+            "id": "line-drives",
+            "name": "Line Drives",
+            "code": "LND"
+          }
+        },
+        {
+          "game_id": "2026-11-26-3",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "7:45 PM",
+          "venue": "[Venue]",
+          "surface": "3",
+          "type": "Regular",
+          "away": {
+            "id": "dugout-dogs",
+            "name": "Dugout Dogs",
+            "code": "DDG"
+          },
+          "home": {
+            "id": "mudcats",
+            "name": "Mudcats",
+            "code": "MUD"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "file": "2026-12-03.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-03-1",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "sluggers",
+            "name": "Sluggers",
+            "code": "SLG"
+          },
+          "home": {
+            "id": "line-drives",
+            "name": "Line Drives",
+            "code": "LND"
+          }
+        },
+        {
+          "game_id": "2026-12-03-2",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "dugout-dogs",
+            "name": "Dugout Dogs",
+            "code": "DDG"
+          },
+          "home": {
+            "id": "long-balls",
+            "name": "Long Balls",
+            "code": "LGB"
+          }
+        },
+        {
+          "game_id": "2026-12-03-3",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "7:45 PM",
+          "venue": "[Venue]",
+          "surface": "3",
+          "type": "Regular",
+          "away": {
+            "id": "bunters",
+            "name": "Bunters",
+            "code": "BUN"
+          },
+          "home": {
+            "id": "mudcats",
+            "name": "Mudcats",
+            "code": "MUD"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "file": "2026-12-10.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-10-1",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "dugout-dogs",
+            "name": "Dugout Dogs",
+            "code": "DDG"
+          },
+          "home": {
+            "id": "sluggers",
+            "name": "Sluggers",
+            "code": "SLG"
+          }
+        },
+        {
+          "game_id": "2026-12-10-2",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "line-drives",
+            "name": "Line Drives",
+            "code": "LND"
+          },
+          "home": {
+            "id": "mudcats",
+            "name": "Mudcats",
+            "code": "MUD"
+          }
+        },
+        {
+          "game_id": "2026-12-10-3",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "7:45 PM",
+          "venue": "[Venue]",
+          "surface": "3",
+          "type": "Regular",
+          "away": {
+            "id": "bunters",
+            "name": "Bunters",
+            "code": "BUN"
+          },
+          "home": {
+            "id": "long-balls",
+            "name": "Long Balls",
+            "code": "LGB"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "file": "2026-12-17.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-1",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "1",
+          "type": "Regular",
+          "away": {
+            "id": "sluggers",
+            "name": "Sluggers",
+            "code": "SLG"
+          },
+          "home": {
+            "id": "mudcats",
+            "name": "Mudcats",
+            "code": "MUD"
+          }
+        },
+        {
+          "game_id": "2026-12-17-2",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "6:30 PM",
+          "venue": "[Venue]",
+          "surface": "2",
+          "type": "Regular",
+          "away": {
+            "id": "bunters",
+            "name": "Bunters",
+            "code": "BUN"
+          },
+          "home": {
+            "id": "dugout-dogs",
+            "name": "Dugout Dogs",
+            "code": "DDG"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "file": "2026-12-22.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-3",
+          "date": "2026-12-22",
+          "date_label": "Tue Dec 22, 2026",
+          "time": "7:45 PM",
+          "venue": "[Venue]",
+          "surface": "3",
+          "type": "Regular",
+          "away": {
+            "id": "line-drives",
+            "name": "Line Drives",
+            "code": "LND"
+          },
+          "home": {
+            "id": "long-balls",
+            "name": "Long Balls",
+            "code": "LGB"
+          }
+        }
+      ]
+    }
+  ]
+}

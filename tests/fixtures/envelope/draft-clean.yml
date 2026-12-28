@@ -1,0 +1,10 @@
+# A draft: no checked_by yet, review notes for whoever finishes it.
+fixture: {stem: 2026-11-05-1, folder: drafts}
+file:
+  game_id: 2026-11-05-1
+  status: draft
+  home: otters
+  away: ravens
+  review:
+    - {at: sheet.final.home, note: Check this score against the photo.}
+  sheet: {final: {home: 21}}

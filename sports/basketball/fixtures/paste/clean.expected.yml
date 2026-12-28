@@ -1,0 +1,31 @@
+matches:
+  - {at: sheet.players.home.0.player, player: dave-m, status: matched}
+  - {at: sheet.players.home.1.player, player: greg-t, status: matched}
+  - {at: sheet.players.home.2.player, player: al-b, status: matched}
+  - {at: sheet.players.away.0.player, player: mike-r, status: matched}
+  - {at: sheet.players.away.1.player, player: sam-p, status: matched}
+flags: [sheet.running.home.5]
+file:
+  game_id: 2026-11-05-1
+  status: draft
+  home: rapids
+  away: pines
+  scorekeeper: Pat S.
+  sheet:
+    players:
+      home:
+        - {player: dave-m, num: 23, here: true, ft: MX, fouls: 2}
+        - {player: greg-t, num: 11, here: true}
+        - {player: al-b, num: 5, here: false}
+      away:
+        - {player: mike-r, num: 7, here: true, fouls: 1, tech: 1}
+        - {player: sam-p, num: 8, here: true}
+    running:
+      home: {2: 23, 4: 11, 5: 23, 7: 23}
+      away: {3: 7, 5: 8}
+    lines:
+      home: [2, 4, 5, 7]
+      away: [3, 3, 3, 5]
+    boxes:
+      home: {q1: 2, q2: 4, q3: 5, q4: 7, ot: null, final: 7}
+      away: {q1: 3, q2: 3, q3: 3, q4: 5, ot: null, final: 5}

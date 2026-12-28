@@ -1,0 +1,25 @@
+Here is what I could read. The away team's second number was smudged, so I left it out.
+
+```yaml
+game_id: 2026-11-12-1
+status: draft
+home: Rapids
+away: Pines
+sheet:
+  players:
+    home:
+      - {name: Dave M., num: 23, here: true}
+      - {name: Gerg T., num: 11, here: true}
+    away:
+      - {name: Mikey R., num: 7, here: true}
+      - {name: Jim F., here: true}
+  running:
+    home: {2: 23, 4: 11}
+    away: {2: 7}
+  lines:
+    home: [4, 4, 4, 4]
+    away: [2, 2, 2, 2]
+  boxes:
+    home: {q1: 4, q2: 4, q3: 4, q4: 4, ot: null, final: 4}
+    away: {q1: 2, q2: 2, q3: 2, q4: 2, ot: null, final: 2}
+```

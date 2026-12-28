@@ -1,0 +1,1092 @@
+{
+  "format": 1,
+  "paper": "letter",
+  "form": {
+    "code": "ST-BB1",
+    "title": "Basketball score sheet"
+  },
+  "fingerprint": "c6b863",
+  "league": {
+    "name": "Riverside Masters Basketball",
+    "code": "RMB"
+  },
+  "sport": {
+    "id": "basketball",
+    "name": "Basketball"
+  },
+  "words": {
+    "surface": null,
+    "visitors": "Visitors",
+    "home": "Home"
+  },
+  "sides_order": [
+    "home",
+    "away"
+  ],
+  "matchup": "vs",
+  "season": {
+    "id": "sample-2026-27",
+    "label": "2026–27",
+    "today": "2026-11-20"
+  },
+  "sheet": {
+    "form": {
+      "code": "ST-BB1",
+      "title": "Basketball score sheet"
+    },
+    "blocks": [
+      "players",
+      "running",
+      "lines",
+      "boxes",
+      "notes"
+    ],
+    "sections": [
+      {
+        "id": "players",
+        "kind": "rows",
+        "path": "players.{side}",
+        "label": "Players",
+        "help": "The roster rows, top to bottom. Tick Here for those who played. A sub who is not on the list: Someone else, then their name.",
+        "count": 15,
+        "style": "flow",
+        "add": "Add a player",
+        "columns": [
+          {
+            "key": "player",
+            "input": "player",
+            "write_in": "name",
+            "label": "Player",
+            "size": 12,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "#",
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "here",
+            "input": "tick",
+            "label": "Here",
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "ft",
+            "input": "marks",
+            "label": "Free throws",
+            "short": "FT",
+            "count": 20,
+            "symbols": {
+              "M": "made",
+              "X": "missed"
+            },
+            "omit": "",
+            "print": {
+              "label": null,
+              "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
+              "per_page": [
+                10,
+                10
+              ]
+            }
+          },
+          {
+            "key": "fouls",
+            "input": "tally",
+            "label": "Fouls",
+            "count": 5,
+            "omit": 0,
+            "print": {
+              "label": null,
+              "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
+              "per_page": [
+                5
+              ]
+            }
+          },
+          {
+            "key": "tech",
+            "input": "tally",
+            "label": "Technical fouls",
+            "short": "T",
+            "count": 2,
+            "omit": 0,
+            "print": {
+              "label": null,
+              "help": "Free throws: a circle each, filled if made, slashed if missed (1-10 front, 11-20 back). Fouls, T: slash a box for each.",
+              "per_page": [
+                2
+              ]
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "left",
+          "width": null,
+          "label": "Players",
+          "help": "The roster rows, top to bottom. Tick Here for those who played. A sub who is not on the list: Someone else, then their name.",
+          "scale": 1,
+          "rows": 12,
+          "numbered": false,
+          "prefill": "players"
+        }
+      },
+      {
+        "id": "running",
+        "kind": "running",
+        "path": "running.{side}",
+        "label": "Running score",
+        "help": "Each box is the team's new total; write the scorer's jersey number in it.",
+        "to": 250,
+        "value": {
+          "input": "jersey",
+          "size": 2,
+          "print": {
+            "label": null,
+            "help": null
+          }
+        },
+        "markers": {
+          "path": "lines.{side}",
+          "label": "End of quarter",
+          "count": 4,
+          "labels": [
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4"
+          ]
+        },
+        "print": {
+          "page": 1,
+          "area": "right",
+          "width": null,
+          "label": "Running score",
+          "help": "Each box is the team's new total; write the scorer's jersey number in it.",
+          "scale": 1,
+          "split": [
+            100,
+            250
+          ]
+        }
+      },
+      {
+        "id": "boxes",
+        "kind": "record",
+        "path": "boxes.{side}",
+        "label": "Score boxes",
+        "help": "The running total at the end of each quarter, as written, then the Final.",
+        "fields": [
+          {
+            "key": "q1",
+            "input": "count",
+            "label": "Q1",
+            "size": 3,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "q2",
+            "input": "count",
+            "label": "Q2",
+            "size": 3,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "q3",
+            "input": "count",
+            "label": "Q3",
+            "size": 3,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "q4",
+            "input": "count",
+            "label": "Q4",
+            "size": 3,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "ot",
+            "input": "count",
+            "label": "OT",
+            "size": 3,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "final",
+            "input": "count",
+            "label": "Final",
+            "size": 3,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "right",
+          "width": null,
+          "label": "Score boxes",
+          "help": "The running total at the end of each quarter, as written, then the Final.",
+          "scale": 1,
+          "join": null
+        }
+      },
+      {
+        "id": "notes",
+        "kind": "log",
+        "path": "notes",
+        "label": "Notes",
+        "help": "Flagrant fouls, and anything else worth writing down.",
+        "count": 20,
+        "add": "Add a note",
+        "columns": [
+          {
+            "key": "side",
+            "input": "side",
+            "label": "Team",
+            "print": {
+              "label": null,
+              "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
+            }
+          },
+          {
+            "key": "num",
+            "input": "jersey",
+            "label": "#",
+            "size": 2,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          },
+          {
+            "key": "q",
+            "input": "choice",
+            "values": [
+              1,
+              2,
+              3,
+              4,
+              "OT"
+            ],
+            "label": "Quarter",
+            "short": "Q",
+            "print": {
+              "label": null,
+              "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
+            }
+          },
+          {
+            "key": "kind",
+            "input": "choice",
+            "values": [
+              "flagrant",
+              "note"
+            ],
+            "label": "Kind",
+            "print": {
+              "label": null,
+              "help": "Notes: tick the team; Q is 1 to 4 or OT; Kind is flagrant or note."
+            }
+          },
+          {
+            "key": "text",
+            "input": "text",
+            "label": "Note",
+            "max": 80,
+            "size": 20,
+            "print": {
+              "label": null,
+              "help": null
+            }
+          }
+        ],
+        "print": {
+          "page": 1,
+          "area": "right",
+          "width": null,
+          "label": "Notes",
+          "help": "Flagrant fouls, and anything else worth writing down.",
+          "scale": 1,
+          "rows": 3,
+          "numbered": false
+        }
+      }
+    ],
+    "print": {
+      "orient": "landscape",
+      "pages": 2,
+      "how_to": [
+        {
+          "text": "Tick Here for those who played. A sub not listed: write the name on an empty line. Running score: the scorer's number beside the new total.",
+          "page": 2
+        },
+        {
+          "text": "Score boxes: the running total at the end of each quarter, then the Final. Notes: flagrant fouls (slash a foul box too) and anything else.",
+          "page": 2
+        }
+      ]
+    }
+  },
+  "blank": {
+    "file": "blank.pdf"
+  },
+  "days": [
+    {
+      "date": "2026-11-26",
+      "file": "2026-11-26.pdf",
+      "games": [
+        {
+          "game_id": "2026-11-26-1",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "comets",
+            "name": "Comets",
+            "code": "COM",
+            "players": [
+              {
+                "num": "1",
+                "name": "Amy P."
+              },
+              {
+                "num": "36",
+                "name": "Eli F."
+              },
+              {
+                "num": "51",
+                "name": "Pax F."
+              },
+              {
+                "num": "56",
+                "name": "Cal B."
+              },
+              {
+                "num": "61",
+                "name": "Ada M."
+              },
+              {
+                "num": "78",
+                "name": "Nell B."
+              },
+              {
+                "num": "90",
+                "name": "Cal P."
+              },
+              {
+                "num": "",
+                "name": "Ted L."
+              }
+            ]
+          },
+          "home": {
+            "id": "rapids",
+            "name": "Rapids",
+            "code": "RAP",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "1",
+                "name": "Ada C."
+              },
+              {
+                "num": "25",
+                "name": "Max T."
+              },
+              {
+                "num": "42",
+                "name": "Mae T."
+              },
+              {
+                "num": "49",
+                "name": "Tam C."
+              },
+              {
+                "num": "57",
+                "name": "Eve L."
+              },
+              {
+                "num": "80",
+                "name": "Val J."
+              },
+              {
+                "num": "",
+                "name": "Eve B."
+              }
+            ]
+          }
+        },
+        {
+          "game_id": "2026-11-26-2",
+          "date": "2026-11-26",
+          "date_label": "Thu Nov 26, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "foxes",
+            "name": "Foxes",
+            "code": "FOX",
+            "players": [
+              {
+                "num": "8",
+                "name": "Dee S."
+              },
+              {
+                "num": "13",
+                "name": "Pax W."
+              },
+              {
+                "num": "18",
+                "name": "Quin M."
+              },
+              {
+                "num": "24",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Kai M."
+              },
+              {
+                "num": "61",
+                "name": "Quin N."
+              },
+              {
+                "num": "80",
+                "name": "Val D."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
+          },
+          "home": {
+            "id": "herons",
+            "name": "Herons",
+            "code": "HER",
+            "players": [
+              {
+                "num": "10",
+                "name": "Noa F."
+              },
+              {
+                "num": "29",
+                "name": "Noa H."
+              },
+              {
+                "num": "41",
+                "name": "Jax D."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Jax F."
+              },
+              {
+                "num": "45",
+                "name": "Kai G."
+              },
+              {
+                "num": "72",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Ben E."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "file": "2026-12-03.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-03-1",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "rapids",
+            "name": "Rapids",
+            "code": "RAP",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "1",
+                "name": "Ada C."
+              },
+              {
+                "num": "25",
+                "name": "Max T."
+              },
+              {
+                "num": "42",
+                "name": "Mae T."
+              },
+              {
+                "num": "49",
+                "name": "Tam C."
+              },
+              {
+                "num": "57",
+                "name": "Eve L."
+              },
+              {
+                "num": "80",
+                "name": "Val J."
+              },
+              {
+                "num": "",
+                "name": "Eve B."
+              }
+            ]
+          },
+          "home": {
+            "id": "pines",
+            "name": "Pines",
+            "code": "PIN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Joy N."
+              },
+              {
+                "num": "4",
+                "name": "Oz L."
+              },
+              {
+                "num": "29",
+                "name": "Gwen W."
+              },
+              {
+                "num": "59",
+                "name": "Mae F."
+              },
+              {
+                "num": "77",
+                "name": "Tam K."
+              },
+              {
+                "num": "78",
+                "name": "Finn F."
+              },
+              {
+                "num": "96",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Ola T."
+              }
+            ]
+          }
+        },
+        {
+          "game_id": "2026-12-03-2",
+          "date": "2026-12-03",
+          "date_label": "Thu Dec 3, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "foxes",
+            "name": "Foxes",
+            "code": "FOX",
+            "players": [
+              {
+                "num": "8",
+                "name": "Dee S."
+              },
+              {
+                "num": "13",
+                "name": "Pax W."
+              },
+              {
+                "num": "18",
+                "name": "Quin M."
+              },
+              {
+                "num": "24",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Kai M."
+              },
+              {
+                "num": "61",
+                "name": "Quin N."
+              },
+              {
+                "num": "80",
+                "name": "Val D."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
+          },
+          "home": {
+            "id": "comets",
+            "name": "Comets",
+            "code": "COM",
+            "players": [
+              {
+                "num": "1",
+                "name": "Amy P."
+              },
+              {
+                "num": "36",
+                "name": "Eli F."
+              },
+              {
+                "num": "51",
+                "name": "Pax F."
+              },
+              {
+                "num": "56",
+                "name": "Cal B."
+              },
+              {
+                "num": "61",
+                "name": "Ada M."
+              },
+              {
+                "num": "78",
+                "name": "Nell B."
+              },
+              {
+                "num": "90",
+                "name": "Cal P."
+              },
+              {
+                "num": "",
+                "name": "Ted L."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "file": "2026-12-10.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-10-1",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "foxes",
+            "name": "Foxes",
+            "code": "FOX",
+            "players": [
+              {
+                "num": "8",
+                "name": "Dee S."
+              },
+              {
+                "num": "13",
+                "name": "Pax W."
+              },
+              {
+                "num": "18",
+                "name": "Quin M."
+              },
+              {
+                "num": "24",
+                "name": "Wes T."
+              },
+              {
+                "num": "41",
+                "name": "Kai M."
+              },
+              {
+                "num": "61",
+                "name": "Quin N."
+              },
+              {
+                "num": "80",
+                "name": "Val D."
+              },
+              {
+                "num": "",
+                "name": "Cleo A."
+              }
+            ]
+          },
+          "home": {
+            "id": "rapids",
+            "name": "Rapids",
+            "code": "RAP",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "1",
+                "name": "Ada C."
+              },
+              {
+                "num": "25",
+                "name": "Max T."
+              },
+              {
+                "num": "42",
+                "name": "Mae T."
+              },
+              {
+                "num": "49",
+                "name": "Tam C."
+              },
+              {
+                "num": "57",
+                "name": "Eve L."
+              },
+              {
+                "num": "80",
+                "name": "Val J."
+              },
+              {
+                "num": "",
+                "name": "Eve B."
+              }
+            ]
+          }
+        },
+        {
+          "game_id": "2026-12-10-2",
+          "date": "2026-12-10",
+          "date_label": "Thu Dec 10, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "pines",
+            "name": "Pines",
+            "code": "PIN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Joy N."
+              },
+              {
+                "num": "4",
+                "name": "Oz L."
+              },
+              {
+                "num": "29",
+                "name": "Gwen W."
+              },
+              {
+                "num": "59",
+                "name": "Mae F."
+              },
+              {
+                "num": "77",
+                "name": "Tam K."
+              },
+              {
+                "num": "78",
+                "name": "Finn F."
+              },
+              {
+                "num": "96",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Ola T."
+              }
+            ]
+          },
+          "home": {
+            "id": "herons",
+            "name": "Herons",
+            "code": "HER",
+            "players": [
+              {
+                "num": "10",
+                "name": "Noa F."
+              },
+              {
+                "num": "29",
+                "name": "Noa H."
+              },
+              {
+                "num": "41",
+                "name": "Jax D."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Jax F."
+              },
+              {
+                "num": "45",
+                "name": "Kai G."
+              },
+              {
+                "num": "72",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Ben E."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "file": "2026-12-17.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-1",
+          "date": "2026-12-17",
+          "date_label": "Thu Dec 17, 2026",
+          "time": "7:00 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "rapids",
+            "name": "Rapids",
+            "code": "RAP",
+            "players": [
+              {
+                "num": "00",
+                "name": "Una W."
+              },
+              {
+                "num": "1",
+                "name": "Ada C."
+              },
+              {
+                "num": "25",
+                "name": "Max T."
+              },
+              {
+                "num": "42",
+                "name": "Mae T."
+              },
+              {
+                "num": "49",
+                "name": "Tam C."
+              },
+              {
+                "num": "57",
+                "name": "Eve L."
+              },
+              {
+                "num": "80",
+                "name": "Val J."
+              },
+              {
+                "num": "",
+                "name": "Eve B."
+              }
+            ]
+          },
+          "home": {
+            "id": "herons",
+            "name": "Herons",
+            "code": "HER",
+            "players": [
+              {
+                "num": "10",
+                "name": "Noa F."
+              },
+              {
+                "num": "29",
+                "name": "Noa H."
+              },
+              {
+                "num": "41",
+                "name": "Jax D."
+              },
+              {
+                "num": "42",
+                "name": "Alf G."
+              },
+              {
+                "num": "44",
+                "name": "Jax F."
+              },
+              {
+                "num": "45",
+                "name": "Kai G."
+              },
+              {
+                "num": "72",
+                "name": "Noa A."
+              },
+              {
+                "num": "",
+                "name": "Ben E."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "file": "2026-12-22.pdf",
+      "games": [
+        {
+          "game_id": "2026-12-17-2",
+          "date": "2026-12-22",
+          "date_label": "Tue Dec 22, 2026",
+          "time": "8:15 PM",
+          "venue": "[Venue]",
+          "surface": null,
+          "type": "Regular",
+          "away": {
+            "id": "pines",
+            "name": "Pines",
+            "code": "PIN",
+            "players": [
+              {
+                "num": "3",
+                "name": "Joy N."
+              },
+              {
+                "num": "4",
+                "name": "Oz L."
+              },
+              {
+                "num": "29",
+                "name": "Gwen W."
+              },
+              {
+                "num": "59",
+                "name": "Mae F."
+              },
+              {
+                "num": "77",
+                "name": "Tam K."
+              },
+              {
+                "num": "78",
+                "name": "Finn F."
+              },
+              {
+                "num": "96",
+                "name": "Dax D."
+              },
+              {
+                "num": "",
+                "name": "Ola T."
+              }
+            ]
+          },
+          "home": {
+            "id": "comets",
+            "name": "Comets",
+            "code": "COM",
+            "players": [
+              {
+                "num": "1",
+                "name": "Amy P."
+              },
+              {
+                "num": "36",
+                "name": "Eli F."
+              },
+              {
+                "num": "51",
+                "name": "Pax F."
+              },
+              {
+                "num": "56",
+                "name": "Cal B."
+              },
+              {
+                "num": "61",
+                "name": "Ada M."
+              },
+              {
+                "num": "78",
+                "name": "Nell B."
+              },
+              {
+                "num": "90",
+                "name": "Cal P."
+              },
+              {
+                "num": "",
+                "name": "Ted L."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# The season every envelope case is checked against: the schedule rows (as the loader would give them), the game ids
+# whose schedule row has a problem, and the photos in the season folder. A case's `fixture:` block names the file
+# (`stem`, the file name without .yml), the folder it sits in (games or drafts) and, with `photos: false`, checks it
+# the way the entry page does (it knows no photos).
+rows:
+  - {game_id: 2026-11-05-1, home: otters, away: ravens}
+  - {game_id: 2026-11-05-2, home: badgers, away: moose}
+  - {game_id: 2026-11-12-1, home: otters, away: moose, status: cancelled}
+  - {game_id: 2027-04-01-1, home: Winner SF1, away: Winner SF2, type: playoff, teams_known: false}
+  - {game_id: 2027-04-08-1, home: otters, away: badgers, type: playoff}
+rejected: [2026-11-19-1]
+photos: [sheets/2026-11-05-1.jpg, sheets/2026-11-05-2.png, photos/late.jpg]

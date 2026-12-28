@@ -1,0 +1,40 @@
+matches:
+  - {at: sheet.roster.home.0.player, player: len-t, status: matched}
+  - {at: sheet.roster.home.1.player, player: barry-s, status: matched}
+  - {at: sheet.roster.home.2.player, player: gord-p, status: matched}
+  - {at: sheet.roster.home.3.player, player: ken-l, status: matched}
+  - {at: sheet.roster.away.0.player, player: murray-b, status: matched}
+  - {at: sheet.roster.away.1.player, player: wayne-k, status: matched}
+  - {at: sheet.roster.away.2.player, player: rod-b, status: matched}
+  - {at: sheet.roster.away.3.player, player: stu-g, status: matched}
+flags: [sheet.goals.0.time]
+file:
+  game_id: 2026-11-05-1
+  status: draft
+  home: rapids
+  away: pines
+  scorekeeper: Pat S.
+  sheet:
+    roster:
+      home:
+        - {player: len-t, num: 31}
+        - {player: barry-s, num: 4}
+        - {player: gord-p, num: 12}
+        - {player: ken-l, num: 17}
+      away:
+        - {player: murray-b, num: 1}
+        - {player: wayne-k, num: 9}
+        - {player: rod-b, num: 14}
+        - {player: stu-g, num: 35}
+    goals:
+      - {period: 1, time: "4:12", side: home, num: 12, assists: [4, 17]}
+      - {period: 2, time: "9:38", side: away, num: 9, assists: [14], strength: PP}
+      - {period: 3, time: "12:09", side: home, num: 4}
+    penalties:
+      - {period: 2, time: "8:00", side: home, num: 17, infraction: Tripping, minutes: 2}
+    goalies:
+      home: [{num: 31, ga: 1}]
+      away: [{num: 1, ga: 2}]
+    score:
+      home: {periods: [1, 0, 1], ot: ~, so: ~, final: 2}
+      away: {periods: [0, 1, 0], ot: ~, so: ~, final: 1}

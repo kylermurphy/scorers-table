@@ -4,7 +4,7 @@ A public template for a small recreational league's website (standings,
 schedule, results, player stats, past seasons), built from the league's paper
 score sheets. Four sports, all built (stage 5): basketball (part 1, merged), curling (part 2, merged),
 hockey (part 3, merged) and slo-pitch (part 4, merged). The repository's own site is a **showcase** (a landing page at `/` with a card and live
-mini-preview per sport; merged). **Stage 6** (every sport in every layout, a faster build) is built and in review. Read
+mini-preview per sport; merged). **Stage 6** (every sport in every layout, a faster build) is built; **stage 7** (the entry page) is built and in review, as are the printable score sheets. Read
 `BRIEF.md` (what it is and why), `PLAN.md` (the stages) and `docs/design.md` (the designs) before starting
 work. Grew out of `tb-masters-basketball/website`; that repo is a reference,
 not a dependency.
@@ -52,11 +52,32 @@ The Chromium tests (`tests/test_nested_layout.py`, the old-browser test in `test
 Playwright on a computer but FAIL when `CI` is set (`skip_unless_ci`, as for Ruby): CI installs `requirements-ci.txt`
 (`requirements.txt` + pinned Playwright and pytest-xdist) and `playwright install --with-deps chromium`, and runs `pytest -n auto` (nightly runs skip the tests); keep `requirements.txt` light.
 
-## Layouts (stage 6, in review)
+## Layouts (stage 6)
 Every sport works in every layout (`layout:` in `league.yml`; the sport's own is the default): keep it so.
 `python scripts/sweep_layouts.py --extras` builds the whole matrix and checks every page by machine (a tool for a
 stage's end, not CI; a full run rewrites `docs/qa/layouts.md`, including the hand notes). See `docs/design.md`,
 "Layouts as a setting", and `docs/stage-6-spec.md`.
+
+## The entry page (stage 7, in review)
+`/enter/` types a score sheet on a phone (the one page that needs JavaScript; `entry_page: false` leaves it out). Read
+`docs/stage-7-spec.md`; the volunteer's guide is `docs/entry.md` (keep it true). `_layouts/entry.html`,
+`assets/js/entry/{core,sheet,page,import}.js`, `assets/css/parts-entry.css`, each sport's `sheet.yml` (the boxes),
+`rules.js`, `prompt.md` and `fixtures/paste/`; `build.py` writes `enter/` (generated). **Python first:** change
+`rules.py`, rewrite the fixtures, then `rules.js` until `node --test "tests/js/*.test.mjs"` passes;
+`MUTATIONS=all python -m pytest -n auto tests/test_rules_js_mutations.py` before review. `python scripts/check_entry.py`
+checks the built pages; the layout sweep covers them.
+
+## The printed sheets (built, in review)
+A PDF per sport from the same `sheet.yml` as the entry page (black only; Letter, or A4; `score_sheets: letter | a4 |
+false` in `league.yml`). Read `docs/score-sheets-spec.md` and `docs/sports.md`, "The `print:` keys".
+`build.py` plans (`_data/computed/print.json`, `scripts/sheets/plan.py`, no reportlab); `scripts/make_sheets.py` draws
+`score-sheets/` (generated, git-ignored) with `scripts/sheets/{layout,draw,style}.py`; the workflow and
+`build_preview.sh` run it, and the Schedule links only files that exist. reportlab is pinned exactly in
+`requirements.txt` (output must be byte-identical; raise it on purpose). The engine never tests the sport: a gap is a
+new `print:` key in the engine. `print:` never changes `/enter/`. Raise `ENGINE` in `plan.py` when the engine moves a
+box. After a change: `python scripts/render_sheets.py [sport] --out <folder>` and read every page, rewrite the golden
+`print.json` (`UPDATE_GOLDEN=1 pytest tests/test_golden.py`), `python -m pytest tests/test_sheets_*.py`. How-to lines
+may state the sport's typical default; only `{option}` values print `[placeholder]`.
 
 ## The core (stage 4, merged), basketball (stage 5 part 1, merged), curling (part 2, merged), hockey (part 3, merged), slo-pitch (part 4, merged) and the landing page
 Read `docs/stage-4-spec.md` (the design, with the decisions the owner approved), `docs/data.md` (the data files)
@@ -87,10 +108,11 @@ _layouts/ _includes/        Jekyll: one include per design-system part (_include
                             is the landing page's card, a window in the sport's own look)
 index.html schedule/ ...    the pages; assets/css (stage 3), assets/js/site.js (the theme toggle, and its copy onto the landing page's windows)
 tests/                      pytest: unit, golden (tests/golden), Jekyll smoke, parity with the design-system page, Chromium (CI only fails without it)
-.github/workflows/build.yml tests -> contrast -> build -> Jekyll -> preview -> link check -> sideways-scroll check -> deploy (nightly: no tests or browser checks)
+.github/workflows/build.yml tests -> contrast -> build -> Jekyll -> preview -> link check -> sideways-scroll check -> entry page check -> deploy (nightly: no tests or browser checks)
 ```
 Commands: `python scripts/build.py [--sample] [--check]` (always run it before previewing data changes: it also
-writes the stub pages and the active season), `bundle exec jekyll serve`, `python -m pytest`,
+writes the stub pages and the active season), `python scripts/make_sheets.py [--time]` (the score sheet PDFs),
+`bundle exec jekyll serve`, `python -m pytest`,
 `python scripts/make_sample.py` (rewrites `data/sample-*/` for the sport in `league.yml`: made-up, deterministic,
 committed), `bundle exec jekyll build && scripts/build_preview.sh` (the preview copies into `_site/`); with `landing_page: true`
 the first build is `bundle exec jekyll build --config _config.yml,_config.landing.yml`.
@@ -102,9 +124,9 @@ Rules that came with the core:
 - **Includes never test the sport** and read only the computed JSON; sports supply data (words, flags, blocks),
   not templates. A new part is added to the design system first (specimen, CSS, contrast pairs) and then to
   `_includes/parts/` with a parity case.
-- **Sport rules live in `sports/<id>/rules.py`** (Python first; the JavaScript copy for the entry page comes
-  with stage 7 and is tested against the shared `sports/<id>/fixtures/`, so change a rule and rewrite the
-  fixtures: `UPDATE_FIXTURES=1 python -m pytest tests/test_basketball_fixtures.py`, then read the diff).
+- **Sport rules live in `sports/<id>/rules.py`** (Python first; the JavaScript copy for the entry page
+  is `rules.js`, tested against the shared `sports/<id>/fixtures/`, so change a rule and rewrite the
+  fixtures: `UPDATE_FIXTURES=1 python -m pytest tests/test_basketball_fixtures.py`, then read the diff, then port it).
 - **Sport previews.** `league.yml` `sport_previews` (shipped `true`) builds a made-up demo league for every sport
   with a `sample.py` at `/<sport>/` (not the stub: `demo: false`), beside `preview` (`/preview/`, the league's own
   look with made-up games). Neither is linked from the league's own pages; sport previews are always `noindex`
@@ -175,4 +197,5 @@ checks the data and works out the numbers. One local Jekyll plugin,
 `_plugins/liquid_assign_score.rb`: it stops Liquid 4's `assign` from walking the whole season on every page (the build
 time grew with the square of the league; no output changes). Allowed because Actions builds the site; add no other
 Ruby plugin beyond Pages-safe ones. `python scripts/bench_build.py --teams 30` times a big league. No JavaScript framework:
-`assets/js/site.js` is the theme toggle (and copies the theme onto the landing page's windows); the pages work with JavaScript off.
+`assets/js/site.js` is the theme toggle (and copies the theme onto the landing page's windows); the pages work with JavaScript off,
+except the entry page.

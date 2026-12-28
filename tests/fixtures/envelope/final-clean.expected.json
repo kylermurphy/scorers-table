@@ -1,0 +1,20 @@
+{
+  "problems": [],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": "Lee M.",
+    "scorekeeper": "Pat S.",
+    "notes": [
+      "Started ten minutes late."
+    ],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {
+      "final": {
+        "home": 21,
+        "away": 20
+      }
+    }
+  }
+}

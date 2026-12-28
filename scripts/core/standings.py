@@ -21,12 +21,12 @@ Choices where the spec leaves room (also in the docstrings that use them):
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Any, Callable, Iterable, Mapping
 
 from scripts.core import fmt
-from scripts.core.model import Problem, Reading, Team
+from scripts.core.model import Problem, Reading, Score, Team
 from scripts.core.problems import join_path
 
 # The columns the engine works out itself; any other name in `columns` is a sport team stat (sport.yml
@@ -81,9 +81,23 @@ class StandingsResult:
 
 # ------------------------------------------------------------------ one game -> a result per team
 
-def _final_at(game: StandingsGame) -> str:
-    final_at = game.reading.score.final_at if game.reading else {}
-    return final_at.get("home") or next(iter(final_at.values()), "")
+def score_problems(score: Score, game_type: str, ties: bool) -> list[Problem]:
+    """The standings' check of a finished score (no file set): both Final boxes hold a whole number, a playoff
+    game is never tied, and a regular-season game is tied only when the league's `standings.ties` allows it. One
+    error at most, at the home side's Final box (`Score.final_at`). The entry page runs the same check
+    (`assets/js/entry/core.js`, `scoreProblems`; shared fixtures in tests/fixtures/envelope/standings.yml)."""
+    at = score.final_at.get("home") or next(iter(score.final_at.values()), "")
+    home, away = score.final.get("home"), score.final.get("away")
+    if not all(isinstance(n, int) and not isinstance(n, bool) for n in (home, away)):
+        return [Problem("error", at, "This game has no final score for both sides; fill in the Final boxes.")]
+    if home == away:
+        if game_type == "playoff":
+            return [Problem("error", at, f"A playoff game cannot end tied ({home}-{away}); "
+                                         "check the Final boxes and the overtime boxes.")]
+        if not ties:
+            return [Problem("error", at, f"This league does not allow tied games, but this one ended "
+                                         f"{home}-{away}; check the Final boxes and the overtime boxes.")]
+    return []
 
 
 def game_results(game: StandingsGame, standings: Mapping[str, Any], regulation_periods: int
@@ -107,16 +121,10 @@ def game_results(game: StandingsGame, standings: Mapping[str, Any], regulation_p
     if game.reading is None:
         return None, problem("", "This game has neither a score sheet nor a forfeit.")
     score = game.reading.score
+    found = score_problems(score, game.type, standings["ties"])
+    if found:
+        return None, [replace(p, file=game.file) for p in found]
     home, away = score.final.get("home"), score.final.get("away")
-    if not all(isinstance(n, int) and not isinstance(n, bool) for n in (home, away)):
-        return None, problem(_final_at(game), "This game has no final score for both sides; fill in the Final boxes.")
-    if home == away:
-        if game.type == "playoff":
-            return None, problem(_final_at(game), f"A playoff game cannot end tied ({home}-{away}); "
-                                 "check the Final boxes and the overtime boxes.")
-        if not standings["ties"]:
-            return None, problem(_final_at(game), f"This league does not allow tied games, but this one ended "
-                                 f"{home}-{away}; check the Final boxes and the overtime boxes.")
     won = {"home": 0, "away": 0}
     for h, a in zip(score.periods["home"], score.periods["away"]):
         if h is not None and a is not None and h != a:          # a tied or unplayed period gives nobody a point

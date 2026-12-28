@@ -1,0 +1,29 @@
+{
+  "problems": [
+    {
+      "level": "error",
+      "at": "chekced_by",
+      "message": "'chekced_by' is not a known key here. Did you mean 'checked_by'? Allowed: game_id, status, home, away, checked_by, scorekeeper, notes, review, photo, forfeit, sheet."
+    },
+    {
+      "level": "error",
+      "at": "when",
+      "message": "'when' is not a known key here. Allowed: game_id, status, home, away, checked_by, scorekeeper, notes, review, photo, forfeit, sheet."
+    },
+    {
+      "level": "error",
+      "at": "checked_by",
+      "message": "is required. Add a 'checked_by:' line."
+    }
+  ],
+  "envelope": {
+    "readable": true,
+    "row": "2026-11-05-1",
+    "checked_by": null,
+    "scorekeeper": null,
+    "notes": [],
+    "photo": "sheets/2026-11-05-1.jpg",
+    "forfeit": null,
+    "sheet": {}
+  }
+}

@@ -1,0 +1,3 @@
+# The entry page knows no photos: a named photo is taken as written, none is found by its name, nothing is warned.
+fixture: {stem: 2026-11-05-1, folder: drafts, photos: false}
+file: {game_id: 2026-11-05-1, status: draft, home: otters, away: ravens, photo: sheets/nope.jpg, sheet: {}}

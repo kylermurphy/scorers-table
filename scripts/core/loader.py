@@ -31,6 +31,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from scripts.core.config import Settings, effective_settings
+from scripts.core.envelope import ENVELOPE_KEYS, PHOTO_SUFFIXES, check_envelope  # noqa: F401 (re-exported)
 from scripts.core.fmt import is_first_last, parse_date, parse_time
 from scripts.core.model import League, Player, Problem, Reading, SportContext, SportDef, Team
 from scripts.core.problems import (
@@ -44,10 +45,7 @@ TEAM_KEYS = ("id", "name", "code", "slot", "colour")
 PLAYER_KEYS = ("id", "name", "team", "number", "sub", "position")
 SCHEDULE_REQUIRED = ("game_id", "date", "time", "home", "away")
 SCHEDULE_COLUMNS = (*SCHEDULE_REQUIRED, "venue", "surface", "type", "round", "week", "status", "moved_from")
-ENVELOPE_KEYS = ("game_id", "status", "home", "away", "checked_by", "scorekeeper", "notes", "review", "photo",
-                 "forfeit", "sheet")
 GAME_TYPES = ("regular", "playoff")
-PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".pdf")
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
 CODE_RE = re.compile(r"[A-Z0-9]{2,4}")
 NUMBER_RE = re.compile(r"0|00|[1-9][0-9]?")
@@ -695,136 +693,20 @@ def _load_game_file(path: Path, file: str, ctx: _GameContext) -> tuple[LoadedGam
     if problems:
         return None, problems
     c = Checker(file)
-    if raw is None:
-        c.error("", "This file is empty. A game file starts with game_id, status, home, away and checked_by.")
+    env, found = check_envelope(raw, stem=path.stem, folder="games", rows=ctx.rows, rejected=ctx.rejected,
+                                photo_exists=lambda rel: (ctx.folder / rel).is_file())
+    c.extend(found)
+    if not env.readable:
         return None, c.problems
-    if c.mapping(raw, "", allowed=ENVELOPE_KEYS, required=("game_id", "status", "home", "away", "checked_by")) is None:
-        return None, c.problems
-    row = _envelope_row(c, raw, path.stem, ctx)
-    _envelope_status(c, raw)
-    _envelope_sides(c, raw, row)
-    checked_by = _name_field(c, raw, "checked_by")
-    scorekeeper = _name_field(c, raw, "scorekeeper")
-    notes = _envelope_notes(c, raw)
-    _envelope_review(c, raw)
-    photo = _envelope_photo(c, raw, path.stem, ctx.folder)
-    forfeit = _envelope_forfeit(c, raw, row)
-    sheet = _envelope_sheet(c, raw, forfeit)
+    row = env.row
     sheet_ctx = _sport_context(ctx, row)
     reading = None
-    if sheet is not None and sheet_ctx is not None:
-        reading = _check_and_read(c, sheet, sheet_ctx, ctx.sport_def)
+    if env.sheet is not None and sheet_ctx is not None:
+        reading = _check_and_read(c, env.sheet, sheet_ctx, ctx.sport_def)
     if row is None or sheet_ctx is None or not c.ok:
         return None, c.problems
-    return LoadedGame(row.game_id, ctx.season.id, file, row, row.home, row.away, checked_by or "", sheet_ctx,
-                      scorekeeper, tuple(notes), photo, forfeit, sheet, reading), c.problems
-
-
-def _envelope_row(c: Checker, raw: dict, stem: str, ctx: _GameContext) -> ScheduleRow | None:
-    gid = c.ident(raw["game_id"], "game_id") if "game_id" in raw else None
-    if gid is not None and gid != stem:
-        c.error("game_id", f"{gid!r} does not match the file name {stem}.yml. Name the file after the game_id.")
-    row = ctx.rows.get(stem)             # the file name is the game's identity; game_id must agree with it
-    if row is None and stem in ctx.rejected:
-        c.error("game_id", f"{stem!r} is on a row of schedule.csv that has a problem (see schedule.csv). Fix that "
-                           "row; this file is checked again once it is.")
-    elif row is None and gid is not None:
-        hint = suggest(stem, ctx.rows)
-        c.error("game_id", f"{stem!r} is not a game in schedule.csv." + (f" Did you mean {hint!r}?" if hint else "")
-                + " Add the game to the schedule first.")
-    elif row is not None and row.cancelled:
-        c.error("game_id", f"{row.game_id!r} is marked cancelled in schedule.csv, so it cannot have a game file. "
-                           "Delete this file, or clear the cancelled status.")
-    return row
-
-
-def _envelope_status(c: Checker, raw: dict) -> None:
-    if "status" not in raw:
-        return
-    if raw["status"] == "draft":
-        c.error("status", "is 'draft', but the build reads only finished sheets. Move the file to drafts/, "
-                          "or finish it and write 'status: final'.")
-    else:
-        c.choice(raw["status"], "status", ("final",))
-
-
-def _envelope_sides(c: Checker, raw: dict, row: ScheduleRow | None) -> None:
-    sides = [c.ident(raw[k], k) if k in raw else None for k in ("home", "away")]
-    if row is not None and None not in sides and (row.home, row.away) != tuple(sides):
-        c.error("home", f"{sides[0]}/{sides[1]} doesn't match schedule.csv ({row.home}/{row.away}). "
-                        "Fix the file, or the schedule row.")
-
-
-def _name_field(c: Checker, raw: dict, key: str) -> str | None:
-    if key not in raw:
-        return None
-    if is_first_last(raw[key]):
-        return raw[key]
-    c.error(key, f"{raw[key]!r} should be 'First L.' (a first name and the last initial, never a full name).")
-    return None
-
-
-def _envelope_notes(c: Checker, raw: dict) -> list[str]:
-    notes: list[str] = []
-    for i, note in enumerate(c.sequence(raw["notes"], "notes") or [] if "notes" in raw else []):
-        if c.mapping(note, join_path("notes", i), required=("text",)) is not None and "text" in note:
-            text = c.text(note["text"], join_path("notes", i, "text"))
-            if text:
-                notes.append(text)
-    return notes
-
-
-def _envelope_review(c: Checker, raw: dict) -> None:
-    items = c.sequence(raw["review"], "review") if "review" in raw else None
-    for i, item in enumerate(items or []):
-        if c.mapping(item, join_path("review", i), required=("at", "note")) is not None:
-            for k in ("at", "note"):
-                if k in item:
-                    c.text(item[k], join_path("review", i, k))
-    if items:
-        c.warning("review", "still has review notes. They belong to drafts; clear them once the sheet is checked.")
-
-
-def _envelope_photo(c: Checker, raw: dict, stem: str, folder: Path) -> str | None:
-    """The photo: `photo:` (a path inside the season folder) or by convention `sheets/<game_id>.*`."""
-    if "photo" in raw:
-        text = c.text(raw["photo"], "photo")
-        if text is None:
-            return None
-        path = Path(text)
-        if path.is_absolute() or ".." in path.parts or text.startswith("/"):
-            c.error("photo", f"{text!r} must be a path inside the season folder, like sheets/{stem}.jpg (no leading '/').")
-            return None
-        if not (folder / path).is_file():
-            c.warning("photo", f"{text!r} is not in the season folder. Add the photo there, or remove the 'photo:' line.")
-            return None
-        return path.as_posix()
-    for suffix in PHOTO_SUFFIXES:
-        if (folder / "sheets" / f"{stem}{suffix}").is_file():
-            return f"sheets/{stem}{suffix}"
-    return None
-
-
-def _envelope_forfeit(c: Checker, raw: dict, row: ScheduleRow | None) -> str | None:
-    if "forfeit" not in raw:
-        return None
-    team = c.ident(raw["forfeit"], "forfeit")
-    if team is not None and row is not None and team not in (row.home, row.away):
-        c.error("forfeit", f"{team!r} is not one of the two teams in this game ({row.home}, {row.away}). "
-                           "Write the id of the team that forfeited.")
-        return None
-    return team
-
-
-def _envelope_sheet(c: Checker, raw: dict, forfeit: str | None) -> dict | None:
-    if "forfeit" in raw:
-        if "sheet" in raw:
-            c.error("sheet", "must not be here: a forfeited game has no sheet. Remove the 'sheet:' block, or the 'forfeit:' line.")
-        return None
-    if "sheet" not in raw:
-        c.error("sheet", "is required. Add the 'sheet:' block with the scores, or 'forfeit: <team id>' for a forfeit.")
-        return None
-    return c.mapping(raw["sheet"], "sheet", any_keys=True)
+    return LoadedGame(row.game_id, ctx.season.id, file, row, row.home, row.away, env.checked_by or "", sheet_ctx,
+                      env.scorekeeper, tuple(env.notes), env.photo, env.forfeit, env.sheet, reading), c.problems
 
 
 def _sport_context(ctx: _GameContext, row: ScheduleRow | None) -> SportContext | None:

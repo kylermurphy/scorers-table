@@ -1,0 +1,19 @@
+# Made-up teams, players and games for the paste fixtures.
+options: {}
+teams:
+  - {id: rapids, name: Rapids, code: RAP}
+  - {id: pines, name: Pines, code: PIN}
+players:
+  - {id: len-t, name: Len T., team: rapids, number: "31", position: goalie}
+  - {id: barry-s, name: Barry S., team: rapids, number: "4"}
+  - {id: gord-p, name: Gord P., team: rapids, number: "12"}
+  - {id: ken-l, name: Ken L., team: rapids, number: "17"}
+  - {id: murray-b, name: Murray B., team: pines, number: "1", position: goalie}
+  - {id: wayne-k, name: Wayne K., team: pines, number: "9"}
+  - {id: rod-b, name: Rod B., team: pines, number: "14"}
+  - {id: chris-b, name: Chris B., team: pines, number: "21"}
+  - {id: chris-b-2, name: Chris B., team: null, number: "22", sub: true}
+  - {id: stu-g, name: Stu G., team: null, number: "35", sub: true, position: goalie}
+schedule:
+  - {game_id: 2026-11-05-1, date: 2026-11-05, home: rapids, away: pines, type: regular}
+  - {game_id: 2026-11-12-1, date: 2026-11-12, home: rapids, away: pines, type: regular}
