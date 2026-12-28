@@ -9,7 +9,7 @@ Sports: basketball, curling, hockey and slo-pitch (more later). Six layouts,
 light and dark. No ads, no trackers, players shown as "First L." only.
 
 **Status: the core works, and basketball and curling are real sports** (stage 5, both merged); hockey and slo-pitch are
-merged too, so all four sports of stage 5 exist. Stage 6 (every sport in every layout) and stage 7 (the entry page) are built; stage 7 is in review. The template ships set up for basketball with made-up sample seasons. A made-up test sport
+merged too, so all four sports of stage 5 exist. Stage 6 (every sport in every layout) and stage 7 (the entry page) are built, and so are the printable score sheets; stage 7 and the sheets are in review. The template ships set up for basketball with made-up sample seasons. A made-up test sport
 (`stub`) stays for the core's own tests. This repository's own website is a **showcase**: a landing page that shows
 each sport's demo league (see [The showcase front page](#the-showcase-front-page)).
 What it is: [`BRIEF.md`](BRIEF.md); how it gets built: [`PLAN.md`](PLAN.md); the designs and design system:
@@ -29,6 +29,7 @@ Python 3.12+, Ruby 3.3+:
 pip install -r requirements.txt
 bundle install
 python scripts/build.py --sample      # checks the data, works out the numbers, writes _data/computed/ and the page stubs
+python scripts/make_sheets.py         # the printable score sheets (PDF)
 bundle exec jekyll serve              # http://localhost:4000/
 ```
 
@@ -45,6 +46,14 @@ score sheet as boxes, checked as you type, with drafts, flags, a free prompt for
 assistant, and saving to GitHub. Set `github: {repo: "owner/name", branch: main}` in `league.yml` to get the save
 link; without it the page saves by Copy and Download. `entry_page: false` leaves the page out. The guide:
 [`docs/entry.md`](docs/entry.md). On the showcase it is at `/basketball/enter/` and the other sports' demos.
+
+## Printing score sheets
+
+Every deploy makes a printable PDF of the sport's score sheet, box for box like the entry page: one for each game day
+from today on, with the teams, date, time and place printed in, and a blank one. The Schedule page links them.
+`score_sheets:` in `league.yml` picks the paper, `letter` (default) or `a4`, or `false` for none. How to print them:
+[`docs/entry.md`](docs/entry.md#print-a-score-sheet). To make them on your computer, run
+`python scripts/make_sheets.py` after `build.py`, before `jekyll serve`.
 
 ## Choosing a sport
 
@@ -200,6 +209,7 @@ node --test "tests/js/*.test.mjs"     # the entry page's JavaScript against the 
 python scripts/check_entry.py         # the built entry pages in Chromium (after a build; needs Playwright)
 python scripts/check_contrast.py      # WCAG AA for every colour pair; writes docs/contrast.md; must pass
 python scripts/build.py --check       # validate the data only; writes nothing
+python scripts/render_sheets.py       # every demo's printed sheet as PNGs, to read by eye (needs poppler or pypdfium2)
 ```
 
 The few browser tests (the landing page's nested looks, the old-browser simulation) need Playwright and Chromium, which

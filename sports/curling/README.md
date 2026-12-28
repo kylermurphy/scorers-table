@@ -62,7 +62,8 @@ From the top: the game's details and the two rinks, with lines for the scorekeep
 tick box for the hammer in end 1; the card itself, one line per rink: a box per end (as many ends as the league
 plays), two extra-end boxes and the Total, with room for a pen (boxes about 10 mm high and 11 mm wide or more); **Shook hands** and **Time
 called**; a lineup table of four numbered rows for each rink (player, position, spare for), left off when
-`rules.lineups` is `none`; and a short how-to. Lineups are never printed in: the row is the
+`rules.lineups` is `none`; eight ruled **Notes** lines (for the game file's `notes`, which the entry page has no box
+for: add them to the file by hand); and a short how-to. Lineups are never printed in: the row is the
 throwing order, which can change from game to game. A forfeit needs no card.
 
 Fill it in with a dark pen. Write 0 for the rink that did not score in an end, and `X` in both rows for an end not

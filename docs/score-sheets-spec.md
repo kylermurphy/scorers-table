@@ -1,8 +1,8 @@
 # Score sheets spec: a printable sheet per sport, drawn from `sheet.yml`
 
-Status: **draft, awaiting the owner** (December 2026). Every decision in section 7 is *recommended, awaiting owner
-confirmation*. Nothing is built yet. This is the short follow-up to stage 7 that `PLAN.md` calls "Next: printable score
-sheets", before stage 8.
+Status: **approved, built and in review** (December 2026); the owner decided section 7. This is the short follow-up to
+stage 7, before stage 8. Where the text below differs from what was built (page orientations, lines per sheet, new
+`print:` keys), `docs/sports.md`, "The `print:` keys", and each sport's README, "The printed sheet", are right.
 
 Read with `docs/stage-7-spec.md` (section 2, the sheet spec, and 2.6, what this stage needs from it),
 `scripts/core/sheet_spec.py` (the format and the resolver), each `sports/<id>/sheet.yml` and README ("The boxes"),
@@ -350,6 +350,14 @@ upgrade would break them for nothing); the geometry tests hold the layout.
    deterministic, and print differently between PDF viewers.
 9. **Two-page sheets.** Recommended: **yes for basketball and hockey**, printed on both sides of one sheet of paper,
    with what is used during play on the front. The rest fit one page.
+
+Decided while building (December 2026):
+
+10. **Hockey's 19 goal lines** on the front are enough.
+11. **Curling's empty bottom third gets a Notes area:** `print.notes`, ruled lines for the game file's `notes`. It adds
+    no box to `sheet.yml` and no data field.
+12. **Printed how-to lines may state the sport's typical default** while a rule is unset. Only `{option}` values print
+    `[placeholder]`.
 
 ---
 

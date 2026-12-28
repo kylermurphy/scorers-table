@@ -315,6 +315,23 @@ stay in the repository so you can check a file against its sheet. The entry page
 (its save steps link to the upload page). They are **not** shown on the site, unless
 you set `photos: true` in `league.yml`.
 
+### `score-sheets/` (the printable sheets)
+
+Every deploy, nightly ones too, makes the PDFs the Schedule page links: one per game day from today on
+(`<date>.pdf`; a sport demo: the next game day only), `blank.pdf`, and `geometry.json` (where every box is). Cancelled
+games and games with unknown teams are left out. You never edit them; they are not in the repository. What goes on them
+comes from `schedule.csv`, `teams.yml` and `players.yml` (basketball and hockey print each team's regulars, not the
+subs). `build.py` writes the list of what to print (`_data/computed/print.json`) and `make_sheets.py` draws it:
+
+```
+pip install -r requirements.txt        # reportlab
+python scripts/build.py --sample       # or without --sample for your own season
+python scripts/make_sheets.py          # writes score-sheets/
+```
+
+`score_sheets:` in `league.yml` is `letter` (the default, also when the line is left out), `a4`, or `false` (no sheets
+and no links). With `landing_page: true` the front page has no sheets; each sport demo has its own.
+
 ## How to
 
 You can do all of this in GitHub's web editor: open the file, click the pencil, change it, and choose

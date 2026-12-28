@@ -448,6 +448,21 @@ def test_how_to_lines_print_on_their_own_page():
     assert "Shootout: tick the team" in two and "Shootout: tick the team" not in one
 
 
+def test_notes_lines_are_ruled_above_the_how_to_and_are_no_box_of_the_sheet():
+    """print.notes (curling's card): a titled, ruled area on the last page; the boxes are the same without it."""
+    plan, spec, opts = plan_for("curling")
+    lay = L.layout(plan)
+    titles = {t["s"]: t["y"] for t in lay.texts()}
+    assert titles["Notes"] < titles["How to fill in this sheet"] and len(lay.pages) == 1
+    with_notes = [b.path for b in lay.boxes]
+    lines = sum(i["t"] == "line" for i in lay.pages[0].items)
+    plan["sheet"] = resolve({**spec, "print": {}}, opts, print=True)
+    bare = L.layout(plan)
+    assert [b.path for b in bare.boxes] == with_notes
+    assert "Notes" not in {t["s"] for t in bare.texts()}
+    assert lines - sum(i["t"] == "line" for i in bare.pages[0].items) == 8
+
+
 def test_the_render_tool_clears_old_pages(tmp_path):
     from scripts import render_sheets
     (tmp_path / "hockey-letter-blank-3.png").write_bytes(b"old")

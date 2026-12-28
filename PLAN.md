@@ -13,8 +13,8 @@ pull request, never a merge.
 
 Status: stages 0-5 done and merged (all four sports: basketball, curling, hockey, slo-pitch), and so is the landing
 page (plan: `docs/landing-page-plan.md`; see "Landing page" below). Stage 6, the six layouts as a setting, is done.
-**Stage 7, the entry page, is done and in review. Next: printable score sheets drawn from the same `sheet.yml` (the
-follow-up stage), then stage 8.**
+**Stage 7, the entry page, is done and in review. The printable score sheets drawn from the same `sheet.yml` are built
+and in review. Next: stage 8.**
 
 ## Stage 0: brief and plan (done in the Masters website session)
 - `BRIEF.md` (what it is, the core, the sports and their club rules, layouts,
@@ -231,9 +231,11 @@ drafts with flags. Built per sport from the sport folder's spec.
 demos); the Node tests, the mutation test against `rules.py` and `scripts/check_entry.py`; the guide `docs/entry.md`;
 the layout sweep with the entry page. What is left: `docs/open-questions.md` section 11.
 
-## Next: printable score sheets
-A PDF per sport drawn from `sheet.yml`, so paper and screen match box for box (`docs/stage-7-spec.md` 2.6). Then the
-prompts gain a section on the printed form. Before stage 8.
+## Printable score sheets (built, in review)
+A PDF per sport drawn from `sheet.yml`, so paper and screen match box for box (`docs/score-sheets-spec.md`): the
+`print:` keys, the engine (`scripts/sheets/`), `make_sheets.py` in the deploy, the `score_sheets` setting, the Schedule
+links, each sport's tuning and the docs. Left: print one of each sport and fill it in with a pen; the rest is
+`docs/open-questions.md` section 12.
 
 ## Stage 8: making it a template others can use
 - "Use this template" works out of the box: the sample season shows until the

@@ -4,7 +4,7 @@ A public template for a small recreational league's website (standings,
 schedule, results, player stats, past seasons), built from the league's paper
 score sheets. Four sports, all built (stage 5): basketball (part 1, merged), curling (part 2, merged),
 hockey (part 3, merged) and slo-pitch (part 4, merged). The repository's own site is a **showcase** (a landing page at `/` with a card and live
-mini-preview per sport; merged). **Stage 6** (every sport in every layout, a faster build) is built; **stage 7** (the entry page) is built and in review. Read
+mini-preview per sport; merged). **Stage 6** (every sport in every layout, a faster build) is built; **stage 7** (the entry page) is built and in review, as are the printable score sheets. Read
 `BRIEF.md` (what it is and why), `PLAN.md` (the stages) and `docs/design.md` (the designs) before starting
 work. Grew out of `tb-masters-basketball/website`; that repo is a reference,
 not a dependency.
@@ -67,6 +67,18 @@ stage's end, not CI; a full run rewrites `docs/qa/layouts.md`, including the han
 `MUTATIONS=all python -m pytest -n auto tests/test_rules_js_mutations.py` before review. `python scripts/check_entry.py`
 checks the built pages; the layout sweep covers them.
 
+## The printed sheets (built, in review)
+A PDF per sport from the same `sheet.yml` as the entry page (black only; Letter, or A4; `score_sheets: letter | a4 |
+false` in `league.yml`). Read `docs/score-sheets-spec.md` and `docs/sports.md`, "The `print:` keys".
+`build.py` plans (`_data/computed/print.json`, `scripts/sheets/plan.py`, no reportlab); `scripts/make_sheets.py` draws
+`score-sheets/` (generated, git-ignored) with `scripts/sheets/{layout,draw,style}.py`; the workflow and
+`build_preview.sh` run it, and the Schedule links only files that exist. reportlab is pinned exactly in
+`requirements.txt` (output must be byte-identical; raise it on purpose). The engine never tests the sport: a gap is a
+new `print:` key in the engine. `print:` never changes `/enter/`. Raise `ENGINE` in `plan.py` when the engine moves a
+box. After a change: `python scripts/render_sheets.py [sport] --out <folder>` and read every page, rewrite the golden
+`print.json` (`UPDATE_GOLDEN=1 pytest tests/test_golden.py`), `python -m pytest tests/test_sheets_*.py`. How-to lines
+may state the sport's typical default; only `{option}` values print `[placeholder]`.
+
 ## The core (stage 4, merged), basketball (stage 5 part 1, merged), curling (part 2, merged), hockey (part 3, merged), slo-pitch (part 4, merged) and the landing page
 Read `docs/stage-4-spec.md` (the design, with the decisions the owner approved), `docs/data.md` (the data files)
 and `docs/sports.md` (the sport folder) before touching it; for basketball also `docs/stage-5-basketball-spec.md`,
@@ -99,7 +111,8 @@ tests/                      pytest: unit, golden (tests/golden), Jekyll smoke, p
 .github/workflows/build.yml tests -> contrast -> build -> Jekyll -> preview -> link check -> sideways-scroll check -> entry page check -> deploy (nightly: no tests or browser checks)
 ```
 Commands: `python scripts/build.py [--sample] [--check]` (always run it before previewing data changes: it also
-writes the stub pages and the active season), `bundle exec jekyll serve`, `python -m pytest`,
+writes the stub pages and the active season), `python scripts/make_sheets.py [--time]` (the score sheet PDFs),
+`bundle exec jekyll serve`, `python -m pytest`,
 `python scripts/make_sample.py` (rewrites `data/sample-*/` for the sport in `league.yml`: made-up, deterministic,
 committed), `bundle exec jekyll build && scripts/build_preview.sh` (the preview copies into `_site/`); with `landing_page: true`
 the first build is `bundle exec jekyll build --config _config.yml,_config.landing.yml`.

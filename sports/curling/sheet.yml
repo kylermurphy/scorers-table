@@ -3,6 +3,8 @@
 # rules.js's) business, not this file's.
 form: {code: ST-CU1, title: Curling score card}
 blocks: [hammer, ends, extra, conceded, time_called, final, lineups]
+# The printed card's ruled Notes lines: for the game file's `notes`, not a box of the sheet.
+print: {notes: 8}
 # The order of the sections is the order of the keys in a saved file (the README's).
 sections:
   - id: hammer

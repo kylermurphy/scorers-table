@@ -47,12 +47,58 @@ option, all described below.
 | `sample.py` | yes | `LEAGUE_NAME`, `TEAMS`, and one function that writes a believable sheet. |
 | `README.md` | yes | The game file format, box by box, with the problem paths. This is the volunteer's reference (`docs/data.md` points to it). A missing one is a warning when the sport loads and a failure of the contract test. |
 | `fixtures/` | stage 5 | Shared test files: `<name>.yml` plus `<name>.expected.json` (every problem `check` must return, and what `read` returns), one case per check. `tests/test_<id>_fixtures.py` runs them against `rules.py`; the JavaScript port will run the same files. Basketball and curling have them (`sports/basketball/fixtures/README.md`; curling's `README.md` is in `sports/curling/fixtures/`). To change a rule, change `rules.py` and rewrite the files: `UPDATE_FIXTURES=1 python -m pytest tests/test_<id>_fixtures.py`, then read the diff. |
-| `sheet.yml` | stage 7 | The score sheet's boxes as data (`docs/stage-7-spec.md` section 2; schema in `scripts/core/sheet_spec.py`): the entry page draws it, the PDF stage will print it. **List a section's boxes in the order the sport's files write their keys** (the README's examples, `sample.py`'s files): the page saves in that order, so a different one rewrites every row of an edited file (`tests/test_entry_saves_unchanged.py`). A sub's written name is `write_in: name` on the player column, not a column of its own (another player column, curling's `spare_for`, is matched on its own when an answer is pasted). A word a number box also holds is `words: {bench: Bench}` (a button beside it: a phone's number keyboard cannot type it); a choice's buttons say its `labels:` (`[true, false]` as Scored and Missed), never True and False. The rows' first column is the fixed one on a phone: give the player column a `size` (basketball: 12). `tests/test_sheet_spec.py` checks every box against the fixtures both ways. |
+| `sheet.yml` | stage 7 | The score sheet's boxes as data (`docs/stage-7-spec.md` section 2; schema in `scripts/core/sheet_spec.py`): the entry page draws it, the printed sheet is drawn from it. **List a section's boxes in the order the sport's files write their keys** (the README's examples, `sample.py`'s files): the page saves in that order, so a different one rewrites every row of an edited file (`tests/test_entry_saves_unchanged.py`). A sub's written name is `write_in: name` on the player column, not a column of its own (another player column, curling's `spare_for`, is matched on its own when an answer is pasted). A word a number box also holds is `words: {bench: Bench}` (a button beside it: a phone's number keyboard cannot type it); a choice's buttons say its `labels:` (`[true, false]` as Scored and Missed), never True and False. The rows' first column is the fixed one on a phone: give the player column a `size` (basketball: 12). `tests/test_sheet_spec.py` checks every box against the fixtures both ways. |
 | `rules.js` | stage 7 | `check`, `read` and (if `rules.py` has it) `readable`, ported line for line from `rules.py`. Run by `tests/js/sport_fixtures.test.mjs` on the shared fixtures, and by `tests/test_rules_js_mutations.py` against `rules.py` on thousands of broken sheets (`MUTATIONS=all` for every one, before review). Python first: change `rules.py`, rewrite the fixtures, then this file. |
 | `prompt.md` | stage 7 | The sport's part of the chat prompt, starting at its settings line ("**This league:** ..."); `docs/entry-prompt.md` holds the beginning and end every sport shares. `{{options.<name>}}` is filled in. No league data. |
 | `fixtures/paste/` | stage 7 | Made-up chat answers for the importer (`context.yml`; `clean`, `misspelt-and-missing`, `ambiguous`: `.txt` and `.expected.yml`), run by `tests/js/sheet.test.mjs`; `clean.txt` is also pasted by `scripts/check_entry.py` in the browser. A problem a fixture means to put in "Other problems" (an unknown key or side) is listed in that test's `OTHER`, one line each. |
 | `convert_masters.py` | basketball only | A one-off converter: a Masters Basketball League data folder in, a scorers-table `data/` folder out. Not part of the contract; see [the basketball README](../sports/basketball/README.md). |
-| `print:` in `sheet.yml` | score sheets | The printable sheet, drawn from the same spec: a closed list of keys (`docs/score-sheets-spec.md`, section 3, and the docstring of `scripts/core/sheet_spec.py`): `orient`, `pages`, `how_to` (lines with a `page`, `when`, `unless`); on a section `page`, `area`, `width`, `scale`, `join`, `rows`, `numbered`, `extra`, `split`, `prefill`, `label`, `help`; on a box `label`, `help`, `per_page`. Printed words may name an option as `{name}`. |
+| `print:` in `sheet.yml` | score sheets | How the printable sheet differs from the page: see [The `print:` keys](#the-print-keys). |
+
+## The `print:` keys
+
+The printed sheet (`scripts/sheets/`, drawn by `scripts/make_sheets.py`) comes from the same `sheet.yml` as the entry
+page. `print:` says how paper differs; the entry page never sees these keys. It is a **closed list**, checked with a
+path for every problem (`scripts/core/sheet_spec.py`, whose docstring is the reference). A sport with no `print:` keys
+still prints every box. A missing feature goes into the engine, never as a one-off in a sport; the engine never tests
+the sport id.
+
+**Top level** (`print:` beside `form`):
+
+| Key | Values | What it does |
+|---|---|---|
+| `orient` | `portrait` (default), `landscape` | the page's way up |
+| `pages` | 1 (default), 2 | two pages are the two sides of one sheet |
+| `how_to` | lines: text, or `{text, page, when, unless}` | the how-to box. Text alone goes on the last page; `page` puts a line on that page; `when` / `unless` print it only while, or unless, the league's options match. Left out: each section's "label: help" |
+| `notes` | 1 to 30 | that many ruled lines under "Notes" on the last page, above the how-to, for the game file's `notes`. Not a box of the sheet |
+
+**On a section:**
+
+| Key | For | What it does (default) |
+|---|---|---|
+| `page` | any | the page it starts on (1) |
+| `area` | any | `full` (default), `left` or `right`: two columns, sections in one stack in file order |
+| `width` | `left`, `right` | that area's share of the page's width, 0.2 to 0.8; the other gets the rest (0.5) |
+| `scale` | `record`, `boxes`, `rows`, `log`, field with sides | 1 to 2: rows that much taller and number boxes that much wider; a table too wide gives the width back (1) |
+| `join` | `boxes`, `record`, field with sides | the id of another such section: printed as more columns of its table, on the same team lines (curling's ends, extra ends and Total) |
+| `rows` | `rows`, `log` | rows printed, 1 to `count` (`count`); the entry page still takes `count` |
+| `numbered` | `rows`, `log` | each row's number printed before it (no) |
+| `extra` | `boxes` with `more: true` | boxes printed after the run (1) |
+| `split` | `running` | the last total on each page, like `[100, 250]`; the last equals `to` |
+| `prefill` | `rows` | `players`: each team's regulars printed in |
+| `label`, `help` | any | the paper's words instead of the page's |
+
+**On a box or column:** `label` (the printed heading), `help` (its how-to line) and, for `marks` and `tally`,
+`per_page: [10, 10]` (circles split across pages; the headings say "1-10" and "11-20").
+
+**Printed words.** A `label`, `help` or how-to line may name an option of `sport.yml` as `{name}`
+(`A half-inning stops at {run_limit} runs`): the league's value prints there, or `[placeholder]` while it is undecided.
+Other how-to words may state the sport's typical default. Write paper words: nothing printed may say "tap", "press",
+"button" or "Add a", and every character must be in the embedded Barlow fonts.
+
+The sheet's footer carries its form code (`form.code`; raise its last digit when a change moves a box or changes what
+it means) and a fingerprint of the resolved sheet. Raise `ENGINE` in `scripts/sheets/plan.py` when the engine itself
+moves a box. After a change: `python scripts/render_sheets.py <id> --out <folder>` and look at every page;
+`UPDATE_GOLDEN=1 python -m pytest tests/test_golden.py` and read the diff; `python -m pytest tests/test_sheets_*.py`.
 
 ## The entry page's files (stage 7)
 
@@ -68,7 +114,7 @@ tests/test_rules_js_mutations.py` compares the two on every broken version of ev
   `read` be called on this draft? Left out, the answer is yes when no problem is an error. The fixture tests, the
   build and the page share it.
 * **`sheet.yml`**: see the table above and [`stage-7-spec.md`](stage-7-spec.md) section 2 (the six kinds of section,
-  the twelve inputs, `count`, `when`, `omit`, and `print`, which is kept for the printable sheets).
+  the twelve inputs, `count`, `when`, `omit`, and `print`, which is only for [the printed sheet](#the-print-keys)).
 * **Paste fixtures** are described in `sports/basketball/fixtures/paste/README.md`.
 * **`OTHER`** is the list in `tests/js/sheet.test.mjs` of fixture problems that are meant to have no box.
 

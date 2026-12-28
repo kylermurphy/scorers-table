@@ -685,6 +685,24 @@ class RunningPiece(Piece):
         return blk, rest
 
 
+class NotesPiece(Piece):
+    """print.notes: ruled lines to write on, above the how-to. Not boxes of the sheet (the game file's `notes`)."""
+
+    def __init__(self, lines: int, *, page: int):
+        self.lines, self.page, self.area, self.order = lines, page, "full", (10 ** 6 - 1,)
+
+    def render(self, ctx: Ctx, width: float, avail: float):
+        h = S.HEAD_H + self.lines * S.NOTE_LINE
+        if h > avail:
+            return None, self
+        blk = Block(width, h)
+        heading_bar(blk, width, "Notes")
+        for i in range(1, self.lines + 1):
+            y = S.HEAD_H + i * S.NOTE_LINE
+            blk.line(0, y, width, y, weight=S.LIGHT)
+        return blk, None
+
+
 class HowToPiece(Piece):
     def __init__(self, lines: list[str], *, page: int, title: str = "How to fill in this sheet"):
         self.lines, self.page, self.area, self.order, self.title = lines, page, "full", (10 ** 6,), title
@@ -806,6 +824,8 @@ def build_pieces(ctx: Ctx, width: float) -> list[Piece]:
             last.fields.extend(piece.fields)
         else:
             merged.append(piece)
+    if ctx.sheet["print"].get("notes"):
+        merged.append(NotesPiece(ctx.sheet["print"]["notes"], page=ctx.sheet["print"]["pages"]))
     pages: dict[int, list[str]] = {}
     for text, page in how_to_lines(ctx.sheet):
         pages.setdefault(page, []).append(text)

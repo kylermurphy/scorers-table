@@ -48,6 +48,8 @@ has the box `<row>.name` (text: the name of someone not in players.yml, drafts o
                 how_to: [lines]     the how-to box, in paper words (default: "<label>: <help>" for each section); a
                                     line is text (on the last page) or {text, [page], [when], [unless]}: on that page,
                                     printed only while (when) or unless (unless) the league's options match
+                notes: 1..30        ruled lines under "Notes" on the last page, above the how-to, for the game file's
+                                    `notes` (no box of the sheet, so it is not in the geometry)
     a section   page: 1..pages (1)  area: full | left | right (full; left and right sections stack in file order)
                 width: 0.2..0.8     left, right: the area's share of the page's width (0.5; the other area gets the
                                     rest, so the left and right sections of a page must not disagree)
@@ -127,7 +129,8 @@ ORIENTS = ("portrait", "landscape")
 MAX_PAGES = 2
 AREAS = ("full", "left", "right")
 PREFILLS = ("players",)
-SHEET_PRINT_KEYS = ("orient", "pages", "how_to")
+SHEET_PRINT_KEYS = ("orient", "pages", "how_to", "notes")
+MAX_NOTE_LINES = 30
 SECTION_PRINT_KEYS = {"*": ("page", "area", "width", "label", "help"), "rows": ("rows", "prefill", "numbered"),
                       "log": ("rows", "numbered"), "boxes": ("extra",), "running": ("split",)}
 LINE_KINDS = ("boxes", "record")                    # one line per team (and `field` with sides: true): scale, join
@@ -441,6 +444,8 @@ def _check_sheet_print(c: Checker, value: Any, options: dict) -> int:
         c.choice(value["orient"], "print.orient", ORIENTS)
     pages = c.integer(value["pages"], "print.pages", 1, MAX_PAGES) if "pages" in value else 1
     pages = pages or 1
+    if "notes" in value:
+        c.integer(value["notes"], "print.notes", 1, MAX_NOTE_LINES)
     if "how_to" in value:
         lines = c.sequence(value["how_to"], "print.how_to")
         if lines is not None and not lines:
@@ -716,6 +721,8 @@ def resolve(spec: dict, options: dict, *, all_variants: bool = False, print: boo
                                     not (line.get("unless") and when_matches(line["unless"], options))):
                     how_to.append({"text": words(line["text"]), "page": line.get("page", pages)})
         resolved["print"] = {"orient": given.get("orient", "portrait"), "pages": pages, "how_to": how_to}
+        if given.get("notes"):
+            resolved["print"]["notes"] = given["notes"]
     return resolved
 
 

@@ -3,6 +3,7 @@
 A guide for whoever types the score sheets into the site. You need a phone or computer, the paper sheet and, to save
 straight to GitHub, a GitHub account that may change the league's repository.
 
+* [Print a score sheet](#print-a-score-sheet)
 * [Open the page](#open-the-page)
 * [Pick a game](#pick-a-game)
 * [Type the sheet](#type-the-sheet)
@@ -15,6 +16,32 @@ straight to GitHub, a GitHub account that may change the league's repository.
 * [Change a game later](#change-a-game-later)
 * [A forfeit](#a-forfeit)
 * [Notes for each sport](#notes-for-each-sport)
+
+## Print a score sheet
+
+The site makes the sheets: a PDF laid out box for box like the entry page. Open the **Schedule** page:
+
+* **Score sheets (PDF)**, under a coming game day: one file with every game that day, the teams, date, time and place
+  printed in (and, for basketball and hockey, each team's regular players).
+* **Print a score sheet**, then **Blank score sheet (PDF)**: no names, for a game that is not in the schedule.
+
+A link shows only when its file exists. There are no links when the league has `score_sheets: false` in `league.yml`,
+and only the blank when no game is left. The files are remade at every deploy, nightly ones too, so print on the day or
+just before. A game whose teams are not known yet, or a cancelled one, has no sheet.
+
+**Paper:** Letter, or A4 if the league has `score_sheets: a4`. Black and white is fine. Print at 100% ("Actual size")
+and keep the four black corner squares on the page.
+
+| Sport | Sheet | Print |
+|---|---|---|
+| Basketball | two landscape pages | **both sides**, "flip on the short edge" |
+| Hockey | two landscape pages | **both sides**, "flip on the short edge" |
+| Curling | one portrait page | **one side** |
+| Slo-pitch | one landscape page | **one side** |
+
+"Flip on the short edge" means page 2 reads the right way up when you turn the sheet over sideways, like the page of a
+book. For curling and slo-pitch turn double-sided **off**: a day's file has one page per game, so both sides of a sheet
+would be two games. For extra copies, use the printer's copies setting.
 
 ## Open the page
 
@@ -185,7 +212,8 @@ by**, then save as final. **Undo the forfeit** brings the boxes back.
 * **Basketball:** the running score takes the scorer's jersey number beside each new total. It shows 50 boxes at a
   time and is a long scroll on a phone. Tick **Here** for everyone who played.
 * **Curling:** an `X` in an end box means the end was not played. Curlers wear no numbers, so check every name
-  matched from a chat answer.
+  matched from a chat answer. The page has no box for the printed card's **Notes** lines: to put a note on the site,
+  add it to the game file's `notes:` by hand ([`data.md`](data.md)). Notes are public.
 * **Hockey:** goal and penalty times are saved in quotes (`"4:12"`); the page does it for you. A time typed into a
   file by hand needs the quotes. For a bench penalty press **Bench** beside the number, and give who served it.
 * **Slo-pitch:** the visitors are listed first, as on the site. **Batted first** is only for a coin toss that had the

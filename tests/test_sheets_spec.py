@@ -131,6 +131,7 @@ MISTAKES = [
      "sections.1.columns.1.print.label", "{fouls} is not an option"),
     ("an unknown option in a how-to line", lambda s: s["print"].update(how_to=["{ends} ends."]), "print.how_to.0",
      "{ends} is not an option"),
+    ("notes lines out of range", lambda s: s["print"].update(notes=0), "print.notes", "from 1 to 30"),
     ("a how-to line without text", lambda s: s["print"].update(how_to=[{"page": 1}]), "print.how_to.0.text",
      "is required"),
     ("a how-to line past the last page", lambda s: s["print"].update(how_to=[{"text": "x", "page": 3}]),

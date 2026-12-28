@@ -73,6 +73,7 @@ FIELD_GAP = 14.0             # between fields on one line
 HEADER_GAP = 8.0             # under the header
 FOOTER_H = 10.0              # the footer line at the bottom
 HOWTO_LINE = 9.0             # a how-to line's height
+NOTE_LINE = 22.0             # a ruled line of print.notes
 
 # ---- longest texts the fit test prints (what the checks allow)
 LONGEST_TEAM = 30
