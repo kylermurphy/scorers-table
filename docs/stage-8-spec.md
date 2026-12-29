@@ -397,7 +397,7 @@ what exists.
 
 ## 8. Open decisions
 
-Each is **recommended, awaiting owner confirmation**.
+**All decided by the owner as recommended (December 2026).**
 
 1. **How the sport is chosen.** Recommended: **the "Set up my league" form** (Actions > Run workflow, six boxes), which
    prunes, writes `league.yml`, commits and deploys in one run. Editing `sport:` by hand still works but keeps every
