@@ -1269,7 +1269,7 @@ def test_the_landing_page_never_publishes_the_score_sheet_photos(tmp_path, jekyl
     assert in_the_source                                                                   # it was in the source...
     assert "photos: true" in (root / "league.yml").read_text(encoding="utf-8")
     assert '"sheets/"' in (root / "_config.mode.yml").read_text(encoding="utf-8")
-    assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "slopitch"]
+    assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "setup", "slopitch"]
     assert not list((root / "_site").rglob("2026-11-14-g1.jpg"))                           # ...and nowhere in the site
 
 
