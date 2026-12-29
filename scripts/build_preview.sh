@@ -24,6 +24,8 @@
 #   BASE_PATH    where the site lives on its host: "" or "/repo-name" (no trailing slash). Default: "".
 #   SITE_ORIGIN  the site's origin, like https://owner.github.io. Default: "" (links stay relative).
 #   JEKYLL_ENV   default: production.
+#   SHOWCASE     "1": the template's own site (the landing page and every demo).
+#   GITHUB_SITE_REPO, SITE_BRANCH   this repository and its branch, for the entry page's save link (a league only).
 #
 # How it works: for each copy, `build.py` rewrites _data/computed/ and the stub pages (and calendar/) in the Jekyll
 # source folder, then Jekyll builds into _site/<copy>/ with baseurl "<BASE_PATH>/<copy>" and `live_baseurl`
@@ -87,6 +89,11 @@ main_args=(${showcase_args[@]+"${showcase_args[@]}"})
 if [ -n "$origin" ]; then
   main_args+=(--site-url "$origin$base_path")
 fi
+repo_args=()
+if [ -n "${GITHUB_SITE_REPO:-}" ]; then
+  repo_args=(--github-repo "$GITHUB_SITE_REPO" --github-branch "${SITE_BRANCH:-main}")
+fi
+main_args+=(${repo_args[@]+"${repo_args[@]}"})
 
 # The score sheets of whatever _data/computed/ holds now. Without reportlab there are none (and no links): the last
 # copy's are removed so they are not published as this one's.
@@ -152,7 +159,7 @@ restore=1
 if [ "$league_copy" = 1 ]; then
   site_args=()
   [ -n "$origin" ] && site_args+=(--site-url "$origin$base_path/preview")
-  build_copy preview --sample ${site_args[@]+"${site_args[@]}"}
+  build_copy preview --sample ${site_args[@]+"${site_args[@]}"} ${repo_args[@]+"${repo_args[@]}"}
   echo "Preview copy: _site/preview/ (sample season)"
 fi
 for id in $sport_ids; do

@@ -15,13 +15,18 @@ name: Build and deploy
 #     install and the sideways-scroll check (that code was checked when it was pushed). It still checks the data, builds,
 #     checks links and publishes. Each of those steps says `if: github.event_name != 'schedule'`; pull
 #     requests, pushes and "Run workflow" run all of them.
+#   * One file for three states (docs/stage-8-spec.md, section 2): the template's showcase, a copy that is not set
+#     up (the instructions page) and a league. The template's own checks (every test, contrast, CSS fallbacks,
+#     Chromium, sideways scroll, entry pages) run only in the template repository and its forks: a league's copy does
+#     not have them. Each of those steps says `env.TEMPLATE == 'true'`.
+#   * "Set up my league" (setup.yml) calls this workflow with `ref`, the commit it just made.
 #   * The tests include the browser tests (Playwright with Chromium: the landing page's nested looks and the
 #     old-browser simulation), and they run in parallel (pytest-xdist, one worker per core). Locally they are skipped without Playwright; here they must run, so the build job
 #     installs requirements-ci.txt and Chromium first, and a missing Playwright or browser fails the run (the
 #     tests fail when the `CI` variable is set, as they do for a missing Ruby).
 #
-# One-time setup: GitHub Pages must be switched on for the repository (Settings > Pages > Source:
-# "GitHub Actions") before the first run on main, or the "Set up Pages" step fails.
+# One-time setup: switch GitHub Pages on (Settings > Pages > Source: "GitHub Actions"). Until then a run checks the
+# data and ends green with a notice saying so (scripts/pages_check.py); nothing is published.
 #
 # Actions are pinned to the major version tag (v4, v5...), all of which exist. GitHub moves a major tag
 # forward for compatible fixes. Only the actions published by GitHub itself (setup-node among them) are used, plus ruby/setup-ruby
@@ -32,6 +37,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to build (the one "Set up my league" made)
+        required: false
+        type: string
   schedule:
     # Every hour at :23 (see the `gate` job). GitHub runs scheduled workflows only on the default branch.
     - cron: "23 * * * *"
@@ -54,11 +65,14 @@ jobs:
       run: ${{ steps.gate.outputs.run }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install Python packages
         run: pip install -r requirements.txt
@@ -77,15 +91,24 @@ jobs:
     permissions:
       contents: read
       pages: read
+    outputs:
+      pages: ${{ steps.pages_on.outputs.enabled }}
     env:
       JEKYLL_ENV: production
       # "true" only on main: the run that publishes. Pull requests and other branches never do.
       ON_MAIN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
       # "1" only in the template repository itself: its own site is the showcase (the landing page and every demo).
       SHOWCASE: ${{ github.repository == 'kylermurphy/scorers-table' && '1' || '' }}
+      # "true" in the template repository and its forks: the template's own checks run.
+      TEMPLATE: ${{ github.repository == 'kylermurphy/scorers-table' || github.event.repository.fork == true }}
+      # For the entry page's save link, when league.yml has no `github:` line. Empty in the template (no link there).
+      GITHUB_SITE_REPO: ${{ github.repository != 'kylermurphy/scorers-table' && github.repository || '' }}
+      SITE_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
     steps:
       # 1. Check out, then Ruby before the tests (pytest builds a throwaway Jekyll site) and Python.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: ruby/setup-ruby@v1
         with:
@@ -102,55 +125,67 @@ jobs:
 
       # requirements-ci.txt = requirements.txt + Playwright (pinned). The gate job above needs only requirements.txt.
       - name: Install Python packages
-        run: pip install -r requirements-ci.txt
+        run: |
+          if [ "$TEMPLATE" = "true" ] && [ -f requirements-ci.txt ]; then
+            pip install -r requirements-ci.txt
+          else
+            pip install -r requirements.txt
+          fi
 
       # Chromium for the browser tests. The download is cached by the Playwright version in requirements-ci.txt;
       # `playwright install` runs every time (it skips the download when the cache is there) because --with-deps
       # also installs the system libraries Chromium needs, which no cache keeps.
       - name: Cache the Playwright browser
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('requirements-ci.txt') != '' && github.event_name != 'schedule'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('requirements-ci.txt') }}
 
       - name: Install Chromium
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('requirements-ci.txt') != '' && github.event_name != 'schedule'
         run: python -m playwright install --with-deps chromium
 
       # 2a. The entry page's JavaScript (stage 7): its core and every sport's rules.js against the same shared fixtures
       #     as the Python (tests/js/). Node's own test runner, no packages to install; a few seconds. Node 24 is the
       #     long-term-support line until April 2028; the code also runs on Node 22.
       - uses: actions/setup-node@v4
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('tests/js/*') != '' && github.event_name != 'schedule'
         with:
           node-version: "24"
 
       - name: Run the JavaScript tests
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('tests/js/*') != '' && github.event_name != 'schedule'
         run: node --test "tests/js/*.test.mjs"
 
       # 2. Every test, the Jekyll smoke test, the design-system parity test and the Chromium tests included. With
       #    CI set (GitHub sets it), a missing Ruby, Playwright or browser fails the run instead of skipping tests.
       - name: Run tests
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('pytest.ini') != '' && github.event_name != 'schedule'
         run: python -m pytest -q -n auto
 
       # 3. Colour contrast (WCAG AA) in every look and both themes. Fails on any failing pair, and when
       #    docs/contrast.md or assets/css/fallbacks.css is out of date with the CSS.
       - name: Check colour contrast
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('docs/contrast.md') != '' && github.event_name != 'schedule'
         run: python scripts/check_contrast.py --check
 
       - name: Check the CSS fallbacks
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('scripts/build_css_fallbacks.py') != '' && github.event_name != 'schedule'
         run: python scripts/build_css_fallbacks.py --check
 
       # 4. Main only: ask GitHub where the site will live. Gives `origin` (https://owner.github.io) and
       #    `base_path` ("/repo-name", or "" on a custom domain), so a copy of the template needs no edit.
+      - name: Is GitHub Pages on?
+        id: pages_on
+        if: env.ON_MAIN == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/pages_check.py
+
       - name: Set up Pages
         id: pages
-        if: env.ON_MAIN == 'true'
+        if: env.ON_MAIN == 'true' && steps.pages_on.outputs.enabled != 'false'
         uses: actions/configure-pages@v5
 
       # Hand the address to the later steps. On a pull request there is no Pages step, so both are empty:
@@ -172,7 +207,14 @@ jobs:
       #    the `landing_page` switch in league.yml: one line when it is off) and, when it is on, landing.json
       #    (the sport cards of the landing page, from each sport's demo league).
       - name: Build the data
-        run: python scripts/build.py ${SHOWCASE:+--showcase} --annotations --site-url "$SITE_ORIGIN$BASE_PATH"
+        env:
+          PAGES_ON: ${{ steps.pages_on.outputs.enabled }}
+        run: |
+          flags=(--annotations --site-url "$SITE_ORIGIN$BASE_PATH")
+          if [ -n "$SHOWCASE" ]; then flags+=(--showcase); fi
+          if [ -n "$GITHUB_SITE_REPO" ]; then flags+=(--github-repo "$GITHUB_SITE_REPO" --github-branch "$SITE_BRANCH"); fi
+          if [ "$PAGES_ON" != "false" ]; then flags+=(--summary "$GITHUB_STEP_SUMMARY"); fi
+          python scripts/build.py "${flags[@]}"
 
       # 5b. The printable score sheets (score-sheets/: a PDF for each game day from today on, and a blank one), drawn
       #     from what step 5 wrote. On every run, nightly ones too, as "from today on" moves. Before Jekyll, which
@@ -207,25 +249,25 @@ jobs:
       # Looks at the demo sites just built (their own layouts) in Chromium at 360 px: no sideways page scroll, no
       # failed request. Skipped at night with the Chromium install it needs.
       - name: Check the demos for sideways scroll
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('scripts/sweep_layouts.py') != '' && github.event_name != 'schedule'
         run: python scripts/sweep_layouts.py --built _site --checks overflow,requests --widths 360
 
       # The score sheet entry page of each demo (/<sport>/enter/) in Chromium: open a game, type, see a problem on its
       # box, paste a clean chat answer, the save panel, 360 and 390 px in both themes, JavaScript off. A sport whose
       # sheet.yml is not written yet is skipped. Skipped at night with the Chromium install it needs.
       - name: Check the entry pages
-        if: github.event_name != 'schedule'
+        if: env.TEMPLATE == 'true' && hashFiles('scripts/check_entry.py') != '' && github.event_name != 'schedule'
         run: python scripts/check_entry.py
 
       # 9. Main only: hand the built site to the deploy job.
       - name: Upload the site
-        if: env.ON_MAIN == 'true'
+        if: env.ON_MAIN == 'true' && steps.pages_on.outputs.enabled != 'false'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.pages != 'false'
     needs: build
     runs-on: ubuntu-latest
     permissions:
