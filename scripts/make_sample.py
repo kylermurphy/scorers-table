@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.core import mode                                          # noqa: E402
 from scripts.core.config import effective_settings, load_league      # noqa: E402
 from scripts.core.fmt import parse_date                               # noqa: E402
 from scripts.core.model import Player, SampleGame, SportContext, SportDef, Team   # noqa: E402
@@ -445,8 +446,10 @@ def sample_seasons(root: Path) -> list[dict]:
 
 
 def generate_all(root: Path = ROOT, *, seed: str = SEED) -> dict[str, dict[str, str]]:
-    """{season id: {path: text}} for every sample season, from league.yml's sport."""
-    league, problems = load_league(root / "league.yml", sports_root=root / "sports", root=root)
+    """{season id: {path: text}} for every sample season, from league.yml's sport (the showcase's basketball while
+    league.yml names none, as the template ships)."""
+    league, problems = load_league(root / "league.yml", sports_root=root / "sports", root=root,
+                                   showcase=mode.is_not_set_up(mode.read_raw(root)))
     if league is None:
         raise SampleError("league.yml has problems: " + "; ".join(f"{p.at}: {p.message}" for p in problems))
     sport, problems = load_sport(league.sport, root / "sports", root=root, with_sample=True)
@@ -495,7 +498,8 @@ def run_loader(root: Path) -> list[str]:
     """Every problem (errors and warnings) the loader finds in the data folder under `root`, printed as
     "file: at: message"."""
     from scripts.core.loader import load_data
-    league, problems = load_league(root / "league.yml", sports_root=root / "sports", root=root)
+    league, problems = load_league(root / "league.yml", sports_root=root / "sports", root=root,
+                                   showcase=mode.is_not_set_up(mode.read_raw(root)))
     if league is None:
         return [f"{p.file}: {p.at}: {p.message}" for p in problems]
     sport, problems = load_sport(league.sport, root / "sports", root=root, with_sample=True)

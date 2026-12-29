@@ -13,8 +13,8 @@
 /score-sheets.tmp/
 # Written by the CI workflow and scripts/build_preview.sh (the address of the site)
 /_config.ci.yml
-# Written by scripts/build.py on every run (the Jekyll overlay for the landing page switch; never edit by hand)
-/_config.landing.yml
+# Written by scripts/build.py on every run (the Jekyll overlay: showcase, not set up, or league; never edit by hand)
+/_config.mode.yml
 
 # Jekyll and Bundler
 /_site/

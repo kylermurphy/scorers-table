@@ -4,7 +4,7 @@ permalink: /
 ---
 {%- comment -%}
   The landing page: the front page of the template's own site (docs/landing-page-plan.md). It is built only while
-  league.yml says `landing_page: true`: scripts/build.py then writes _config.landing.yml, the overlay that makes
+  league.yml says `landing_page: true`: scripts/build.py then writes _config.mode.yml, the overlay that makes
   this the root of the site beside 404.html and leaves the league's own pages out; _config.yml excludes this folder
   from every other build. Everything comes from landing.json (_data/computed/landing.json, written by
   scripts/landing.py from landing.yml, the sports' blurbs and each sport's demo league): nothing is typed in here,

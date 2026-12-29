@@ -67,7 +67,7 @@ LONG_NAME = "The Northern Lakeshore and District Masters Recreational Sports Ass
 COLOUR, COLOUR_DARK = "#1D3A6E", "#3B63A8"
 TODAY = "2026-11-20"                                              # the sample season's as_of: repeatable builds
 NOT_COPIED = {".git", "_site", "data", "docs", "tests", "_games", "_players", "_teams", "_archive", "calendar",
-              ".jekyll-cache", "__pycache__", "_config.landing.yml", "score-sheets", "vendor", ".pytest_cache", "node_modules"}
+              ".jekyll-cache", "__pycache__", "_config.mode.yml", "score-sheets", "vendor", ".pytest_cache", "node_modules"}
 
 
 class BuildFailed(Exception):

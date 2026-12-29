@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from tests import template_root
 from scripts import make_sample
 from scripts.core.config import normalise_standings, sport_standings_defaults
 from scripts.core.model import BLOCK_TYPES, CELL_FLAGS, PRESENT_KEYS, STAT_RESERVED, Reading, SampleGame
@@ -320,6 +321,7 @@ def test_the_sample_function_changes_nothing_it_is_given(sport):
 
 # ------------------------------------------------------------------ the files on disk
 
+@pytest.mark.shipped
 def test_the_committed_sample_data_is_what_make_sample_writes():
     made = make_sample.generate_all(ROOT)
     assert sorted(made) == ["sample-2025-26", "sample-2026-27"]
@@ -330,9 +332,7 @@ def test_make_sample_writes_the_same_bytes_every_time_and_the_loader_finds_nothi
     for name in ("league.yml",):
         shutil.copy(ROOT / name, tmp_path / name)
     shutil.copytree(ROOT / "sports", tmp_path / "sports", ignore=shutil.ignore_patterns("__pycache__"))
-    (tmp_path / "data").mkdir()
-    shutil.copy(ROOT / "data" / "seasons.yml", tmp_path / "data" / "seasons.yml")
-    shutil.copytree(ROOT / "data" / "2026-27", tmp_path / "data" / "2026-27")
+    template_root.copy_data(tmp_path)
     assert make_sample.main(["--root", str(tmp_path), "--no-loader"]) == 0
     first = {s: make_sample.files_on_disk(tmp_path / "data" / s) for s in ("sample-2026-27", "sample-2025-26")}
     assert make_sample.main(["--root", str(tmp_path), "--no-loader"]) == 0

@@ -12,6 +12,7 @@ import yaml
 from scripts.core.entry_data import prompt_text
 from scripts.core.problems import parse_yaml
 from scripts.core.sheet_spec import resolve
+from tests import template_root
 from tests.conftest import set_landing_page
 from tests.test_build import make_repo, run
 
@@ -123,12 +124,12 @@ def test_the_demo_try_it_page_never_names_github(tmp_path):
 def test_a_landing_page_root_has_no_entry_data_but_check_mode_writes_nothing_at_all(tmp_path):
     root, out = make_repo(tmp_path), tmp_path / "out"
     assert run(root, out, "--check")[0] == 0 and not (out / "enter").exists()
-    league = (ROOT / "league.yml").read_text(encoding="utf-8")
+    league = template_root.league_text()
     assert "landing_page: true" in league
     landing_root = tmp_path / "landing"
     shutil.copytree(ROOT / "sports", landing_root / "sports", ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(ROOT / "data", landing_root / "data")
-    shutil.copy(ROOT / "league.yml", landing_root / "league.yml")
+    template_root.copy_data(landing_root)
+    template_root.write_league(landing_root)
     shutil.copy(ROOT / "landing.yml", landing_root / "landing.yml")
     shutil.copy(ROOT / "_config.yml", landing_root / "_config.yml")
     (landing_root / "enter" / "data").mkdir(parents=True)

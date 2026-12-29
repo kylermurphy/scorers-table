@@ -162,20 +162,20 @@ gets a real card" and drops the coming-soon card itself. A sport you only plan g
 **See it on your computer** (after `pip install` and `bundle install`):
 
 ```
-python scripts/build.py                                              # writes landing.json and _config.landing.yml, then prints the note below
-bundle exec jekyll build --config _config.yml,_config.landing.yml     # the landing page, into _site/
+python scripts/build.py                                              # writes landing.json and _config.mode.yml, then prints the note below
+bundle exec jekyll build --config _config.yml,_config.mode.yml     # the landing page, into _site/
 scripts/build_preview.sh                                              # adds the demos its buttons open: _site/basketball/, _site/curling/, _site/hockey/ and _site/slopitch/
 python -m http.server 4000 --directory _site                          # http://localhost:4000/
 ```
 
 Each Jekyll build empties `_site/` first, so run `build_preview.sh` after the last Jekyll build, and look at `_site/`
 with a plain file server as above rather than `jekyll serve` (which would rebuild and delete the demos). For the
-landing page alone, `bundle exec jekyll serve --config _config.yml,_config.landing.yml` works, and its two demo
+landing page alone, `bundle exec jekyll serve --config _config.yml,_config.mode.yml` works, and its two demo
 buttons then lead nowhere.
 
 Every plain `python scripts/build.py` run while the switch is on prints "The front page is the scorers-table landing
 page. For your league's own site, set landing_page: false in league.yml." The landing page itself says it too.
-`_config.landing.yml` is written by the build (git-ignored; never edit it). While the switch is off it holds the
+`_config.mode.yml` is written by the build (git-ignored; never edit it). While the switch is off it holds the
 single line `landing_page: false` and changes nothing.
 
 ## Publish it

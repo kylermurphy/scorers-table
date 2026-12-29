@@ -696,7 +696,7 @@ Three settings in `league.yml` decide what a deploy publishes besides the league
 A value other than `true` or `false` is an error too (`league.yml: landing_page: must be true or false, not ...`).
 
 **What "the root has only the landing page" means.** With `landing_page: true` the build writes a small file,
-`_config.landing.yml` (git-ignored; never edit it), that tells Jekyll to **leave out** your league's own pages when it
+`_config.mode.yml` (git-ignored; never edit it), that tells Jekyll to **leave out** your league's own pages when it
 builds the root: the home page, `schedule/`, `stats/`, `teams/`, `archive/`, `rules/`, `calendar/`, `sheets/` (the score sheet
 photos, even with `photos: true`) and the game, player, team and archive pages made from your data. The landing page (`landing/index.html`, shown at `/`) and the
 "page not found" page are all that is left there. Your data is still loaded and checked on every build, so a
@@ -744,13 +744,13 @@ template, or set landing_page: false.`
 ### Looking at it on your computer
 
 ```
-python scripts/build.py                                              # also writes _data/computed/landing.json and _config.landing.yml
-bundle exec jekyll build --config _config.yml,_config.landing.yml     # the landing page, into _site/
+python scripts/build.py                                              # also writes _data/computed/landing.json and _config.mode.yml
+bundle exec jekyll build --config _config.yml,_config.mode.yml     # the landing page, into _site/
 scripts/build_preview.sh                                              # the demos it links to: _site/basketball/, _site/curling/, _site/hockey/ and _site/slopitch/
 python -m http.server 4000 --directory _site                          # http://localhost:4000/
 ```
 
 Each Jekyll build empties `_site/`, so `build_preview.sh` comes after the last one, and the result is viewed with a
 plain file server rather than `jekyll serve` (which rebuilds and removes the demos; for the landing page alone,
-`bundle exec jekyll serve --config _config.yml,_config.landing.yml` is fine). `python scripts/build.py --sample` and
+`bundle exec jekyll serve --config _config.yml,_config.mode.yml` is fine). `python scripts/build.py --sample` and
 a plain `bundle exec jekyll serve` still show the league's own site, as before.

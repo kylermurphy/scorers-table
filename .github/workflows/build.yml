@@ -81,6 +81,8 @@ jobs:
       JEKYLL_ENV: production
       # "true" only on main: the run that publishes. Pull requests and other branches never do.
       ON_MAIN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+      # "1" only in the template repository itself: its own site is the showcase (the landing page and every demo).
+      SHOWCASE: ${{ github.repository == 'kylermurphy/scorers-table' && '1' || '' }}
     steps:
       # 1. Check out, then Ruby before the tests (pytest builds a throwaway Jekyll site) and Python.
       - uses: actions/checkout@v4
@@ -166,11 +168,11 @@ jobs:
           echo "Site address: '${PAGES_ORIGIN%/}' + '$base_path'"
 
       # 5. Check the data and work out the numbers. A data problem stops the run here and is shown as an
-      #    annotation on the file in the pull request. Also writes _config.landing.yml (the Jekyll overlay for
+      #    annotation on the file in the pull request. Also writes _config.mode.yml (the Jekyll overlay for
       #    the `landing_page` switch in league.yml: one line when it is off) and, when it is on, landing.json
       #    (the sport cards of the landing page, from each sport's demo league).
       - name: Build the data
-        run: python scripts/build.py --annotations --site-url "$SITE_ORIGIN$BASE_PATH"
+        run: python scripts/build.py ${SHOWCASE:+--showcase} --annotations --site-url "$SITE_ORIGIN$BASE_PATH"
 
       # 5b. The printable score sheets (score-sheets/: a PDF for each game day from today on, and a blank one), drawn
       #     from what step 5 wrote. On every run, nightly ones too, as "from today on" moves. Before Jekyll, which
@@ -180,12 +182,12 @@ jobs:
         run: python scripts/make_sheets.py --time
 
       # 6. Build the site. Jekyll takes `baseurl` on the command line, `url` from a file made here.
-      #    _config.landing.yml (step 5) comes before it: with `landing_page: true` it makes the root the landing
+      #    _config.mode.yml (step 5) comes before it: with `landing_page: true` it makes the root the landing
       #    page and 404.html and leaves the league's own pages out; with the switch off it changes nothing.
       - name: Build the site
         run: |
           printf 'url: "%s"\n' "$SITE_ORIGIN" > _config.ci.yml
-          bundle exec jekyll build --config _config.yml,_config.landing.yml,_config.ci.yml --baseurl "$BASE_PATH"
+          bundle exec jekyll build --config _config.yml,_config.mode.yml,_config.ci.yml --baseurl "$BASE_PATH"
 
       # 7. The sample copies: /preview/ (the league's own look with made-up games; only while the real data is
       #    showing, and skipped when league.yml says `preview: false` or data/seasons.yml lists no sample season) and one demo league per sport at

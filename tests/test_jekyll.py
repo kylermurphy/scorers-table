@@ -34,6 +34,7 @@ import pytest
 import yaml
 
 from scripts import build
+from tests import template_root
 from tests.conftest import set_landing_page
 from tests.stub_root import use_the_stub
 from tests.parity.site import jekyll_command, skip_unless_ci
@@ -42,7 +43,7 @@ pytestmark = pytest.mark.jekyll
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ["_config.yml", "_layouts", "_includes", "assets", "index.html", "schedule", "stats", "teams", "archive",
-          "rules", "404.html", "sports", "data", "_plugins"]
+          "rules", "404.html", "sports", "_plugins"]
 LAYOUTS = ["basketball", "curling", "hockey", "slopitch", "classic", "scoreboard"]
 CSS_ORDER = ["fonts", "tokens", "layouts/{layout}", "base", "parts-shell", "parts-scores", "parts-data", "fallbacks"]
 CREDIT = "https://github.com/kylermurphy/scorers-table"
@@ -95,7 +96,8 @@ def make_site(tmp: Path, jekyll: list[str], *, league: str = "", real: bool = Fa
     for name in SOURCE:
         src = ROOT / name
         shutil.copytree(src, root / name) if src.is_dir() else shutil.copy(src, root / name)
-    shutil.copy(ROOT / "league.yml", root / "league.yml")
+    template_root.copy_data(root)
+    template_root.write_league(root)
     use_the_stub(root)
     text = (root / "league.yml").read_text(encoding="utf-8")
     if real or empty:
@@ -1083,11 +1085,12 @@ SOURCE_LANDING = SOURCE + ["landing", "landing.yml", "scripts", "Gemfile", "Gemf
 def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Path = ROOT, overlay: bool = True,
                    after_data=None) -> tuple[Path, subprocess.CompletedProcess, str]:
     """Copy the source, write league.yml (`league_text(the source's text)`), run build.py, make_sheets.py, the main Jekyll build
-    (with _config.landing.yml when `overlay`) and build_preview.sh, all under BASE. `after_data(the copy)` runs between
+    (with _config.mode.yml when `overlay`) and build_preview.sh, all under BASE. `after_data(the copy)` runs between
     build.py and Jekyll (a test that adds files to the source). Returns (the copy, the script's result, the main
     Jekyll build's output)."""
     root = tmp / "src"
     root.mkdir()
+    template_root.copy_data(root)
     for name in SOURCE_LANDING:
         src = source / name
         if not src.exists():
@@ -1096,7 +1099,7 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
             shutil.copytree(src, root / name, ignore=shutil.ignore_patterns("__pycache__"))
         else:
             shutil.copy(src, root / name)
-    text = (source / "league.yml").read_text(encoding="utf-8")
+    text = template_root.league_text()
     (root / "league.yml").write_text(league_text(text) if league_text else text, encoding="utf-8")
     (root / "_config.ci.yml").write_text('url: ""\n')
     env = _bundler_env({k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"})
@@ -1110,7 +1113,7 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
     sheets = subprocess.run([sys.executable, str(root / "scripts" / "make_sheets.py"), "--root", str(root)],
                             cwd=root, capture_output=True, text=True, env=env)     # the printable score sheets
     assert sheets.returncode == 0, sheets.stdout + sheets.stderr
-    configs = ["_config.yml"] + (["_config.landing.yml"] if overlay else []) + ["_config.ci.yml"]
+    configs = ["_config.yml"] + (["_config.mode.yml"] if overlay else []) + ["_config.ci.yml"]
     main = subprocess.run([*jekyll, "build", "--config", ",".join(configs), "--baseurl", BASE],
                           cwd=root, capture_output=True, text=True, env=env)
     assert main.returncode == 0, main.stdout + main.stderr
@@ -1121,7 +1124,7 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
 @pytest.fixture(scope="module")
 def landed(tmp_path_factory, jekyll):
     """The template as shipped (landing_page: true): (source copy, build_preview.sh's result, the main build's output)."""
-    assert "\nlanding_page: true\n" in (ROOT / "league.yml").read_text(encoding="utf-8")
+    assert "\nlanding_page: true\n" in template_root.league_text()
     return _landing_chain(tmp_path_factory.mktemp("landing_on"), jekyll)
 
 
@@ -1152,7 +1155,7 @@ def test_with_the_switch_on_the_root_is_the_landing_page_beside_404_and_the_demo
     assert page.html_attrs["data-layout"] == "basketball"                     # the landing page is the Basketball look
     assert "Copying this template? Set landing_page: false in league.yml" in html
     assert page.robots() == ["noindex, nofollow"]
-    assert (root / "_config.landing.yml").read_text(encoding="utf-8").startswith("# Written by scripts/build.py")
+    assert (root / "_config.mode.yml").read_text(encoding="utf-8").startswith("# Written by scripts/build.py")
 
 
 def test_the_landing_page_loads_each_sports_look_after_its_own_and_draws_every_window_in_it(landed):
@@ -1261,7 +1264,7 @@ def test_the_landing_page_never_publishes_the_score_sheet_photos(tmp_path, jekyl
     assert result.returncode == 0, result.stdout + result.stderr
     assert in_the_source                                                                   # it was in the source...
     assert "photos: true" in (root / "league.yml").read_text(encoding="utf-8")
-    assert '"sheets/"' in (root / "_config.landing.yml").read_text(encoding="utf-8")
+    assert '"sheets/"' in (root / "_config.mode.yml").read_text(encoding="utf-8")
     assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "slopitch"]
     assert not list((root / "_site").rglob("2026-11-14-g1.jpg"))                           # ...and nowhere in the site
 
@@ -1269,7 +1272,7 @@ def test_the_landing_page_never_publishes_the_score_sheet_photos(tmp_path, jekyl
 def test_the_source_is_left_as_the_real_build_writes_it(landed):
     root, _, _ = landed
     assert (root / "_data" / "computed" / "landing.json").is_file()            # the restore at the end of build_preview.sh
-    assert "\nlanding_page: true\n" in (root / "_config.landing.yml").read_text(encoding="utf-8")
+    assert "\nlanding_page: true\n" in (root / "_config.mode.yml").read_text(encoding="utf-8")
     active = json.loads((root / "_data" / "computed" / "active.json").read_text(encoding="utf-8"))
     assert active["preview_kind"] == "" and active["sample_mode"] is True
 
@@ -1289,7 +1292,7 @@ def landing_off(tmp_path_factory, jekyll):
 def test_with_the_line_left_out_the_overlay_is_one_line_and_the_site_is_the_leagues_own(landing_off):
     root, result, _ = landing_off
     assert result.returncode == 0, result.stdout + result.stderr
-    assert (root / "_config.landing.yml").read_text(encoding="utf-8") == "landing_page: false\n"
+    assert (root / "_config.mode.yml").read_text(encoding="utf-8") == "site_mode: league\n"
     assert not (root / "_data" / "computed" / "landing.json").exists()
     names = {p.name for p in (root / "_site").iterdir()}
     assert {"schedule", "stats", "teams", "archive", "rules", "games", "players", "basketball", "curling", "hockey", "slopitch"} <= names

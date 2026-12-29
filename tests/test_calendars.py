@@ -8,6 +8,7 @@ import re
 import shutil
 from pathlib import Path
 
+from tests import template_root
 from tests.conftest import set_landing_page
 from tests.stub_root import use_the_stub
 from scripts import build
@@ -185,8 +186,8 @@ def _repo_with_a_real_season(tmp_path: Path) -> Path:
     root = tmp_path / "repo"
     root.mkdir()
     shutil.copytree(ROOT / "sports", root / "sports")
-    shutil.copytree(ROOT / "data", root / "data")
-    shutil.copy(ROOT / "league.yml", root / "league.yml")
+    template_root.copy_data(root)
+    template_root.write_league(root)
     use_the_stub(root)
     shutil.rmtree(root / "data" / "2026-27")
     shutil.copytree(root / "data" / "sample-2026-27", root / "data" / "2026-27")
@@ -243,7 +244,11 @@ def test_a_real_season_links_its_team_calendars(tmp_path, capsys):
 
 def test_an_empty_real_season_writes_no_calendar_files(tmp_path, capsys):
     out = tmp_path / "out"
-    assert build.main(["--out", str(out), "--today", "2026-11-20"]) == 0
+    root = tmp_path / "repo"
+    shutil.copytree(ROOT / "sports", root / "sports", ignore=shutil.ignore_patterns("__pycache__"))
+    template_root.copy_data(root)
+    template_root.write_league(root, set_landing_page(template_root.league_text()).replace("sample_data: true", "sample_data: false"))
+    assert build.main(["--root", str(root), "--out", str(out), "--today", "2026-11-20"]) == 0
     capsys.readouterr()
     assert list((out / "calendar").iterdir()) == []
     assert re.search(r'"files": \[\]', (out / "_data" / "computed" / "calendars.json").read_text(encoding="utf-8"))

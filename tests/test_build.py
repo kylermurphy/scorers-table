@@ -18,6 +18,7 @@ import pytest
 
 from scripts import build
 from scripts.core import writer
+from tests import template_root
 from tests.conftest import set_landing_page
 from tests.stub_root import use_the_stub
 
@@ -32,8 +33,8 @@ def make_repo(tmp_path: Path, *, sample_data: bool = True, real_season: bool = F
     root = tmp_path / "repo"
     root.mkdir()
     shutil.copytree(ROOT / "sports", root / "sports")
-    shutil.copytree(ROOT / "data", root / "data")
-    shutil.copy(ROOT / "league.yml", root / "league.yml")
+    template_root.copy_data(root)
+    template_root.write_league(root)
     use_the_stub(root)
     text = set_landing_page((root / "league.yml").read_text(encoding="utf-8"))
     text = text.replace("sample_data: true", f"sample_data: {str(sample_data).lower()}")

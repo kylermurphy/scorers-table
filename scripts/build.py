@@ -12,6 +12,7 @@ names the file, `--debug` adds the traceback).
 
 Options:
   --sample           show the sample season whatever league.yml says (the /preview/ copy)
+  --showcase         the template's own site: the landing page and every demo (scripts/core/mode.py)
   --sport-preview ID a sport's demo copy (/<ID>/): --root is the temporary root scripts/preview_root.py wrote; the
                      banner links to the other previews named by league.yml in --out; no calendar files
   --today DATE       use this date as today (YYYY-MM-DD), for tests and for repeatable builds
@@ -36,16 +37,16 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import landing                                                          # noqa: E402
+from scripts.core import mode                                                     # noqa: E402
 from scripts.core.compute import BuildOutput, compute                                # noqa: E402
-from scripts.core.config import load_league                                          # noqa: E402
+from scripts.core.config import LEAGUE_KEYS, load_league                             # noqa: E402
 from scripts.core.entry_data import entry_files                                      # noqa: E402
 from scripts.core.fmt import parse_date                                              # noqa: E402
 from scripts.core.loader import load_data                                            # noqa: E402
 from scripts.core.model import League, Problem                                       # noqa: E402
 from scripts.core.sheet_spec import load_sheet_spec                                  # noqa: E402
 from scripts.core.problems import (                                                  # noqa: E402
-    EXIT_INTERNAL, EXIT_OK, InternalError, has_errors, report,
+    EXIT_DATA, EXIT_INTERNAL, EXIT_OK, Checker, InternalError, has_errors, report,
 )
 from scripts.core.sports import SITE_PATHS, preview_entries                          # noqa: E402
 from scripts.core.writer import write_output                                         # noqa: E402
@@ -55,6 +56,7 @@ from scripts.sheets.plan import FILE as PRINT_FILE, sheet_plan                  
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="build.py", description="Check the data and build the site's data files.")
     parser.add_argument("--sample", action="store_true", help="show the sample season (the /preview/ copy)")
+    parser.add_argument("--showcase", action="store_true", help="build the template's own showcase site")
     parser.add_argument("--sport-preview", metavar="ID", help="build a sport's demo copy (/<ID>/); see scripts/preview_root.py")
     parser.add_argument("--today", metavar="YYYY-MM-DD", help="use this date as today")
     parser.add_argument("--check", action="store_true", help="check only; write nothing")
@@ -82,9 +84,9 @@ def _report(args: argparse.Namespace, problems: list[Problem], league: League | 
     return report(problems, league.placeholders if league else (), json_lines=args.json, annotations=args.annotations)
 
 
-def _live_previews(out_root: Path) -> list[str]:
+def _live_previews(out_root: Path, showcase: bool) -> list[str]:
     """The sport previews the live site asks for: `sport_previews` in the league.yml next to the pages (--out)."""
-    live, _ = load_league(out_root / "league.yml", sports_root=out_root / "sports", root=out_root)
+    live, _ = load_league(out_root / "league.yml", sports_root=out_root / "sports", root=out_root, showcase=showcase)
     return list(live.sport_previews) if live else []
 
 
@@ -99,11 +101,50 @@ def _paper(league: League) -> str | bool:
     return league.score_sheets
 
 
+def build_setup(args: argparse.Namespace, raw: dict, root: Path, data_dir: Path, out_root: Path) -> int:
+    """A fresh copy (league.yml names no sport): the instructions page only (docs/stage-8-spec.md, section 2)."""
+    c = Checker("league.yml")
+    c.mapping(raw, "", allowed=LEAGUE_KEYS)              # a mistyped `sport:` must not look like a fresh copy
+    games = mode.game_files(data_dir)
+    if games:
+        c.error("sport", f"is missing, but data/ already has {len(games)} game file(s). Put the line back, like "
+                         "'sport: basketball'.")
+    code = _report(args, c.problems, None)
+    if code != EXIT_OK:
+        return code
+    if args.check:
+        _say(args, "The data is valid. Nothing was written (--check).")
+        return EXIT_OK
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    write_output(out_root, BuildOutput(data={"setup.json": setup_page(repo)}))
+    mode.write_overlay(out_root, mode.SETUP, _config_yml(out_root, root))
+    _say(args, "league.yml names no sport yet, so the site is the instructions page. Next: Actions > Set up my league "
+               "> Run workflow.")
+    return EXIT_OK
+
+
+def setup_page(repo: str) -> dict:
+    """setup.json: the shell of the instructions page (as `league` and `active` on the landing page) and its links."""
+    return {
+        "shell": {"name": "scorers-table", "short_name": "scorers-table", "code": "ST", "layout": "classic",
+                  "tagline": "Set up your league", "lang": "en", "search_engines": False, "footer_name": "scorers-table",
+                  "footer_line": "", "nav": [{"label": "Set up", "url": "/", "key": "setup"}], "footer_links": [],
+                  "labels": {}},
+        "active": {"sample_mode": False, "preview": False},
+        "form_url": f"https://github.com/{repo}/actions/workflows/setup.yml" if repo else "",
+    }
+
+
 def build(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     data_dir = Path(args.data).resolve() if args.data else root / "data"
     out_root = Path(args.out).resolve() if args.out else root
-    league, problems = load_league(root / "league.yml", sports_root=root / "sports", root=root)
+    plain = not args.sample and not args.sport_preview  # the real site: not the /preview/ or a /<sport>/ copy
+    showcase = args.showcase and not args.sport_preview  # a demo's own league.yml is complete
+    raw = mode.read_raw(root)
+    if not showcase and not args.sport_preview and mode.is_not_set_up(raw):
+        return build_setup(args, raw, root, data_dir, out_root)
+    league, problems = load_league(root / "league.yml", sports_root=root / "sports", root=root, showcase=showcase)
     if league is None:
         return _report(args, problems, None)
     sport_preview = args.sport_preview
@@ -118,13 +159,14 @@ def build(args: argparse.Namespace) -> int:
     banner_links = []
     if sport_preview:                                   # the other demos, as the live site (--out) names them
         live_sports = out_root / "sports" if (out_root / "sports").is_dir() else root / "sports"
-        banner_links = [e for e in preview_entries(_live_previews(out_root), live_sports) if e["id"] != sport_preview]
+        banner_links = [e for e in preview_entries(_live_previews(out_root, args.showcase), live_sports)
+                        if e["id"] != sport_preview]
     elif preview:
         banner_links = preview_entries(league.sport_previews, root / "sports")
     today = parse_date(args.today) if args.today else None
-    plain = not args.sample and not sport_preview       # the real site: not the /preview/ or a /<sport>/ copy
     words = None
     if league.landing_page and plain:                    # landing.yml and the sports' blurbs (cheap; --check too)
+        from scripts import landing                      # here: a league's copy of the template does not have it
         words, found = landing.read_words(league, root)
         problems = problems + found
     data = load_data(root, league, league.sport_def, today=today, data_dir=data_dir)
@@ -157,8 +199,8 @@ def build(args: argparse.Namespace) -> int:
         _say(args, "The data is valid. Nothing was written (--check).")
         return EXIT_OK
     write_output(out_root, output, photos=league.photos)
-    if plain:                                            # the Jekyll overlay for the root (landing_page: false: one line)
-        landing.write_overlay(out_root, league.landing_page, _config_yml(out_root, root))
+    if plain:                                            # the Jekyll overlay for the root (a league: one line)
+        mode.write_overlay(out_root, mode.SHOWCASE if league.landing_page else mode.LEAGUE, _config_yml(out_root, root))
     _say(args, f"Built {len(output.seasons)} season(s); the site shows {output.active}. "
                f"Wrote {len(output.data)} data files, {sum(len(p) for p in output.pages.values())} pages and "
                f"{len(output.calendars)} calendar files to {out_root}.")

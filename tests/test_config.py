@@ -3,9 +3,11 @@ sport discovery, option types, placeholders, season overrides, the league-colour
 and the logo check. They use the fake sports in tests/fixtures/sports/ (`tiny`, `other`)."""
 from pathlib import Path
 
+import re
 import pytest
 import yaml
 
+from scripts.core import mode
 from scripts.core.config import (
     FALLBACK_STANDINGS, LEAGUE_KEYS, REQUIRED_KEYS, build_league, deep_merge, default_code, effective_settings,
     load_league,
@@ -413,24 +415,33 @@ def test_load_league_reports_broken_yaml_and_a_missing_file(sports_root, repo):
 
 # ------------------------------------------------------------------ the template that ships
 
-def test_the_shipped_league_yml_parses_and_uses_only_known_keys():
+@pytest.mark.shipped
+def test_the_shipped_league_yml_is_not_set_up_and_uses_only_known_keys():
     raw = yaml.safe_load((ROOT / "league.yml").read_text(encoding="utf-8"))
-    assert set(raw) <= set(LEAGUE_KEYS) and set(REQUIRED_KEYS) <= set(raw)
-    assert raw["sport"] == "basketball" and raw["sample_data"] is True
-    assert raw["timezone"] == "UTC" and raw["name"] == "Riverside Masters Basketball"
+    assert set(raw) <= set(LEAGUE_KEYS) and not set(REQUIRED_KEYS) & set(raw)
+    assert "landing_page" not in raw and "sport_previews" not in raw
+    assert mode.is_not_set_up(mode.read_raw(ROOT))
 
 
+@pytest.mark.shipped
+def test_the_shipped_league_yml_has_a_line_for_the_setup_form_to_fill():
+    text = (ROOT / "league.yml").read_text(encoding="utf-8")
+    for key in ("name", "sport", "timezone", "layout", "score_sheets"):
+        assert len(re.findall(rf"(?m)^# {key}: ", text)) == 1, key
+
+
+@pytest.mark.shipped
 def test_every_shipped_key_is_described_in_a_comment():
     text = (ROOT / "league.yml").read_text(encoding="utf-8")
-    for key in LEAGUE_KEYS:
+    for key in set(LEAGUE_KEYS) - {"landing_page"}:        # the template's own switch: the workflow passes --showcase
         assert f"{key}:" in text, f"league.yml has no line for {key}"
 
 
-@pytest.mark.skipif(not (ROOT / "sports" / "basketball" / "sport.yml").is_file(), reason="sports/basketball is another package's")
-def test_the_shipped_league_loads_with_the_real_basketball_sport():
-    league, problems = load_league()
+def test_the_showcase_loads_with_the_real_basketball_sport():
+    league, problems = load_league(ROOT / "league.yml", showcase=True)
     assert league is not None and not [p for p in problems if p.level == "error"]
-    assert league.sport == "basketball" and league.sample_data is True
+    assert league.sport == "basketball" and league.landing_page is True
+    assert league.sport_previews == ("basketball", "curling", "hockey", "slopitch")               # the stub has demo: false
 
 
 def test_fallback_standings_cover_every_key():
@@ -534,14 +545,6 @@ def test_sport_previews_a_repeated_id_and_a_wrong_type_are_errors(preview_sports
     assert "true, false or a list" in errors(make(preview_sports, sport_previews="tiny")[1])["sport_previews"]
 
 
-def test_the_template_ships_sport_previews_on():
-    league, problems = load_league(ROOT / "league.yml")
-    assert league is not None, problems
-    assert league.sport_previews == ("basketball", "curling", "hockey", "slopitch")               # the stub has demo: false
-    text = (ROOT / "league.yml").read_text(encoding="utf-8")
-    assert "\nsport_previews: true\n" in text and "# preview: true" in text
-
-
 # ------------------------------------------------------------------ landing_page (landing page plan, section 1)
 
 def test_landing_page_is_off_when_the_line_is_left_out(preview_sports):
@@ -581,10 +584,3 @@ def test_landing_page_with_a_broken_sport_previews_blames_only_sport_previews(pr
 def test_landing_page_is_a_known_key_and_the_sport_previews_it_shows_keep_their_order(preview_sports):
     assert "landing_page" in LEAGUE_KEYS
     assert ok(preview_sports, landing_page=True, sport_previews=["tiny", "other"]).sport_previews == ("tiny", "other")
-
-
-def test_the_shipped_league_does_not_need_the_switch_to_load():
-    raw = yaml.safe_load((ROOT / "league.yml").read_text(encoding="utf-8"))
-    league, problems = load_league()
-    assert league is not None and not [p for p in problems if p.level == "error"]
-    assert league.landing_page is bool(raw.get("landing_page", False))

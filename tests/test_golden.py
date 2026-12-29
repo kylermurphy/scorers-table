@@ -1,6 +1,6 @@
 """Golden files: `build.py --sample --today 2026-11-20` on each sport's sample against tests/golden/<sport>/.
 
-For each sport in SPORTS the test writes a throwaway root: the repository's `sports/`, its `league.yml` with that
+For each sport in SPORTS the test writes a throwaway root: the repository's `sports/`, the template's `league.yml` with that
 sport (and the sport's sample league name), its `data/seasons.yml`, and the sample seasons that
 `scripts/make_sample.py` writes for that sport with the fixed seed (so they are the files committed under
 `data/sample-*/` when the sport is the league's own). It then builds that root.
@@ -26,6 +26,7 @@ import pytest
 
 from scripts import build, make_sample
 from scripts.core.sports import load_sport
+from tests import template_root
 from tests.conftest import set_landing_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,10 +42,8 @@ def sample_root(base: Path, sport_id: str) -> Path:
     assert sport is not None, problems
     root = base / sport_id
     shutil.copytree(ROOT / "sports", root / "sports", ignore=shutil.ignore_patterns("__pycache__"))
-    (root / "data").mkdir()
-    shutil.copy(ROOT / "data" / "seasons.yml", root / "data" / "seasons.yml")
-    shutil.copytree(ROOT / "data" / "2026-27", root / "data" / "2026-27")        # the (empty) current season
-    text = set_landing_page((ROOT / "league.yml").read_text(encoding="utf-8"))
+    template_root.copy_data(root)                                                # seasons.yml and the empty season
+    text = set_landing_page(template_root.league_text())
     text = re.sub(r"(?m)^sport: .*$", f"sport: {sport_id}", text)
     text = re.sub(r"(?m)^name: .*$", f"name: {json.dumps(sport.sample.LEAGUE_NAME)}", text)
     (root / "league.yml").write_text(text, encoding="utf-8")

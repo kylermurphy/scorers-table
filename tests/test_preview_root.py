@@ -15,6 +15,7 @@ import yaml
 from scripts import build, preview_root
 from scripts.core.config import load_league
 from scripts.core.sports import SPORTS_ROOT, load_sport
+from tests import template_root
 from tests.test_golden import sample_root
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,7 +52,7 @@ def test_its_league_yml_loads_with_no_problem(root):
     assert league.landing_page is False                      # a demo copy never builds the landing page itself
     assert (league.colour, league.logo, league.contact, league.github, league.footer_line) == (None,) * 5
     assert league.rules == {k: o["default"] for k, o in sport.spec["options"].items()}      # the sport's own defaults
-    assert [p.setting for p in league.placeholders] == [p.setting for p in load_league(ROOT / "league.yml")[0].placeholders]
+    assert [p.setting for p in league.placeholders] == [p.setting for p in load_league(ROOT / "league.yml", showcase=True)[0].placeholders]
 
 
 def test_only_the_time_zone_and_time_format_come_from_the_real_league(tmp_path):
@@ -68,6 +69,7 @@ def test_only_the_time_zone_and_time_format_come_from_the_real_league(tmp_path):
                     "sport_previews": False, "landing_page": False, "search_engines": False}
 
 
+@pytest.mark.shipped
 def test_its_seasons_are_the_templates_and_its_sample_data_is_what_the_golden_test_builds_from(root, tmp_path):
     made = yaml.safe_load((root / "data" / "seasons.yml").read_text(encoding="utf-8"))
     assert made == yaml.safe_load((ROOT / "data" / "seasons.yml").read_text(encoding="utf-8"))
@@ -101,16 +103,16 @@ def test_a_sport_without_a_demo_or_a_folder_with_files_in_it_is_refused(tmp_path
 
 
 def test_list_prints_the_ids_league_yml_asks_for(capsys):
-    assert preview_root.main(["--list"]) == 0
+    assert preview_root.main(["--list", "--showcase"]) == 0
     assert capsys.readouterr().out == "basketball\ncurling\nhockey\nslopitch\n"
-    ids, problems = preview_root.preview_ids()
+    ids, problems = preview_root.preview_ids(showcase=True)
     assert ids == ["basketball", "curling", "hockey", "slopitch"] and not problems
 
 
 def test_list_stops_with_the_problem_when_league_yml_is_wrong(tmp_path):
     repo = tmp_path / "repo"
     shutil.copytree(ROOT / "sports", repo / "sports", ignore=shutil.ignore_patterns("__pycache__"))
-    text = (ROOT / "league.yml").read_text(encoding="utf-8").replace("sport_previews: true", "sport_previews: [stub]")
+    text = template_root.league_text().replace("sport_previews: true", "sport_previews: [stub]")
     (repo / "league.yml").write_text(text, encoding="utf-8")
     ids, problems = preview_root.preview_ids(repo)
     assert ids == [] and [(p.at, p.level) for p in problems if p.level == "error"] == [("sport_previews.0", "error")]
@@ -130,7 +132,7 @@ def test_a_sport_preview_build_is_marked_lists_the_other_demos_and_writes_no_cal
         spec = live / "sports" / name / "sport.yml"
         spec.write_text(spec.read_text(encoding="utf-8").replace("demo: false", "demo: true"), encoding="utf-8")
     (live / "league.yml").write_text(
-        (ROOT / "league.yml").read_text(encoding="utf-8").replace("sport_previews: true", "sport_previews: [stub2, basketball, basketball2]"),
+        template_root.league_text().replace("sport_previews: true", "sport_previews: [stub2, basketball, basketball2]"),
         encoding="utf-8")
     assert build.main(["--root", str(root), "--out", str(live), "--sport-preview", "basketball"]) == 0
     capsys.readouterr()
@@ -170,8 +172,8 @@ def test_a_sport_preview_refuses_a_root_of_another_sport_and_a_site_path(root, t
 def test_the_league_preview_banner_links_to_the_sport_previews(tmp_path, capsys):
     repo = tmp_path / "repo"
     shutil.copytree(ROOT / "sports", repo / "sports", ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(ROOT / "data", repo / "data")
-    text = (ROOT / "league.yml").read_text(encoding="utf-8").replace("sample_data: true", "sample_data: false")
+    template_root.copy_data(repo)
+    text = template_root.league_text().replace("sample_data: true", "sample_data: false")
     (repo / "league.yml").write_text(text, encoding="utf-8")
     assert build.main(["--root", str(repo), "--out", str(tmp_path / "out"), "--sample"]) == 0
     capsys.readouterr()

@@ -8,12 +8,14 @@ not set become `League.placeholders` ("Unset means placeholder"). `effective_set
 from __future__ import annotations
 
 import copy
+import difflib
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
+from scripts.core import mode
 from scripts.core.fmt import humanize
 from scripts.core.problems import Checker, display_path, join_path, one_of, read_yaml, suggest
 from scripts.core.sports import (
@@ -160,6 +162,7 @@ def _check_timezone(c: Checker, value: Any) -> None:
         found = False
     if not found:
         exact = next((k for k in known if k.lower() == value.lower()), None)
+        exact = exact or next(iter(difflib.get_close_matches(value, sorted(known), n=1, cutoff=0.85)), None)
         c.error("timezone", f"{value!r} is not a time zone name."
                 + (f" Did you mean {exact!r}?" if exact else " Use a name such as 'America/Toronto' or 'Europe/London' "
                    "(the 'TZ identifier' column of the Wikipedia list of tz database time zones)."))
@@ -381,14 +384,17 @@ def _merged_sections(raw: dict, spec: dict, layout: str | None) -> tuple[dict, d
 
 
 def load_league(path: Path | None = None, *, sports_root: Path = SPORTS_ROOT,
-                root: Path = REPO_ROOT) -> tuple[League | None, list[Problem]]:
+                root: Path = REPO_ROOT, showcase: bool = False) -> tuple[League | None, list[Problem]]:
     """Read, check and complete league.yml (default: `league.yml` in the repo root). Returns
-    (League, problems): the League is None when any problem is an error."""
+    (League, problems): the League is None when any problem is an error. With `showcase`, what the file leaves
+    out is filled with the template's own (scripts/core/mode.py)."""
     path = path or root / LEAGUE_FILE
     file = display_path(path, root)
     raw, problems = read_yaml(path, file)
     if problems:
         return None, problems
+    if showcase:
+        raw = mode.showcase_raw(raw)
     return build_league(raw, file=file, sports_root=sports_root, root=root)
 
 

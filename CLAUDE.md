@@ -99,7 +99,7 @@ sports/<id>/                a sport: sport.yml, rules.py (check, read, present, 
                             `convert_masters.py` there turns a Masters data folder into this layout); `curling`, `hockey` and `slopitch` are built too
                             (a league switches with `sport: curling`, `sport: hockey` or `sport: slopitch`); `stub` is the core's test sport (`demo: false`)
 scripts/landing.py          the landing page's data (landing.json: each demo sport's top-3 standings and latest result, built
-                            like `/<sport>/`), the `landing.yml`/`blurb` checks and the Jekyll overlay `_config.landing.yml`
+                            like `/<sport>/`), the `landing.yml`/`blurb` checks and the Jekyll overlay `_config.mode.yml`
 scripts/core/               the Python package: model (types), problems, config, sports, loader, standings,
                             compute*, calendars, writer
 scripts/build.py            load -> check -> compute -> write _data/computed/, stub pages, calendars
@@ -115,9 +115,9 @@ writes the stub pages and the active season), `python scripts/make_sheets.py [--
 `bundle exec jekyll serve`, `python -m pytest`,
 `python scripts/make_sample.py` (rewrites `data/sample-*/` for the sport in `league.yml`: made-up, deterministic,
 committed), `bundle exec jekyll build && scripts/build_preview.sh` (the preview copies into `_site/`); with `landing_page: true`
-the first build is `bundle exec jekyll build --config _config.yml,_config.landing.yml`.
+the first build is `bundle exec jekyll build --config _config.yml,_config.mode.yml`.
 Rules that came with the core:
-- **`_data/computed/`, `_games/`, `_players/`, `_teams/`, `_archive/`, `calendar/` and `_config.landing.yml` are generated** (git-ignored):
+- **`_data/computed/`, `_games/`, `_players/`, `_teams/`, `_archive/`, `calendar/` and `_config.mode.yml` are generated** (git-ignored):
   never edit them. The golden files in `tests/golden/` are regenerated with `UPDATE_GOLDEN=1 pytest tests/test_golden.py`
   and reviewed by eye.
 - **Every problem names its box** (`file: path: message`); the build stops with all of them and writes nothing.
@@ -135,7 +135,7 @@ Rules that came with the core:
 - **The landing page** (`landing_page` in `league.yml`; absent means `false`, the repository ships `true`). `true`: the root `/`
   is the scorers-table landing page (Basketball look) with one card per sport in `sport_previews` (four live today) and a "Coming soon"
   card per `landing.yml` `coming_soon` entry (none today: `coming_soon: []`); the league's own pages are left out of the root build by the overlay
-  `_config.landing.yml` (written by every plain `build.py`; `landing_page: false` alone while off), so `/schedule/`
+  `_config.mode.yml` (written by every plain `build.py`; `landing_page: false` alone while off), so `/schedule/`
   and the other old root addresses do not exist, the sample league is at `/basketball/` only, `/preview/` is not
   built, and a demo's banner says "All sports". `true` with `sport_previews` off is an error. A real league sets
   `false`. Every plain build prints a note while it is on. The card numbers come from the same computation as each

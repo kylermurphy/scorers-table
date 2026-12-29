@@ -4,14 +4,13 @@
 With `landing_page: true` in league.yml the front page of the site is a showcase: one card per sport demo with a
 small live preview (the top of its standings and its latest result). This module checks `landing.yml` (the page's
 own words) and the sports' `blurb:` lines, builds every demo league the way `/<sport>/` is built, and keeps a
-small extract of each: `_data/computed/landing.json`. It also writes `_config.landing.yml`, the Jekyll overlay that
-leaves the league's own pages out of the root build.
+small extract of each: `_data/computed/landing.json`. (The Jekyll overlay that leaves the league's own pages out
+of the root build is scripts/core/mode.py's.)
 
     python scripts/landing.py [--out FILE]      # print (or write) landing.json for the league.yml in this repository
 
-`scripts/build.py` calls `read_words()` on every run (so `--check` reports landing.yml problems) and `build_page()`
-and `write_overlay()` on a plain run. Nothing here is read when the switch is off, except that the overlay then
-says `landing_page: false`.
+`scripts/build.py` calls `read_words()` while the landing page is on (so `--check` reports landing.yml problems) and
+`build_page()` on a plain run. A league's copy of the template does not have this file.
 
 landing.json (every `url` is a site path, for `relative_url`):
 
@@ -52,7 +51,6 @@ from scripts.core.problems import (                                             
 from scripts.core.sports import BLURB_MAX, demo_sports                                          # noqa: E402
 
 LANDING_FILE = "landing.yml"
-OVERLAY_FILE = "_config.landing.yml"
 LANDING_LAYOUT = "basketball"          # the landing page uses the Basketball look
 WINDOW_ROWS = 3                        # standings rows on a card
 LANDING_KEYS = ("name", "code", "tagline", "eyebrow", "title", "intro", "nav", "demo_label", "links", "features_title",
@@ -60,18 +58,12 @@ LANDING_KEYS = ("name", "code", "tagline", "eyebrow", "title", "intro", "nav", "
 LANDING_REQUIRED = ("name", "code", "tagline", "eyebrow", "title", "intro", "nav", "links", "features", "coming_soon")
 SHELL_LABELS = {"standings": "Standings", "leaders": "Leaders", "final": "Final"}
 DEFAULT_DEMO_LABEL = "Open the {name} demo"
-# The league's own pages and files at the site root: left out of the root build while the landing page is on. A page
-# added to the root later (the entry page, say) must be added here (tests/test_landing.py lists the root and fails on
-# any page it does not know). `calendar/` and `sheets/` are the folders build.py writes (the score sheet photos only
-# with `photos: true`): the landing page publishes neither, whatever the league's settings say.
-LEAGUE_PAGES = ("index.html", "schedule/", "stats/", "teams/", "archive/", "rules/", "calendar/", "sheets/", "enter/")
-COLLECTIONS = ("games", "players", "teams", "archive")
 # Keys of a game the result card never reads (the box score and the notes): left out of the extract.
 GAME_LEFT_OUT = ("blocks", "tiles", "notes", "checked_by", "scorekeeper", "photo_url")
 NOTE = ("The front page is the scorers-table landing page. For your league's own site, set landing_page: false "
         "in league.yml.")
 # Not `jekyll serve` with the demos: serve rebuilds _site/ whenever build_preview.sh swaps the data, which deletes them.
-SERVE_HINT = ("To see it with the demos it links to: bundle exec jekyll build --config _config.yml,_config.landing.yml, "
+SERVE_HINT = ("To see it with the demos it links to: bundle exec jekyll build --config _config.yml,_config.mode.yml, "
               "then scripts/build_preview.sh, then python -m http.server 4000 --directory _site (not jekyll serve: it "
               "rebuilds _site/ and deletes the demos).")
 URL_WORDS = "must start with https:// or be a path of this site, like /basketball/."
@@ -326,48 +318,14 @@ def build_page(league: League, words: dict, root: Path = ROOT, *, today=None) ->
     return page, problems
 
 
-# ------------------------------------------------------------------ the Jekyll overlay
-
-def exclude_list(config_yml: Path) -> list[str]:
-    """The `exclude` list of _config.yml (Jekyll replaces a list when it merges configs, so the overlay repeats it)."""
-    raw, _ = read_yaml(config_yml, config_yml.name) if config_yml.is_file() else (None, [])
-    items = raw.get("exclude") if isinstance(raw, dict) else None
-    return [str(i) for i in items] if isinstance(items, list) else []
-
-
-def overlay_text(on: bool, config_yml: Path | None = None) -> str:
-    """The text of _config.landing.yml. Off: the one line `landing_page: false`. On: the landing page flag, `exclude`
-    (_config.yml's list plus the league's own pages, minus landing/), an empty `include` and no output for the
-    four collections, so the root holds the landing page and 404.html only."""
-    if not on:
-        return "landing_page: false\n"
-    excluded = [e for e in exclude_list(config_yml) if e.rstrip("/") != "landing"] if config_yml else []
-    excluded += [p for p in LEAGUE_PAGES if p not in excluded]
-    lines = ["# Written by scripts/build.py while league.yml says landing_page: true (never edit by hand): the root of the",
-             "# site is the landing page and 404.html; the league's own pages are left out of this build.",
-             "landing_page: true", "exclude:"]
-    lines += [f"  - {json.dumps(item)}" for item in excluded]
-    lines += ["include: []", "collections:"]
-    lines += [f"  {name}:\n    output: false" for name in COLLECTIONS]
-    return "\n".join(lines) + "\n"
-
-
-def write_overlay(out_root: Path, on: bool, config_yml: Path | None = None) -> Path:
-    """Write _config.landing.yml into `out_root` (only when the text changed, so its date stays put)."""
-    path = Path(out_root) / OVERLAY_FILE
-    text = overlay_text(on, config_yml)
-    if not path.is_file() or path.read_text(encoding="utf-8") != text:
-        path.write_text(text, encoding="utf-8", newline="")
-    return path
-
-
 # ------------------------------------------------------------------ command line
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="landing.py", description="Print the landing page's data (landing.json).")
+    parser.add_argument("--showcase", action="store_true", help="read league.yml as the template's showcase does")
     parser.add_argument("--out", type=Path, metavar="FILE", help="write the JSON here instead of printing it")
     args = parser.parse_args(argv)
-    league, problems = load_league()
+    league, problems = load_league(showcase=args.showcase)
     words, found = read_words(league) if league else (None, [])
     if league is None or words is None:
         from scripts.core.problems import format_human

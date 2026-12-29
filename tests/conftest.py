@@ -13,6 +13,18 @@ if str(ROOT) not in sys.path:
 FIXTURE_SPORTS = ROOT / "tests" / "fixtures" / "sports"
 
 
+def pytest_collection_modifyitems(config, items):
+    """`shipped` tests read the repository's own league.yml and data/: they hold the template as it ships, and are
+    skipped in a fork whose league has been set up (league.yml names a sport)."""
+    from scripts.core import mode
+    if mode.is_not_set_up(mode.read_raw(ROOT)):
+        return
+    skip = pytest.mark.skip(reason="this league is set up: the root's files are no longer the template's")
+    for item in items:
+        if item.get_closest_marker("shipped"):
+            item.add_marker(skip)
+
+
 @pytest.fixture
 def sports_root() -> Path:
     """The fake sports in tests/fixtures/sports/ (tiny, other, bare, broken, typo)."""
