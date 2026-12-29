@@ -176,15 +176,29 @@ Open `teams.yml`. **Delete the line that says `[]`**, then add one line for each
 
 ### Players
 
-Open `players.yml`, **delete the `[]` line**, and add one line for each player:
+Open `players.yml`, **delete the `[]` line**, and add one line for each player. Copy the line for your sport:
 
 ```yaml
+# Basketball (number is optional)
 - {id: ann-b, name: Ann B., team: otters, number: 7}
-- {id: dave-m, name: Dave M., team: pines}
+# Curling (position: lead, second, vice or skip; no number)
+- {id: ann-b, name: Ann B., team: otters, position: skip}
+# Hockey (position: forward, defence or goalie)
+- {id: ann-b, name: Ann B., team: otters, number: 30, position: goalie}
+# Slo-pitch (number is optional)
+- {id: ann-b, name: Ann B., team: otters, number: 7}
 ```
 
-`team` is the team's `id`. `number` is optional. Curling players have a `position` (`lead`, `second`, `vice` or
-`skip`) and no number. Mark a hockey goalie with `position: goalie`. A spare with no team has `team: null, sub: true`.
+A spare who is on no team, in any sport:
+
+```yaml
+- {id: jim-k, name: Jim K., team: null, sub: true}
+```
+
+* `id`: a short name no other player has, written like a team's `id`.
+* `name`: "First L.".
+* `team`: the team's `id`.
+
 More: [the league's data files](data.md#playersyml).
 
 ### Schedule
@@ -201,8 +215,20 @@ game_id,date,time,home,away
 * `date`: `2027-01-05`. `time`: 24 hours, `19:00`.
 * `home` and `away`: team ids.
 
-To make it in Google Sheets: put those five headings in row 1, first set the columns to **Format**, **Number**,
-**Plain text** (or the dates are rewritten), type your games, then **File**, **Download**,
+The other columns in that first line (`venue`, `surface`, `type`, `round`, `week`, `status`, `moved_from`) are optional.
+A short row is fine: you can stop after `away`.
+
+`surface` is where the game is played, when there is more than one place: the curling sheet (`A`, shown as "Sheet A"),
+the hockey rink or pad (`1`, shown as "Pad 1"), or the slo-pitch diamond (`2`, shown as "Diamond 2"). It is also
+printed on the score sheet. Basketball does not show a court, so leave it empty. It is the seventh column, after
+`venue`, so with the venue left empty a row ends like this:
+
+```
+2027-01-05-1,2027-01-05,19:00,otters,pines,,A
+```
+
+To make the file in Google Sheets: put those five headings in row 1 (and `surface`, if you use it), first set the columns
+to **Format**, **Number**, **Plain text** (or the dates are rewritten), type your games, then **File**, **Download**,
 **Comma-separated values (.csv)**. In Excel, save as **CSV UTF-8**. Name the file `schedule.csv`. On github.com open
 `data/<your season>/`, press **Add file**, **Upload files**, drag the file in and press **Commit changes**. It
 replaces the old one.
@@ -226,8 +252,12 @@ and commit again. Your site keeps showing the last good version. See
 3. **Add whoever will type games**, if it is not you: they make a free GitHub account, then you press **Settings**,
    **Collaborators**, **Add people**, and type their user name. They accept the invitation GitHub emails them. In an
    organization, give them the **Write** role.
-4. After the game, choose it on the entry page (it lists games whose date has come), type the sheet, press **Save**,
-   **Save as final**, then **Save to GitHub**, and on GitHub press **Commit changes**.
+4. After the game, on the entry page choose it under **A game from the schedule** (it lists games whose date has
+   come), then press **Start this game's sheet**.
+5. Type the sheet. Where both teams have a section, it shows one team at a time: press the other team's (or rink's)
+   name to switch. Player lists start empty: press **Add a player** (slo-pitch: **Add a batter**) for each player,
+   then choose the name.
+6. Press **Save**, **Save as final**, then **Save to GitHub**, and on GitHub press **Commit changes**.
 
 The whole story is in [Entering a game](entry.md): drafts, flags, forfeits, reading a photo with a chat assistant.
 

@@ -161,7 +161,7 @@ def _sides_block(out, value, at, what):
     """`value` must be a block with only home and away in it. Returns it, or None (after reporting) when it is
     missing or not a block. Unknown sides are reported and skipped."""
     if value is None:
-        out.empty(at, f"is empty. Fill in {what}, for home and away.")
+        out.empty(at, f"is empty. Fill in {what}, for {out.team('home')} and {out.team('away')}.")
         return None
     if not isinstance(value, dict):
         out.error(at, f"should list {what} for home and away, like 'home: ...' and 'away: ...'.")
@@ -235,8 +235,8 @@ def _check_player_id(out, row, at, side, num, seen):
     pat = _path(at, "player")
     if pid is None:
         who = row.get("name") or f"#{num}"
-        out.empty(pat, f"{who} isn't matched to a player id yet. Pick one from players.yml, or add them there "
-                       "first (a spare gets sub: true)")
+        out.empty(pat, f"{who} isn't matched to a player yet. Choose them from the list. Someone new has to be added to "
+                       "players.yml first (a spare too); until then, save a draft.")
         return
     if not isinstance(pid, str) or pid not in ctx.players:
         out.error(pat, f"player {pid!r} is not in players.yml")
@@ -260,7 +260,7 @@ def _check_running(out, sheet, rows, by_num):
     for side in SIDES:
         value = block.get(side)
         if value is None:
-            out.empty(_path("running", side), f"is empty. Fill in {out.team(side)}'s running score, like {{2: 4, 5: 10}}.")
+            out.empty(_path("running", side), f"is empty. Fill in {out.team(side)}'s running score: the jersey number beside each new total.")
             stop = True
         elif not isinstance(value, dict):
             out.error(_path("running", side), "the running score is total: jersey number, like {2: 4, 5: 10}")
@@ -323,8 +323,8 @@ def _check_boxes(out, sheet, last, totals_seen):
     lines = sheet.get("lines")
     lines_bad = lines is not None and not isinstance(lines, dict)
     if lines is None:
-        out.empty("lines", "is empty. Give the running total each end-of-quarter line was drawn under, for home and away, "
-                           f"like 'home: [{', '.join(k.upper() for k in keys)}]'")
+        out.empty("lines", "is empty. Give the running total each end-of-quarter line was drawn under, for "
+                           f"{out.team('home')} and {out.team('away')}.")
     elif lines_bad:
         out.error("lines", "should list each team's end-of-quarter lines for home and away, like 'home: [5, 12, 17, 22]'")
     else:

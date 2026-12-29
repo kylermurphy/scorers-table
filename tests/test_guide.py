@@ -152,6 +152,37 @@ def test_the_guide_quotes_the_messages_that_matter():
         assert any(b.startswith(start) for b in BLOCKS), start
 
 
+# ------------------------------------------------------------------ the lines and buttons the guide gives
+
+@pytest.mark.parametrize("sport", list(setup_league.SPORTS))
+def test_the_guides_player_and_schedule_lines_are_accepted(tmp_path, sport):
+    """The lines a volunteer copies from step 4, for each sport: its own player line, the spare and the schedule rows."""
+    name = {"basketball": "Basketball", "curling": "Curling", "hockey": "Hockey", "slopitch": "Slo-pitch"}[sport]
+    mine = re.search(rf"(?m)^# {name} .*\n(- .*)$", GUIDE)[1]
+    spare = re.search(r"(?m)^- \{id: jim-k.*$", GUIDE)[0]
+    rows = re.findall(r"(?m)^2027-01-05-1,.*$", GUIDE)
+    assert len(rows) == 2
+    for i, row in enumerate(rows):
+        root = league(tmp_path / str(i), f'name: "A"\nsport: {sport}\ntimezone: UTC\n')
+        season = root / "data" / "2026-27"                  # alone: the committed sample is basketball's
+        (root / "data" / "seasons.yml").write_text('- {id: 2026-27, label: "2026-27", current: true}\n', encoding="utf-8")
+        (season / "teams.yml").write_text("- {id: otters, name: Otters, code: OTT}\n- {id: pines, name: Pines, code: PIN}\n",
+                                          encoding="utf-8")
+        (season / "players.yml").write_text(f"{mine}\n{spare}\n", encoding="utf-8")
+        header = (ROOT / "data" / "2026-27" / "schedule.csv").read_text(encoding="utf-8").strip().splitlines()[0]
+        (season / "schedule.csv").write_text(f"{header}\n{row}\n", encoding="utf-8")
+        assert build.main(["--root", str(root), "--check"]) == 0, said("--root", str(root), "--check")
+
+
+def test_the_entry_pages_buttons_the_guide_names_exist():
+    page = (ROOT / "_layouts" / "entry.html").read_text(encoding="utf-8")
+    sheets = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "sports").glob("*/sheet.yml"))
+    for label in ("A game from the schedule", "Start this game's sheet"):
+        assert f"**{label}**" in GUIDE and f">{label}<" in page, label
+    for label in ("Add a player", "Add a batter"):
+        assert f"**{label}**" in GUIDE and f"add: {label}" in sheets, label
+
+
 # ------------------------------------------------------------------ the guide itself
 
 def anchors(text: str) -> set[str]:

@@ -70,8 +70,8 @@ The first screen offers, from the top:
 
 1. **Unsaved work on this device**: what you were typing last time. **Open** or **Discard**.
 2. **Drafts to finish**, with how many flags each has.
-3. **A game from the schedule**: played games that have no file yet, newest first. Choose one and press **Start an
-   empty sheet**.
+3. **A game from the schedule**: played games that have no file yet, newest first. Choose one and press **Start this
+   game's sheet**.
 4. **Open a file, or paste one**.
 5. **Read a photo with a chat assistant** (below).
 

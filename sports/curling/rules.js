@@ -112,8 +112,8 @@
   function checkHammer(out, sheet) {
     const value = get(sheet, "hammer");
     if (value === null) {
-      out.empty("hammer", "is empty. Which rink had the last stone (the hammer) in the first end? Write home or away " +
-        "(the LSFE box on the card).");
+      out.empty("hammer", "is empty. Which rink had the hammer (the last stone) in the first end? Choose " +
+        `${out.team("home")} or ${out.team("away")}.`);
     } else if (!isSide(value)) {
       out.error("hammer", `hammer ${pyRepr(value)} should be home or away: the rink that threw the last stone of the ` +
         "first end");
@@ -126,7 +126,7 @@
     const n = endCount(out.ctx);
     const block = get(sheet, "ends");
     if (block === null) {
-      out.empty("ends", `is empty. Fill in the ${n} end boxes of each rink, for home and away.`);
+      out.empty("ends", `is empty. Fill in the ${n} end boxes for ${out.team("home")} and ${out.team("away")}.`);
       return null;
     }
     if (!isMap(block)) {
@@ -357,7 +357,7 @@
   function checkFinal(out, sheet, info, extraTotals) {
     const final = get(sheet, "final");
     if (final === null) {
-      out.empty("final", "is empty. Fill in both rinks' Total boxes, like {home: 7, away: 5}.");
+      out.empty("final", `is empty. Fill in the Total box for ${out.team("home")} and ${out.team("away")}.`);
       return;
     }
     if (!isMap(final)) {
@@ -418,8 +418,8 @@
         continue;
       }
       if (rows.length < MIN_RINK || rows.length > MAX_RINK) {
-        out.error(base, `${team} has ${rows.length} rows. A rink plays three or four players (a spare is a row, not an ` +
-          "extra player).");
+        out.error(base, `${team} has ${plural(rows.length, "player")} in its lineup. A rink plays three or four (a spare ` +
+          "takes a regular player's place, and is not an extra one).");
       }
       const inLineup = new Set(rows.filter((row) => isText(get(row, "player"))).map((row) => row.get("player")));
       const used = new Map();
@@ -475,8 +475,8 @@
     if (pid === null) {
       const name = get(row, "name");
       const who = pyBool(name) ? pyStr(name) : "this row";
-      out.empty(pat, `${who} isn't matched to a player id yet. Pick one from players.yml, or add them there first ` +
-        "(a spare gets sub: true)");
+      out.empty(pat, `${who} isn't matched to a player yet. Choose them from the list. Someone new has to be added to ` +
+        "players.yml first (a spare too); until then, save a draft.");
       return;
     }
     if (!isText(pid) || !ctx.players.has(pid)) {

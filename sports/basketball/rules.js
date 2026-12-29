@@ -125,7 +125,7 @@
       missing or not a block. Unknown sides are reported and skipped. */
   function sidesBlock(out, value, at, what) {
     if (value === null) {
-      out.empty(at, `is empty. Fill in ${what}, for home and away.`);
+      out.empty(at, `is empty. Fill in ${what}, for ${out.team("home")} and ${out.team("away")}.`);
       return null;
     }
     if (!isMap(value)) {
@@ -209,8 +209,8 @@
     if (pid === null) {
       const name = get(row, "name");
       const who = pyBool(name) ? pyStr(name) : `#${pyStr(num)}`;
-      out.empty(pat, `${who} isn't matched to a player id yet. Pick one from players.yml, or add them there ` +
-        "first (a spare gets sub: true)");
+      out.empty(pat, `${who} isn't matched to a player yet. Choose them from the list. Someone new has to be added to ` +
+        "players.yml first (a spare too); until then, save a draft.");
       return;
     }
     if (!isText(pid) || !ctx.players.has(pid)) {
@@ -244,7 +244,7 @@
     for (const side of SIDES) {
       const value = get(block, side);
       if (value === null) {
-        out.empty(path("running", side), `is empty. Fill in ${out.team(side)}'s running score, like {2: 4, 5: 10}.`);
+        out.empty(path("running", side), `is empty. Fill in ${out.team(side)}'s running score: the jersey number beside each new total.`);
         stop = true;
       } else if (!isMap(value)) {
         out.error(path("running", side), "the running score is total: jersey number, like {2: 4, 5: 10}");
@@ -321,8 +321,8 @@
     const lines = get(sheet, "lines");
     const linesBad = lines !== null && !isMap(lines);
     if (lines === null) {
-      out.empty("lines", "is empty. Give the running total each end-of-quarter line was drawn under, for home and away, " +
-        `like 'home: [${upper.join(", ")}]'`);
+      out.empty("lines", "is empty. Give the running total each end-of-quarter line was drawn under, for " +
+        `${out.team("home")} and ${out.team("away")}.`);
     } else if (linesBad) {
       out.error("lines", "should list each team's end-of-quarter lines for home and away, like 'home: [5, 12, 17, 22]'");
     } else {

@@ -3,7 +3,7 @@
     {
       "level": "error",
       "at": "lineups.home",
-      "message": "Alpha has 2 rows. A rink plays three or four players (a spare is a row, not an extra player)."
+      "message": "Alpha has 2 players in its lineup. A rink plays three or four (a spare takes a regular player's place, and is not an extra one)."
     }
   ],
   "reading": null

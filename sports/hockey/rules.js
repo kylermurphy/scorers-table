@@ -271,8 +271,8 @@
     if (pid === null) {
       const name = get(row, "name");
       const who = pyBool(name) ? pyStr(name) : "this row";
-      out.empty(pat, `${who} isn't matched to a player id yet. Pick one from players.yml, or add them there first ` +
-        "(a spare gets sub: true)");
+      out.empty(pat, `${who} isn't matched to a player yet. Choose them from the list. Someone new has to be added to ` +
+        "players.yml first (a spare too); until then, save a draft.");
       return;
     }
     if (!isText(pid) || !ctx.players.has(pid)) {
@@ -353,7 +353,7 @@
     let side = null;
     const value = get(row, "side");
     if (value === null) {
-      out.empty(path(at, "side"), `is empty. Which team had the ${word}: home or away?`);
+      out.empty(path(at, "side"), `is empty. Which team had the ${word}: ${out.team("home")} or ${out.team("away")}?`);
     } else if (!sideOk(value)) {
       out.error(path(at, "side"), `side ${pyRepr(value)} should be home or away`);
     } else {
@@ -663,7 +663,7 @@
     } else if (!isInt(shots) || shots < 0) {
       out.error(sat, `${pyRepr(shots)} should be a whole number of shots, 0 or more`);
     } else if (usable !== null && shots < usable) {
-      out.error(sat, `${shots} shots against but ${usable} goals against: a goalie faces at least as many shots as goals`);
+      out.error(sat, `${plural(shots, "shot")} against but ${plural(usable, "goal")} against: a goalie faces at least as many shots as goals`);
     }
     return usable;
   }
@@ -904,7 +904,7 @@
     }
     let first = get(value, "first");
     if (first === null) {
-      out.empty("shootout.first", "is empty. Which team shot first, home or away? (It decides when a shootout can stop early.)");
+      out.empty("shootout.first", `is empty. Which team shot first, ${out.team("home")} or ${out.team("away")}? (It decides when a shootout can stop early.)`);
     } else if (!sideOk(first)) {
       out.error("shootout.first", `first ${pyRepr(first)} should be home or away`);
       first = null;
@@ -966,7 +966,7 @@
       if (fit === "after") {
         out.warning("shootout", "there are shots after the shootout was already decided: check the list");
       } else if (fit === "missing") {
-        out.warning("shootout", `the shootout isn't complete: a round is missing (each team shoots ${roundsOf(ctx)} times, then ` +
+        out.warning("shootout", `the shootout isn't complete: a round is missing (each team shoots ${plural(roundsOf(ctx), "time")}, then ` +
           "one each until someone leads after a round, unless one team can no longer catch up)");
       }
     }
