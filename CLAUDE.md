@@ -126,6 +126,8 @@ _layouts/ _includes/        Jekyll: one include per design-system part (_include
 index.html schedule/ ...    the pages; assets/css (stage 3), assets/js/site.js (the theme toggle, and its copy onto the landing page's windows)
 tests/                      pytest: unit, golden (tests/golden), Jekyll smoke, parity with the design-system page, Chromium (CI only fails without it)
 .github/workflows/build.yml tests -> contrast -> build -> Jekyll -> preview -> link check -> sideways-scroll check -> entry page check -> deploy (nightly: no tests or browser checks)
+.github/workflows/nightly.yml the hourly schedule (build.yml's gate keeps one a night); it calls build.yml, so GitHub's 60-day
+                            switch-off of a quiet repository's scheduled workflow never stops a push from publishing
 ```
 Commands: `python scripts/build.py [--sample] [--check]` (always run it before previewing data changes: it also
 writes the stub pages and the active season), `python scripts/make_sheets.py [--time]` (the score sheet PDFs),

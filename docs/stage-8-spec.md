@@ -100,6 +100,8 @@ I set `name`, `sport`, `timezone` and `landing_page: false`, and nothing else.
   it in half a line.
 * **Nightly runs stop.** GitHub turns off scheduled runs after 60 days without a push, which is every off-season.
   The README says so, but a league will meet it in October, not when reading the README.
+  (Review: GitHub switches off the whole workflow, so a push would not publish either. The schedule is now in
+  `nightly.yml`, which calls `build.yml`: only the nightly update stops, and the guide says how to turn it back on.)
 * **Secrets: none needed.** The workflow's permissions are declared in the file, so the default token setting does
   not matter. Nothing to fix here.
 * **Developer files come along.** `CLAUDE.md`, `PLAN.md`, `BRIEF.md`, `docs/stage-*`, `landing.yml` and
