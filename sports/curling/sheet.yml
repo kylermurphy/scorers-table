@@ -11,7 +11,7 @@ sections:
     kind: field
     path: hammer
     label: Hammer in end 1
-    help: "The rink that threw the last stone of the first end (the LSFE box on the card)."
+    help: "The rink that threw the last stone of the first end (the card's Hammer in end 1 box)."
     print: {help: "Tick the rink that threw the last stone of the first end (LSFE: last stone, first end)."}
     box: {input: side}
   - id: ends

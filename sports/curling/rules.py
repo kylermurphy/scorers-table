@@ -149,8 +149,8 @@ def check(sheet, ctx):
 def _check_hammer(out, sheet):
     value = sheet.get("hammer")
     if value is None:
-        out.empty("hammer", "is empty. Which rink had the last stone (the hammer) in the first end? Write home or away "
-                            "(the LSFE box on the card).")
+        out.empty("hammer", "is empty. Which rink had the hammer (the last stone) in the first end? Choose "
+                            f"{out.team('home')} or {out.team('away')}.")
     elif value not in SIDES or not isinstance(value, str):
         out.error("hammer", f"hammer {value!r} should be home or away: the rink that threw the last stone of the first end")
 
@@ -161,7 +161,7 @@ def _check_ends(out, sheet):
     n = _ends(out.ctx)
     block = sheet.get("ends")
     if block is None:
-        out.empty("ends", f"is empty. Fill in the {n} end boxes of each rink, for home and away.")
+        out.empty("ends", f"is empty. Fill in the {n} end boxes for {out.team('home')} and {out.team('away')}.")
         return None
     if not isinstance(block, dict):
         out.empty("ends", "should list the end boxes for home and away, like 'home: [0, 2, ...]' and 'away: [1, 0, ...]'.")
@@ -350,7 +350,7 @@ def _check_final(out, sheet, info, extra_totals):
     """The Total boxes."""
     final = sheet.get("final")
     if final is None:
-        out.empty("final", "is empty. Fill in both rinks' Total boxes, like {home: 7, away: 5}.")
+        out.empty("final", f"is empty. Fill in the Total box for {out.team('home')} and {out.team('away')}.")
         return
     if not isinstance(final, dict):
         out.error("final", "should list the Total boxes for home and away, like {home: 7, away: 5}")
@@ -402,8 +402,8 @@ def _check_lineups(out, sheet):
             out.error(base, f"list {team}'s players, one row each: {{player: carol-d, position: lead}}")
             continue
         if not MIN_RINK <= len(rows) <= MAX_RINK:
-            out.error(base, f"{team} has {len(rows)} rows. A rink plays three or four players (a spare is a row, not an "
-                            "extra player).")
+            out.error(base, f"{team} has {_plural(len(rows), 'player')} in its lineup. A rink plays three or four (a spare "
+                            "takes a regular player's place, and is not an extra one).")
         in_lineup = {row.get("player") for row in rows if isinstance(row, dict) and isinstance(row.get("player"), str)}
         used, bad_position = {}, False
         for i, row in enumerate(rows):
@@ -448,8 +448,8 @@ def _check_lineup_player(out, row, at, side, seen):
     pat = _path(at, "player")
     if pid is None:
         who = row.get("name") or "this row"
-        out.empty(pat, f"{who} isn't matched to a player id yet. Pick one from players.yml, or add them there first "
-                       "(a spare gets sub: true)")
+        out.empty(pat, f"{who} isn't matched to a player yet. Choose them from the list. Someone new has to be added to "
+                       "players.yml first (a spare too); until then, save a draft.")
         return
     if not isinstance(pid, str) or pid not in ctx.players:
         out.error(pat, f"player {pid!r} is not in players.yml")

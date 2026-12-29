@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from scripts import build, make_sample
+from tests import template_root
 from tests.conftest import set_landing_page
 from tests.parity.site import jekyll_command, skip_unless_ci
 
@@ -32,10 +33,8 @@ def rinks_root(tmp: Path, *, source: bool = False) -> Path:
     root = tmp / "repo"
     root.mkdir()
     shutil.copytree(EXTRA_SPORTS, root / "sports", ignore=shutil.ignore_patterns("__pycache__"))
-    (root / "data").mkdir()
-    shutil.copy(ROOT / "data" / "seasons.yml", root / "data" / "seasons.yml")
-    shutil.copytree(ROOT / "data" / "2026-27", root / "data" / "2026-27")
-    text = set_landing_page((ROOT / "league.yml").read_text(encoding="utf-8"))
+    template_root.copy_data(root)
+    text = set_landing_page(template_root.league_text())
     text = re.sub(r"(?m)^sport: .*$", "sport: rinks", text)
     text = re.sub(r"(?m)^name: .*$", 'name: "Example Rinks League"', text)
     (root / "league.yml").write_text(text, encoding="utf-8")

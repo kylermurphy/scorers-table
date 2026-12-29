@@ -5,15 +5,17 @@
   own `season` from its stub file, else the active one), stats (that season's computed files: teams, standings,
   schedule, results, games, players, leaders), season_label ("2026–27"), season_is_active (true/false).
   Includes read these, never site.data.
-  While the landing page is on (the build with _config.landing.yml, `site.landing_page`), the only pages built at
-  the root are the landing page and 404.html, and `league` and `active` are the landing page's own shell and
-  active files (landing.json): the header, menu and footer print the landing page's words, and there is no sample
-  banner. There is no season there: `season` is empty and `stats` is nothing. The landing page reads the rest of
+  While the landing page is on (the build with _config.mode.yml, `site.landing_page`), or the copy is not set up yet
+  (`site.setup_site`, the instructions page), the only pages built at the root are that page and 404.html, and
+  `league` and `active` are that page's own shell and active files (landing.json or setup.json): the header, menu and footer print the landing page's words, and there is no sample
+  banner. The setup guide (`page.guide`, /setup/) always uses its own shell, setup.json's, whatever the site. There is no season there: `season` is empty and `stats` is nothing. The landing page reads the rest of
   landing.json itself (docs/landing-page-plan.md, section 3).
 {%- endcomment -%}
-{%- if site.landing_page -%}
-  {%- assign league = site.data.computed.landing.shell -%}
-  {%- assign active = site.data.computed.landing.active -%}
+{%- if site.landing_page or site.setup_site or page.guide -%}
+  {%- assign _cx_front = site.data.computed.landing -%}
+  {%- if site.setup_site or page.guide -%}{%- assign _cx_front = site.data.computed.setup -%}{%- endif -%}
+  {%- assign league = _cx_front.shell -%}
+  {%- assign active = _cx_front.active -%}
   {%- assign season = "" -%}
   {%- assign stats = nil -%}
   {%- assign season_label = "" -%}

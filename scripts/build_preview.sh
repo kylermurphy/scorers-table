@@ -11,7 +11,7 @@
 #                    false builds none): the template's made-up league for that sport (sports/<sport>/sample.py)
 #                    in the sport's own look. Always built, whatever `preview` and `sample_data` say. While
 #                    `landing_page: true` the landing page (the root of _site/, built by the main Jekyll build with
-#                    _config.landing.yml) links to them, and each demo's banner says "All sports" (a link to the
+#                    _config.mode.yml) links to them, and each demo's banner says "All sports" (a link to the
 #                    landing page) instead of "Go to the live site" (`live_landing: true` in the copy's overlay).
 #
 # Nothing links to them from the league's own pages and every page carries the noindex tag (a sport copy always
@@ -24,6 +24,8 @@
 #   BASE_PATH    where the site lives on its host: "" or "/repo-name" (no trailing slash). Default: "".
 #   SITE_ORIGIN  the site's origin, like https://owner.github.io. Default: "" (links stay relative).
 #   JEKYLL_ENV   default: production.
+#   SHOWCASE     "1": the template's own site (the landing page and every demo).
+#   GITHUB_SITE_REPO, SITE_BRANCH   this repository and its branch, for the entry page's save link (a league only).
 #
 # How it works: for each copy, `build.py` rewrites _data/computed/ and the stub pages (and calendar/) in the Jekyll
 # source folder, then Jekyll builds into _site/<copy>/ with baseurl "<BASE_PATH>/<copy>" and `live_baseurl`
@@ -32,7 +34,7 @@
 # the source folder, so they are built one after another. Each copy also gets its own printable score sheets (scripts/make_sheets.py;
 # skipped with a note on a computer without reportlab). Finally `build.py` runs again for the real data, so a local
 # checkout is left as it was (this also happens when a step fails, or the script is interrupted): the restore is the
-# plain `build.py` again, which also puts back landing.json and _config.landing.yml (the copies' builds swap
+# plain `build.py` again, which also puts back landing.json and _config.mode.yml (the copies' builds swap
 # _data/computed/ whole, but they never use the landing overlay: _config.yml leaves landing/ out of every copy).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -44,7 +46,16 @@ if [ -n "$base_path" ] && { [ "${base_path:0:1}" != "/" ] || [ "${base_path: -1}
   exit 2
 fi
 
-read -r preview sample landing <<<"$(python3 -c 'import yaml; c = yaml.safe_load(open("league.yml")) or {}; print(c.get("preview", True), c.get("sample_data", False), c.get("landing_page", False) is True)')"
+# SHOWCASE=1: the template's own site (the workflow sets it in the template repository only).
+showcase_args=()
+if [ "${SHOWCASE:-}" = "1" ]; then
+  showcase_args=(--showcase)
+fi
+read -r preview sample landing fresh <<<"$(python3 scripts/preview_root.py --flags ${showcase_args[@]+"${showcase_args[@]}"})"
+if [ "$fresh" = "True" ]; then
+  echo "Preview copies: none (the league is not set up yet)"
+  exit 0
+fi
 league_copy=0
 if [ "$landing" = "True" ]; then
   echo "landing_page: true: skipping /preview/ (the root is the landing page, there is no league site to preview)"
@@ -66,7 +77,7 @@ print("yes" if not isinstance(seasons, list) or any(isinstance(s, dict) and s.ge
   fi
 fi
 # The sport ids sport_previews asks for (checked: a problem in league.yml stops here with its message).
-sport_ids=$(python3 scripts/preview_root.py --list)
+sport_ids=$(python3 scripts/preview_root.py --list ${showcase_args[@]+"${showcase_args[@]}"})
 if [ "$league_copy" = 0 ] && [ -z "$sport_ids" ]; then
   echo "Preview copies: none (preview: $preview, sample_data: $sample, no sport_previews in league.yml)"
   exit 0
@@ -74,10 +85,15 @@ fi
 
 # The build.py flags for the real site (the restore at the end) and for each copy. --site-url is only given when the
 # origin is known.
-main_args=()
+main_args=(${showcase_args[@]+"${showcase_args[@]}"})
 if [ -n "$origin" ]; then
   main_args+=(--site-url "$origin$base_path")
 fi
+repo_args=()
+if [ -n "${GITHUB_SITE_REPO:-}" ]; then
+  repo_args=(--github-repo "$GITHUB_SITE_REPO" --github-branch "${SITE_BRANCH:-main}")
+fi
+main_args+=(${repo_args[@]+"${repo_args[@]}"})
 
 # The score sheets of whatever _data/computed/ holds now. Without reportlab there are none (and no links): the last
 # copy's are removed so they are not published as this one's.
@@ -143,12 +159,12 @@ restore=1
 if [ "$league_copy" = 1 ]; then
   site_args=()
   [ -n "$origin" ] && site_args+=(--site-url "$origin$base_path/preview")
-  build_copy preview --sample ${site_args[@]+"${site_args[@]}"}
+  build_copy preview --sample ${site_args[@]+"${site_args[@]}"} ${repo_args[@]+"${repo_args[@]}"}
   echo "Preview copy: _site/preview/ (sample season)"
 fi
 for id in $sport_ids; do
   python3 scripts/preview_root.py "$id" "$tmp/root-$id"
-  build_copy "$id" --root "$tmp/root-$id" --out . --sport-preview "$id"
+  build_copy "$id" --root "$tmp/root-$id" --out . --sport-preview "$id" ${showcase_args[@]+"${showcase_args[@]}"}
   rm -rf "$tmp/root-$id"
   echo "Sport preview copy: _site/$id/ (the $id sample league)"
 done

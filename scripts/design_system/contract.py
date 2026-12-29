@@ -813,6 +813,26 @@ def landing_json() -> dict:
     return {"sports": sports, "coming_soon": [{"id": i, "name": n, "blurb": b} for i, n, b in LANDING_SOON]}
 
 
+def setup_json() -> dict:
+    """The progress box of the setup guide (`_data/computed/setup.json` `progress`, scripts/core/progress.py), in the
+    forms the include draws: a league three steps in, its season still empty (two links to GitHub, no note), the same
+    league a step later (a link on the site and a note), and the showcase's plain list. Made by progress.box itself on a made-up repository, so the fixture follows the code."""
+    import tempfile
+
+    from scripts.core import progress
+
+    with tempfile.TemporaryDirectory() as tmp:
+        data = Path(tmp)
+        (data / "2027").mkdir()
+        (data / "seasons.yml").write_text('- id: "2027"\n  current: true\n', encoding="utf-8")
+        (data / "2027" / "teams.yml").write_text("- {id: otters, name: Otters, code: OTT}\n", encoding="utf-8")
+        league = progress.box(data, True, "riverside/league", "main")
+        (data / "2027" / "players.yml").write_text("- {id: ann-b, name: Ann B., team: otters}\n", encoding="utf-8")
+        (data / "2027" / "schedule.csv").write_text("game_id,date\n1,2027-01-05\n", encoding="utf-8")
+        later = progress.box(data, True, "riverside/league", "main")
+    return {"league": league, "later": later, "showcase": progress.box(Path("."), True, "", "", showcase=True)}
+
+
 # ----------------------------------------------------------------------------- case (test fixtures)
 
 def case_json(L: dict, layout: str) -> dict:
@@ -876,9 +896,10 @@ def write(out_dir: Path) -> list[Path]:
     for layout, sport in cases():
         folder = Path(out_dir) / f"{layout}--{sport}"
         folder.mkdir(parents=True, exist_ok=True)
-        # `landing` (the sport card's fixture) is not a file a sport's build writes for a league, so build() leaves
-        # it out: tests/test_build.py compares build()'s keys with what the real build writes
-        for name, data in {**build(sport, layout), "landing": landing_json()}.items():
+        # `landing` (the sport card's fixture) and `setup` (the guide's progress box) are not files a sport's build
+        # writes for a league, so build() leaves them out: tests/test_build.py compares build()'s keys with what the
+        # real build writes
+        for name, data in {**build(sport, layout), "landing": landing_json(), "setup": setup_json()}.items():
             (folder / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         folders.append(folder)
     return folders

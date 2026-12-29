@@ -1,5 +1,7 @@
 # scorers-table
 
+**Setting up a league? Follow [the setup guide](docs/setup.md).**
+
 A free website template for a small recreational league: standings, schedule,
 results, player stats and past seasons, kept from the league's own paper score
 sheets. Made for volunteer-run leagues of older players, where one person keeps
@@ -9,7 +11,7 @@ Sports: basketball, curling, hockey and slo-pitch (more later). Six layouts,
 light and dark. No ads, no trackers, players shown as "First L." only.
 
 **Status: the core works, and basketball and curling are real sports** (stage 5, both merged); hockey and slo-pitch are
-merged too, so all four sports of stage 5 exist. Stage 6 (every sport in every layout) and stage 7 (the entry page) are built, and so are the printable score sheets; stage 7 and the sheets are in review. The template ships set up for basketball with made-up sample seasons. A made-up test sport
+merged too, so all four sports of stage 5 exist. Stage 6 (every sport in every layout) and stage 7 (the entry page) are built, and so are the printable score sheets; stage 7 and the sheets are in review. The committed sample seasons are basketball's. A made-up test sport
 (`stub`) stays for the core's own tests. This repository's own website is a **showcase**: a landing page that shows
 each sport's demo league (see [The showcase front page](#the-showcase-front-page)).
 What it is: [`BRIEF.md`](BRIEF.md); how it gets built: [`PLAN.md`](PLAN.md); the designs and design system:
@@ -33,8 +35,9 @@ python scripts/make_sheets.py         # the printable score sheets (PDF)
 bundle exec jekyll serve              # http://localhost:4000/
 ```
 
-`league.yml` is the one file a setup person edits. Until a league has its own games, the site shows a
-made-up sample season with a banner (`sample_data: true`).
+`league.yml` is the one file a setup person edits. It ships naming no sport: fill in `name`, `sport` and `timezone`
+(or run "Set up my league" in your copy). Until a season lists a team, the site shows a made-up sample season with a
+banner (`sample_data: auto`).
 
 That is a league's site, at `http://localhost:4000/`. This repository itself ships as a showcase, with a landing page
 at the front instead: see [The showcase front page](#the-showcase-front-page) for how to see it.
@@ -57,7 +60,7 @@ from today on, with the teams, date, time and place printed in, and a blank one.
 
 ## Choosing a sport
 
-`sport:` in `league.yml` names a folder in `sports/`. It ships as `basketball`. A curling club
+`sport:` in `league.yml` names a folder in `sports/`. A curling club
 writes `sport: curling` (and its own `name`, `timezone` and `rules:`); the site then uses the Curling look, rinks,
 ends and the hammer, and the data files are the curling ones (`sports/curling/README.md` has the score card box by
 box, `docs/data.md` the files around it). To see it before switching, run `python scripts/make_sample.py` with
@@ -114,25 +117,22 @@ computer, run `bundle exec jekyll build` and then `scripts/build_preview.sh`: it
 
 ## The showcase front page
 
-This repository is the template and also the template's own website. With `landing_page: true` in `league.yml`
-(**the shipped value**), the front page `/` is a **landing page**, in the Basketball look, that shows what the
-template does:
+This repository is the template and also the template's own website. The workflow builds it as a showcase (by the
+repository's name; on your computer, `python scripts/build.py --showcase`): the front page `/` is a **landing page**,
+in the Basketball look, that shows what the template does. A copy of the template never shows it.
 
 * a card for every sport that has a demo (today Basketball, Curling, Hockey and Slo-pitch): the sport's name, a one-line description,
   a small live preview in the sport's own look (the top 3 of its standings and its latest result, from its made-up
   league) and a button to the demo, `/basketball/`, `/curling/`, `/hockey/` or `/slopitch/`;
 * a "Coming soon" card, with no link, for each sport planned but not built (none today: `coming_soon: []`, all four sports are live);
-* "Get started": a link to the setup guide (for now the [Publish it](#publish-it) steps below, until the written
-  guide of stage 8 exists), a link to this repository on GitHub, and what every league gets.
+* "Get started": a link to the setup guide ([`docs/setup.md`](docs/setup.md), built into the site at `/setup/`), a link to this repository on GitHub, and what every league gets.
 
 The preview numbers are worked out on every build the same way the demo itself is, so a card always agrees with the
 demo it links to; nothing on it is typed in. The page works on a 360 px phone, in light and dark, with JavaScript off,
 and says `noindex` unless `search_engines: true`. The design-system page is not linked from it. Each demo's banner
 says "All sports" and links back to the landing page.
 
-**A league that copies this template sets `landing_page: false`** in `league.yml` (the line sits at the top, beside
-`name`, `sport` and `timezone`, and the landing page and every build say so). Then the front page is the league's
-own site, as in "Try it" above. Until you do, your copy shows this landing page, not your league.
+The switch behind it is `landing_page` (the shipped `league.yml` has no such line):
 
 | `landing_page` | `sport_previews` | What is at `/` |
 |---|---|---|
@@ -162,38 +162,27 @@ gets a real card" and drops the coming-soon card itself. A sport you only plan g
 **See it on your computer** (after `pip install` and `bundle install`):
 
 ```
-python scripts/build.py                                              # writes landing.json and _config.landing.yml, then prints the note below
-bundle exec jekyll build --config _config.yml,_config.landing.yml     # the landing page, into _site/
-scripts/build_preview.sh                                              # adds the demos its buttons open: _site/basketball/, _site/curling/, _site/hockey/ and _site/slopitch/
+python scripts/build.py --showcase                                   # writes landing.json and _config.mode.yml
+bundle exec jekyll build --config _config.yml,_config.mode.yml     # the landing page, into _site/
+SHOWCASE=1 scripts/build_preview.sh                                   # adds the demos its buttons open: _site/basketball/, _site/curling/, _site/hockey/ and _site/slopitch/
 python -m http.server 4000 --directory _site                          # http://localhost:4000/
 ```
 
 Each Jekyll build empties `_site/` first, so run `build_preview.sh` after the last Jekyll build, and look at `_site/`
 with a plain file server as above rather than `jekyll serve` (which would rebuild and delete the demos). For the
-landing page alone, `bundle exec jekyll serve --config _config.yml,_config.landing.yml` works, and its two demo
+landing page alone, `bundle exec jekyll serve --config _config.yml,_config.mode.yml` works, and its two demo
 buttons then lead nowhere.
 
-Every plain `python scripts/build.py` run while the switch is on prints "The front page is the scorers-table landing
-page. For your league's own site, set landing_page: false in league.yml." The landing page itself says it too.
-`_config.landing.yml` is written by the build (git-ignored; never edit it). While the switch is off it holds the
+`_config.mode.yml` is written by the build (git-ignored; never edit it). While the switch is off it holds the
 single line `landing_page: false` and changes nothing.
 
 ## Publish it
 
-The full setup guide comes in stage 8; this is the short version. The site is built and published by the GitHub
-Actions workflow in `.github/workflows/build.yml`; nothing in `_config.yml` needs editing.
+Follow the setup guide, [`docs/setup.md`](docs/setup.md): everything happens in a browser.
 
-1. In `league.yml`, set `name`, `sport` and `timezone`, and **`landing_page: false`** so your league's own site is
-   the front page (the template ships with the showcase landing page on). Add your seasons' data as
-   [`docs/data.md`](docs/data.md) describes.
-2. In the repository's **Settings > Pages**, set **Source** to **GitHub Actions**. Do this before the first push
-   to `main`: until then the workflow's "Set up Pages" step fails.
-3. Push to `main` (or use **Actions > Build and deploy > Run workflow**). The site appears at
-   `https://<owner>.github.io/<repository>/`, or at the custom domain set on the same Settings page.
-4. Every pull request runs the same checks without publishing, and a nightly run (at `nightly_hour` in `league.yml`) keeps "next game day" and the
-   calendar files current; the nightly run skips the tests and the browser checks but still checks the data,
-   builds, checks links and publishes. GitHub pauses scheduled runs in a repository with no activity for 60 days; the
-   Actions tab has a button to turn them back on.
+1. **Use this template** to make your own public copy, then **Settings > Pages > Source: GitHub Actions**.
+2. **Actions > Set up my league > Run workflow**: sport, league name, time zone, season, look and paper.
+3. Add your teams, players and schedule, then type your first game at `/enter/`.
 
 ## See the design system
 

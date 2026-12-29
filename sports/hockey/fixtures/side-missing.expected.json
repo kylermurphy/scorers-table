@@ -3,7 +3,7 @@
     {
       "level": "error",
       "at": "goals.7.side",
-      "message": "is empty. Which team had the goal: home or away?"
+      "message": "is empty. Which team had the goal: Alpha or Bravo?"
     }
   ],
   "reading": null

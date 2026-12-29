@@ -19,8 +19,10 @@ import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
+from scripts.core import mode  # noqa: E402
 from scripts.core.config import load_league  # noqa: E402
 
 
@@ -29,13 +31,23 @@ def decide(event: str, now: dt.datetime, league_file: Path | None = None) -> tup
     if event != "schedule":
         return True, f"a {event or 'manual'} run always builds"
     league, problems = load_league(league_file)
-    if league is None:
-        return True, "league.yml has problems; building so the build reports them"
-    local = now.astimezone(ZoneInfo(league.timezone))
-    if local.hour == league.nightly_hour:
-        return True, f"it is {local:%H:%M} in {league.timezone}: the nightly hour ({league.nightly_hour}:00)"
-    return False, (f"it is {local:%H:%M} in {league.timezone}; the nightly build runs in the "
-                   f"{league.nightly_hour}:00 hour (nightly_hour in league.yml)")
+    if league is not None:
+        zone, hour = league.timezone, league.nightly_hour
+    else:
+        raw = mode.read_raw((league_file or ROOT / "league.yml").parent) or {}
+        if not raw or "sport" in raw:
+            return True, "league.yml has problems; building so the build reports them"
+        # A fresh copy or the template's showcase: no sport, so the file cannot load. UTC unless it says.
+        zone, hour = raw.get("timezone", "UTC"), raw.get("nightly_hour", 3)
+        try:
+            ZoneInfo(zone)
+        except Exception:                                     # noqa: BLE001 (a bad name: build and report it)
+            return True, "league.yml has problems; building so the build reports them"
+    local = now.astimezone(ZoneInfo(zone))
+    if local.hour == hour:
+        return True, f"it is {local:%H:%M} in {zone}: the nightly hour ({hour}:00)"
+    return False, (f"it is {local:%H:%M} in {zone}; the nightly build runs in the "
+                   f"{hour}:00 hour (nightly_hour in league.yml)")
 
 
 def main(argv: list[str] | None = None) -> int:

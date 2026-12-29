@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP = (".git", "_site", ".jekyll-cache", "vendor", "tests", "docs", "__pycache__", ".pytest_cache", "computed",
-        "_games", "_players", "_teams", "_archive", "calendar", "sheets", "_config.landing.yml", "_config.ci.yml")
+        "_games", "_players", "_teams", "_archive", "calendar", "sheets", "_config.mode.yml", "_config.ci.yml")
 # The two seasons are made by the sample generator (from `sample: true` entries), then become the league's own.
 SAMPLES = {"sample-2026-27": "2026-27", "sample-2025-26": "2025-26"}
 GENERATE = ("from pathlib import Path; from scripts import make_sample as m; "
@@ -55,7 +55,7 @@ def make_league(root: Path, teams: int) -> None:
     if not found:
         raise SystemExit(f"bench_build.py: no TEAMS list in {sample}")
     sample.write_text(text, encoding="utf-8")
-    for key, value in (("sport", "basketball"), ("sample_data", "false"), ("preview", "false"),
+    for key, value in (("name", '"Bench League"'), ("timezone", "UTC"), ("sport", "basketball"), ("sample_data", "false"), ("preview", "false"),
                        ("landing_page", "false")):
         set_line(root / "league.yml", key, value)
     for folder in (root / "data").iterdir():

@@ -3,7 +3,7 @@
     {
       "level": "warning",
       "at": "batting.away.9.player",
-      "message": "Jo K. isn't matched to a player id yet. Pick one from players.yml, or add them there first (a spare gets sub: true)."
+      "message": "Jo K. isn't matched to a player yet. Choose them from the list. Someone new has to be added to players.yml first (a spare too); until then, save a draft."
     }
   ],
   "reading": {

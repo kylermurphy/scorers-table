@@ -1,0 +1,115 @@
+name: Set up my league
+
+# The form behind Actions > Set up my league > Run workflow (docs/stage-8-spec.md, section 3). It runs
+# scripts/setup/setup_league.py, which checks the answers, removes what the chosen sport does not use, fills
+# league.yml and commits to the default branch. A commit made with the workflow's own token starts no other workflow, so
+# this one then calls build.yml itself, on the new commit, to publish the site.
+#
+# The lists are written here, so they are the same in every copy. This file cannot be changed by a workflow: it must
+# work before and after setup.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sport:
+        description: Sport
+        required: true
+        type: choice
+        options: [Basketball, Curling, Hockey, Slo-pitch]
+      name:
+        description: League name
+        required: true
+        type: string
+      timezone:
+        description: "Time zone, like America/Toronto"
+        required: true
+        type: string
+      season:
+        description: "Season, like 2027 or 2026-27"
+        required: false
+        type: string
+        default: "2026-27"
+      look:
+        description: Look
+        required: true
+        type: choice
+        default: "The sport's own"
+        options: ["The sport's own", Classic, Scoreboard, Basketball, Curling, Hockey, Slo-pitch]
+      paper:
+        description: Paper for score sheets
+        required: true
+        type: choice
+        default: Letter
+        options: [Letter, A4, none]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: setup-league
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    if: github.repository != 'kylermurphy/scorers-table' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
+    steps:
+      # All of the history: switching sport brings the other sports back from the copy's first commit.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      # Only for the site's address in the summary; the build job checks Pages for itself.
+      - name: Find the site's address
+        id: pages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/pages_check.py --quiet
+
+      # The answers reach the script through the environment, never pasted into the shell command.
+      - name: Set up the league
+        env:
+          SPORT: ${{ inputs.sport }}
+          LEAGUE_NAME: ${{ inputs.name }}
+          TIMEZONE: ${{ inputs.timezone }}
+          SEASON: ${{ inputs.season }}
+          LOOK: ${{ inputs.look }}
+          PAPER: ${{ inputs.paper }}
+          SITE_URL: ${{ steps.pages.outputs.url }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          python scripts/setup/setup_league.py --sport="$SPORT" --name="$LEAGUE_NAME" --timezone="$TIMEZONE" \
+            --season="$SEASON" --look="$LOOK" --paper="$PAPER" --site-url="$SITE_URL" --branch="$BRANCH" \
+            --commit --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Save it
+        id: push
+        run: |
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: setup
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.setup.outputs.sha }}
+    # A called workflow can use no more than the caller grants: what build.yml's jobs ask for.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

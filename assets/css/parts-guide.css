@@ -1,0 +1,107 @@
+/* scorers-table: the setup guide (shell/setup-progress.html and the Markdown of docs/setup.md), loaded by the guide
+ * page only. Reads only --st-* tokens. Phone first. */
+
+.st-progress {
+  padding: var(--st-space-lg);
+}
+.st-progress__head {
+  font-family: var(--st-font-display);
+  font-size: var(--st-fs-h2);
+  font-weight: var(--st-w-display);
+  line-height: var(--st-lh-tight);
+}
+.st-progress__next,
+.st-progress__actions,
+.st-progress__steps {
+  margin-top: var(--st-space-md);
+}
+.st-progress__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-sm);
+}
+.st-page .st-progress__steps {
+  border-top: var(--st-border) solid var(--st-line);
+}
+.st-progress__step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-md);
+  padding: var(--st-space-sm) 0;
+  border-bottom: var(--st-border) solid var(--st-line);
+}
+
+.st-guide {
+  overflow-wrap: break-word;
+}
+.st-page .st-guide > * + * {
+  margin-top: var(--st-space-md);
+}
+.st-page .st-guide h2,
+.st-page .st-guide h3 {
+  font-family: var(--st-font-display);
+  font-weight: var(--st-w-display);
+  line-height: var(--st-lh-tight);
+}
+.st-page .st-guide h2 {
+  margin-top: var(--st-section-gap);
+  padding-top: var(--st-space-md);
+  border-top: var(--st-border-strong) solid var(--st-rule);
+  font-size: var(--st-fs-h2);
+}
+.st-page .st-guide h3 {
+  margin-top: var(--st-space-lg);
+  font-size: calc(var(--st-fs-body) * 1.2);
+}
+.st-page .st-guide ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.st-page .st-guide ol {
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+.st-page .st-guide li > * + *,
+.st-page .st-guide li + li {
+  margin-top: var(--st-space-sm);
+}
+/* The contents list: each link is a full-height target. */
+.st-page .st-guide #contents + ul {
+  padding-left: 0;
+  list-style: none;
+}
+.st-page .st-guide #contents + ul li {
+  margin-top: 0;
+}
+.st-page .st-guide #contents + ul a {
+  display: flex;
+  align-items: center;
+  min-height: var(--st-tap);
+}
+.st-guide code {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.st-guide pre {
+  margin: var(--st-space-md) 0 0;
+  padding: var(--st-space-md);
+  background: var(--st-surface);
+  border: var(--st-border) solid var(--st-line);
+  border-radius: var(--st-radius-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.st-page .st-guide table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--st-surface);
+}
+.st-guide th,
+.st-guide td {
+  padding: var(--st-space-sm);
+  border: var(--st-border) solid var(--st-line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}

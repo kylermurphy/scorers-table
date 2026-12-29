@@ -39,8 +39,8 @@
         "url": "/slopitch/"
       },
       {
-        "label": "Setup guide (short version)",
-        "url": "https://github.com/kylermurphy/scorers-table#publish-it"
+        "label": "Setup guide",
+        "url": "/setup/"
       },
       {
         "label": "The code on GitHub",
@@ -69,9 +69,9 @@
   },
   "links": [
     {
-      "label": "Setup guide (short version)",
-      "url": "https://github.com/kylermurphy/scorers-table#publish-it",
-      "note": "How to publish your league's site with GitHub Pages."
+      "label": "Setup guide",
+      "url": "/setup/",
+      "note": "From making your copy to your first game, step by step."
     },
     {
       "label": "The code on GitHub",
@@ -88,7 +88,7 @@
     "No ads, trackers or cookie banners.",
     "Hidden from search engines unless your league says otherwise."
   ],
-  "copy_note": "Copying this template? Set landing_page: false in league.yml to put your league's own site at the front page.",
+  "copy_note": "",
   "sports": [
     {
       "id": "basketball",

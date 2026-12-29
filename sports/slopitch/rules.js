@@ -335,13 +335,13 @@
     }
     if (n === null) return;
     if (n >= innings) {
-      out.error("called", `the game lasted ${n} innings, so it was not called. Take 'called' out.`);
+      out.error("called", `the game lasted ${plural(n, "inning")}, so it was not called. Take 'called' out.`);
       return;
     }
     if (value === "mercy") checkMercy(out, game);
     const official = intOpt(ctx, "official_innings");
     if (n < official) {
-      out.warning("called", `fewer than ${official} innings were played: does the game count? A game that is ` +
+      out.warning("called", `fewer than ${plural(official, "inning")} ${official === 1 ? "was" : "were"} played: does the game count? A game that is ` +
         "replayed stays out of the games folder.");
     }
   }
@@ -356,9 +356,9 @@
       return;
     }
     const lead = Math.abs(game.total.home - game.total.away);
-    if (lead < runs) out.warning("called", `the mercy rule is a lead of ${runs} runs and the lead was ${lead}: check the reason.`);
+    if (lead < runs) out.warning("called", `the mercy rule is a lead of ${plural(runs, "run")} and the lead was ${lead}: check the reason.`);
     if (game.n < after) {
-      out.warning("called", `the mercy rule applies after ${after} innings (${after - 1}½ when the team batting last ` +
+      out.warning("called", `the mercy rule applies after ${plural(after, "inning")} (${after - 1}½ when the team batting last ` +
         `leads) and ${game.n} were played: check the reason.`);
     }
   }
@@ -476,8 +476,8 @@
     if (pid === null) {
       const name = get(row, "name");
       const who = pyBool(name) ? pyStr(name) : "this row";
-      out.empty(pat, `${who} isn't matched to a player id yet. Pick one from players.yml, or add them there first ` +
-        "(a spare gets sub: true).");
+      out.empty(pat, `${who} isn't matched to a player yet. Choose them from the list. Someone new has to be added to ` +
+        "players.yml first (a spare too); until then, save a draft.");
       return;
     }
     if (!isText(pid) || !ctx.players.has(pid)) {
@@ -515,12 +515,12 @@
     }
     if (!ok) return null;
     if (values.h > values.ab) {
-      out.error(path(at, "h"), `${who} has ${values.h} hits in ${values.ab} at-bats. Hits can't be more than ` +
+      out.error(path(at, "h"), `${who} has ${plural(values.h, "hit")} in ${plural(values.ab, "at-bat")}. Hits can't be more than ` +
         "at-bats: check the line.");
       ok = false;
     }
     if (values.hr > values.h) {
-      out.error(path(at, "hr"), `${who} has ${values.hr} home runs in ${values.h} hits. Home runs are hits: ` +
+      out.error(path(at, "hr"), `${who} has ${plural(values.hr, "home run")} in ${plural(values.h, "hit")}. Home runs are hits: ` +
         "check the line.");
       ok = false;
     }

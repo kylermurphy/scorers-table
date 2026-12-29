@@ -248,6 +248,38 @@ def render_sport_card(ctx: Ctx) -> str:
     return f'<div class="ds-pad"><div class="st-list">{"".join(cards)}</div></div>'
 
 
+# The setup guide's progress box (stage 8, docs/stage-8-spec.md 4.2; _includes/shell/setup-progress.html), drawn from
+# the fixture contract.setup_json() makes with scripts/core/progress.py. Colours: parts-guide.css (roles only).
+
+def _progress_box(p: dict) -> str:
+    steps = []
+    for s in p["steps"]:
+        mark = ""
+        if not p["showcase"]:
+            mark = (' <span class="st-badge st-badge--win">Done</span>' if s["done"]
+                    else ' <span class="st-badge st-badge--outline">To do</span>')
+        steps.append(f'<li class="st-progress__step"><span class="st-progress__name">{s["n"]}. {esc(s["name"])}</span>'
+                     f'{mark}</li>')
+    steps_html = f'<ol class="st-progress__steps">{"".join(steps)}</ol>'
+    if p["showcase"]:
+        return (f'<section class="st-card st-progress" aria-label="Setup steps">'
+                f'<h2 class="st-progress__head">Five steps</h2>{steps_html}</section>')
+    nxt = p["next"]
+    links = "".join(f'<a class="st-button" href="#">{esc(l["label"])}</a>' for l in nxt["links"])
+    return ('<section class="st-card st-progress" aria-label="Setup steps">'
+            f'<h2 class="st-progress__head">{esc(p["headline"])}</h2>'
+            f'<p class="st-progress__next">{esc(nxt["text"])}</p>'
+            + (f'<p class="st-progress__actions">{links}</p>' if links else "")
+            + (f'<p class="st-note">{esc(nxt["note"])}</p>' if nxt["note"] else "")
+            + f'{steps_html}</section>')
+
+
+def render_setup_progress(ctx: Ctx) -> str:
+    fixture = contract.setup_json()
+    boxes = "".join(_progress_box(fixture[k]) for k in ("league", "later", "showcase"))
+    return f'<div class="ds-pad"><div class="st-list">{boxes}</div></div>'
+
+
 PARTS = [
     Part(
         id="header", title="Header", group="Shell", render=render_header,
@@ -286,6 +318,14 @@ PARTS = [
     Part(
         id="skip-link", title="Skip link", group="Shell", render=render_skip_link,
         note="New in stage 4. Off screen until a keyboard user tabs to it; shown here as it looks with focus.",
+    ),
+    Part(
+        id="setup-progress", title="Setup progress box", group="Shell", render=render_setup_progress,
+        sports=("basketball",), layouts=("classic",),
+        note="New in stage 8. The box at the top of the setup guide (the root of a copy not set up, /setup/ in a "
+             "league until its first game, plain on the showcase): the step reached, the next step with its links "
+             "(to GitHub, or the entry page) and a note, then the five steps, each Done or To do. The guide page is "
+             "always in the Classic look. Three states here: season still empty, season in, the showcase's list.",
     ),
     Part(
         id="sport-card", title="Sport card", group="Shell", render=render_sport_card, sports=("basketball",),

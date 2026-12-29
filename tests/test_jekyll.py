@@ -34,6 +34,7 @@ import pytest
 import yaml
 
 from scripts import build
+from tests import template_root
 from tests.conftest import set_landing_page
 from tests.stub_root import use_the_stub
 from tests.parity.site import jekyll_command, skip_unless_ci
@@ -42,7 +43,7 @@ pytestmark = pytest.mark.jekyll
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ["_config.yml", "_layouts", "_includes", "assets", "index.html", "schedule", "stats", "teams", "archive",
-          "rules", "404.html", "sports", "data", "_plugins"]
+          "rules", "404.html", "sports", "_plugins"]
 LAYOUTS = ["basketball", "curling", "hockey", "slopitch", "classic", "scoreboard"]
 CSS_ORDER = ["fonts", "tokens", "layouts/{layout}", "base", "parts-shell", "parts-scores", "parts-data", "fallbacks"]
 CREDIT = "https://github.com/kylermurphy/scorers-table"
@@ -95,7 +96,8 @@ def make_site(tmp: Path, jekyll: list[str], *, league: str = "", real: bool = Fa
     for name in SOURCE:
         src = ROOT / name
         shutil.copytree(src, root / name) if src.is_dir() else shutil.copy(src, root / name)
-    shutil.copy(ROOT / "league.yml", root / "league.yml")
+    template_root.copy_data(root)
+    template_root.write_league(root)
     use_the_stub(root)
     text = (root / "league.yml").read_text(encoding="utf-8")
     if real or empty:
@@ -1083,11 +1085,12 @@ SOURCE_LANDING = SOURCE + ["landing", "landing.yml", "scripts", "Gemfile", "Gemf
 def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Path = ROOT, overlay: bool = True,
                    after_data=None) -> tuple[Path, subprocess.CompletedProcess, str]:
     """Copy the source, write league.yml (`league_text(the source's text)`), run build.py, make_sheets.py, the main Jekyll build
-    (with _config.landing.yml when `overlay`) and build_preview.sh, all under BASE. `after_data(the copy)` runs between
+    (with _config.mode.yml when `overlay`) and build_preview.sh, all under BASE. `after_data(the copy)` runs between
     build.py and Jekyll (a test that adds files to the source). Returns (the copy, the script's result, the main
     Jekyll build's output)."""
     root = tmp / "src"
     root.mkdir()
+    template_root.copy_data(root)
     for name in SOURCE_LANDING:
         src = source / name
         if not src.exists():
@@ -1096,8 +1099,12 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
             shutil.copytree(src, root / name, ignore=shutil.ignore_patterns("__pycache__"))
         else:
             shutil.copy(src, root / name)
-    text = (source / "league.yml").read_text(encoding="utf-8")
-    (root / "league.yml").write_text(league_text(text) if league_text else text, encoding="utf-8")
+    text = template_root.league_text()
+    text = league_text(text) if league_text else text
+    (root / "league.yml").write_text(text, encoding="utf-8")
+    if "landing_page: true" in text and (source / "docs" / "setup.md").is_file():    # the showcase's /setup/
+        (root / "docs").mkdir(exist_ok=True)
+        shutil.copy(source / "docs" / "setup.md", root / "docs" / "setup.md")
     (root / "_config.ci.yml").write_text('url: ""\n')
     env = _bundler_env({k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"})
     env.update(BASE_PATH=BASE, SITE_ORIGIN="", JEKYLL_ENV="production")
@@ -1110,7 +1117,7 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
     sheets = subprocess.run([sys.executable, str(root / "scripts" / "make_sheets.py"), "--root", str(root)],
                             cwd=root, capture_output=True, text=True, env=env)     # the printable score sheets
     assert sheets.returncode == 0, sheets.stdout + sheets.stderr
-    configs = ["_config.yml"] + (["_config.landing.yml"] if overlay else []) + ["_config.ci.yml"]
+    configs = ["_config.yml"] + (["_config.mode.yml"] if overlay else []) + ["_config.ci.yml"]
     main = subprocess.run([*jekyll, "build", "--config", ",".join(configs), "--baseurl", BASE],
                           cwd=root, capture_output=True, text=True, env=env)
     assert main.returncode == 0, main.stdout + main.stderr
@@ -1121,7 +1128,7 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
 @pytest.fixture(scope="module")
 def landed(tmp_path_factory, jekyll):
     """The template as shipped (landing_page: true): (source copy, build_preview.sh's result, the main build's output)."""
-    assert "\nlanding_page: true\n" in (ROOT / "league.yml").read_text(encoding="utf-8")
+    assert "\nlanding_page: true\n" in template_root.league_text()
     return _landing_chain(tmp_path_factory.mktemp("landing_on"), jekyll)
 
 
@@ -1141,7 +1148,7 @@ def _file_of(site: Path, href: str) -> Path:
 def test_with_the_switch_on_the_root_is_the_landing_page_beside_404_and_the_demos(landed):
     root, result, main_output = landed
     assert result.returncode == 0, result.stdout + result.stderr
-    assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "slopitch"]
+    assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "setup", "slopitch"]
     assert "skipping /preview/" in result.stdout and "Sport preview copy: _site/curling/" in result.stdout
     assert "Sport preview copy: _site/hockey/" in result.stdout
     assert "Conflict" not in main_output + result.stdout + result.stderr
@@ -1150,9 +1157,9 @@ def test_with_the_switch_on_the_root_is_the_landing_page_beside_404_and_the_demo
     assert "A website for your league, from its score sheets" in html
     assert 'id="sports"' in html and 'id="get-started"' in html
     assert page.html_attrs["data-layout"] == "basketball"                     # the landing page is the Basketball look
-    assert "Copying this template? Set landing_page: false in league.yml" in html
+    assert (root / "_site" / "setup" / "index.html").is_file()                     # the setup guide
     assert page.robots() == ["noindex, nofollow"]
-    assert (root / "_config.landing.yml").read_text(encoding="utf-8").startswith("# Written by scripts/build.py")
+    assert (root / "_config.mode.yml").read_text(encoding="utf-8").startswith("# Written by scripts/build.py")
 
 
 def test_the_landing_page_loads_each_sports_look_after_its_own_and_draws_every_window_in_it(landed):
@@ -1181,7 +1188,7 @@ def test_every_link_of_the_landing_page_and_404_goes_somewhere_and_starts_with_t
     assert {f"{BASE}/basketball/", f"{BASE}/curling/", f"{BASE}/#sports", f"{BASE}/#get-started"} <= hrefs
     assert any(h.startswith(f"{BASE}/basketball/games/") for h in hrefs)
     assert any(h.startswith(f"{BASE}/curling/games/") for h in hrefs)
-    assert "https://github.com/kylermurphy/scorers-table#publish-it" in hrefs                      # the setup guide
+    assert f"{BASE}/setup/" in hrefs                                                                # the setup guide
     assert "design-system" not in html
     notfound = (site / "404.html").read_text(encoding="utf-8")
     assert f'href="{BASE}/#sports"' in notfound and f'href="{BASE}/#get-started"' in notfound
@@ -1213,8 +1220,8 @@ def test_the_landing_page_requests_nothing_from_another_site(landed):
     html, page = _landing_page(landed)
     assert all(is_local(s) for s in page.srcs) and all(is_local(l.get("href", "")) for l in page.links)
     assert "@import" not in html and "http://" not in html
-    setup, code = "https://github.com/kylermurphy/scorers-table#publish-it", "https://github.com/kylermurphy/scorers-table"
-    assert sorted(h for h in page.hrefs if not is_local(h)) == sorted([setup, code, setup, code, code])   # page, footer, credit
+    code = "https://github.com/kylermurphy/scorers-table"
+    assert sorted(h for h in page.hrefs if not is_local(h)) == [code, code, code]                # page, footer, credit
     assert page.srcs == [f"{BASE}/assets/js/site.js"]
 
 
@@ -1261,15 +1268,15 @@ def test_the_landing_page_never_publishes_the_score_sheet_photos(tmp_path, jekyl
     assert result.returncode == 0, result.stdout + result.stderr
     assert in_the_source                                                                   # it was in the source...
     assert "photos: true" in (root / "league.yml").read_text(encoding="utf-8")
-    assert '"sheets/"' in (root / "_config.landing.yml").read_text(encoding="utf-8")
-    assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "slopitch"]
+    assert '"sheets/"' in (root / "_config.mode.yml").read_text(encoding="utf-8")
+    assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "setup", "slopitch"]
     assert not list((root / "_site").rglob("2026-11-14-g1.jpg"))                           # ...and nowhere in the site
 
 
 def test_the_source_is_left_as_the_real_build_writes_it(landed):
     root, _, _ = landed
     assert (root / "_data" / "computed" / "landing.json").is_file()            # the restore at the end of build_preview.sh
-    assert "\nlanding_page: true\n" in (root / "_config.landing.yml").read_text(encoding="utf-8")
+    assert "\nlanding_page: true\n" in (root / "_config.mode.yml").read_text(encoding="utf-8")
     active = json.loads((root / "_data" / "computed" / "active.json").read_text(encoding="utf-8"))
     assert active["preview_kind"] == "" and active["sample_mode"] is True
 
@@ -1289,7 +1296,7 @@ def landing_off(tmp_path_factory, jekyll):
 def test_with_the_line_left_out_the_overlay_is_one_line_and_the_site_is_the_leagues_own(landing_off):
     root, result, _ = landing_off
     assert result.returncode == 0, result.stdout + result.stderr
-    assert (root / "_config.landing.yml").read_text(encoding="utf-8") == "landing_page: false\n"
+    assert (root / "_config.mode.yml").read_text(encoding="utf-8") == "site_mode: league\n"
     assert not (root / "_data" / "computed" / "landing.json").exists()
     names = {p.name for p in (root / "_site").iterdir()}
     assert {"schedule", "stats", "teams", "archive", "rules", "games", "players", "basketball", "curling", "hockey", "slopitch"} <= names

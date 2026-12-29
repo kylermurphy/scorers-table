@@ -31,7 +31,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import make_sample                                                      # noqa: E402
-from scripts.core.config import LEAGUE_FILE, load_league                             # noqa: E402
+from scripts.core import mode                                                          # noqa: E402
+from scripts.core.config import LEAGUE_FILE, load_league, resolve_sample              # noqa: E402
 from scripts.core.problems import format_human, has_errors, read_yaml               # noqa: E402
 from scripts.core.sports import demo_sports, load_sport                              # noqa: E402
 
@@ -66,10 +67,24 @@ EMPTY_FILES = {                      # the current season, left empty: a preview
 }
 
 
-def preview_ids(root: Path = ROOT) -> tuple[list[str], list]:
+def preview_ids(root: Path = ROOT, showcase: bool = False) -> tuple[list[str], list]:
     """(the sport ids `sport_previews` asks for, problems). The ids are empty when league.yml has errors."""
-    league, problems = load_league(root / LEAGUE_FILE, sports_root=root / "sports", root=root)
+    if not showcase and mode.is_not_set_up(mode.read_raw(root)):
+        return [], []                                   # a fresh copy has no previews
+    league, problems = load_league(root / LEAGUE_FILE, sports_root=root / "sports", root=root, showcase=showcase)
     return (list(league.sport_previews) if league else []), problems
+
+
+def flags(root: Path = ROOT, showcase: bool = False) -> tuple[bool, bool, bool, bool]:
+    """(`preview`, is the sample showing, `landing_page`, not set up) for scripts/build_preview.sh."""
+    raw = mode.read_raw(root)
+    if not showcase and mode.is_not_set_up(raw):
+        return False, False, False, True
+    if showcase:
+        raw = mode.showcase_raw(raw)
+    raw = raw or {}
+    sample = resolve_sample(root / "data", raw.get("sample_data", "auto"))
+    return raw.get("preview", True), sample, raw.get("landing_page", False) is True, False
 
 
 def league_text(sport_id: str, root: Path = ROOT) -> str:
@@ -125,11 +140,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("sport", nargs="?", help="the sport id (a folder in sports/)")
     parser.add_argument("folder", nargs="?", type=Path, help="where to write the root (empty or not yet there)")
     parser.add_argument("--list", action="store_true", help="print the sport ids league.yml asks for, one per line")
+    parser.add_argument("--showcase", action="store_true", help="the template's showcase (every demo)")
+    parser.add_argument("--flags", action="store_true",
+                        help="print what build_preview.sh needs: preview, sample, landing page, not set up")
     args = parser.parse_args(argv)
+    if args.flags:
+        print(*flags(ROOT, args.showcase))
+        return 0
     if args.list == bool(args.sport):
         parser.error("give either --list, or a sport id and a folder")
     if args.list:
-        ids, problems = preview_ids()
+        ids, problems = preview_ids(showcase=args.showcase)
         if has_errors(problems):
             print(format_human(problems), file=sys.stderr)
             return 1

@@ -362,13 +362,13 @@ def _check_called(out, sheet, game):
     if n is None:
         return
     if n >= innings:
-        out.error("called", f"the game lasted {n} innings, so it was not called. Take 'called' out.")
+        out.error("called", f"the game lasted {_plural(n, 'inning')}, so it was not called. Take 'called' out.")
         return
     if value == "mercy":
         _check_mercy(out, game)
     official = _int_opt(ctx, "official_innings")
     if n < official:
-        out.warning("called", f"fewer than {official} innings were played: does the game count? A game that is "
+        out.warning("called", f"fewer than {_plural(official, 'inning')} {'was' if official == 1 else 'were'} played: does the game count? A game that is "
                               "replayed stays out of the games folder.")
 
 
@@ -381,9 +381,9 @@ def _check_mercy(out, game):
         return
     lead = abs(game["total"]["home"] - game["total"]["away"])
     if lead < runs:
-        out.warning("called", f"the mercy rule is a lead of {runs} runs and the lead was {lead}: check the reason.")
+        out.warning("called", f"the mercy rule is a lead of {_plural(runs, 'run')} and the lead was {lead}: check the reason.")
     if game["n"] < after:
-        out.warning("called", f"the mercy rule applies after {after} innings ({after - 1}½ when the team batting last "
+        out.warning("called", f"the mercy rule applies after {_plural(after, 'inning')} ({after - 1}½ when the team batting last "
                               f"leads) and {game['n']} were played: check the reason.")
 
 
@@ -486,8 +486,8 @@ def _check_player(out, row, at, side, seen):
     pat = _path(at, "player")
     if pid is None:
         who = row.get("name") or "this row"
-        out.empty(pat, f"{who} isn't matched to a player id yet. Pick one from players.yml, or add them there first "
-                       "(a spare gets sub: true).")
+        out.empty(pat, f"{who} isn't matched to a player yet. Choose them from the list. Someone new has to be added to "
+                       "players.yml first (a spare too); until then, save a draft.")
         return
     if not isinstance(pid, str) or pid not in ctx.players:
         out.error(pat, f"player {pid!r} is not in players.yml")
@@ -520,11 +520,11 @@ def _check_line(out, row, at, team):
     if not ok:
         return None
     if values["h"] > values["ab"]:
-        out.error(_path(at, "h"), f"{who} has {values['h']} hits in {values['ab']} at-bats. Hits can't be more than "
+        out.error(_path(at, "h"), f"{who} has {_plural(values['h'], 'hit')} in {_plural(values['ab'], 'at-bat')}. Hits can't be more than "
                                   "at-bats: check the line.")
         ok = False
     if values["hr"] > values["h"]:
-        out.error(_path(at, "hr"), f"{who} has {values['hr']} home runs in {values['h']} hits. Home runs are hits: "
+        out.error(_path(at, "hr"), f"{who} has {_plural(values['hr'], 'home run')} in {_plural(values['h'], 'hit')}. Home runs are hits: "
                                    "check the line.")
         ok = False
     return values
@@ -814,7 +814,7 @@ def _legend(reading, ctx):
     if f["called"]:
         after = _after_text(f)
         reason = CALLED_TEXT[f["called"]]
-        items.append({"kind": "x", "mark": "X", "text": f"Called after {after} innings: {reason}."})
+        items.append({"kind": "x", "mark": "X", "text": f"Called after {after} inning{'' if after == '1' else 's'}: {reason}."})
     elif x_side:
         inning = f["x_innings"][x_side][0]
         items.append({"kind": "x", "mark": "X",
@@ -910,7 +910,7 @@ def _facts(reading, ctx):
                 items.append({"side": None, "players": [], "text": f"{_team_name(ctx, side)} {len(innings)} ({words})"})
         rows.append({"label": "Limit innings", "items": items})
     if f["called"]:
-        text = f"After {_after_text(f)} innings: {CALLED_TEXT[f['called']]}"
+        text = f"After {_after_text(f)} inning{'' if _after_text(f) == '1' else 's'}: {CALLED_TEXT[f['called']]}"
         if f["called"] == "mercy" and _int_opt(ctx, "mercy_runs"):
             text += f", {_int_opt(ctx, 'mercy_runs')} runs"
         elif f["called"] == "time" and _int_opt(ctx, "time_limit"):

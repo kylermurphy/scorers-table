@@ -325,8 +325,8 @@ def _check_roster_player(out, row, at, side, seen):
     pat = _path(at, "player")
     if pid is None:
         who = row.get("name") or "this row"
-        out.empty(pat, f"{who} isn't matched to a player id yet. Pick one from players.yml, or add them there first "
-                       "(a spare gets sub: true)")
+        out.empty(pat, f"{who} isn't matched to a player yet. Choose them from the list. Someone new has to be added to "
+                       "players.yml first (a spare too); until then, save a draft.")
         return
     if not isinstance(pid, str) or pid not in ctx.players:
         out.error(pat, f"player {pid!r} is not in players.yml")
@@ -395,7 +395,7 @@ def _check_when(out, row, at, word):
     side = None
     value = row.get("side")
     if value is None:
-        out.empty(_path(at, "side"), f"is empty. Which team had the {word}: home or away?")
+        out.empty(_path(at, "side"), f"is empty. Which team had the {word}: {out.team('home')} or {out.team('away')}?")
     elif not _side_ok(value):
         out.error(_path(at, "side"), f"side {value!r} should be home or away")
     else:
@@ -674,7 +674,8 @@ def _check_goalie_numbers(out, row, at):
     elif not _is_int(shots) or shots < 0:
         out.error(sat, f"{shots!r} should be a whole number of shots, 0 or more")
     elif usable is not None and shots < usable:
-        out.error(sat, f"{shots} shots against but {usable} goals against: a goalie faces at least as many shots as goals")
+        out.error(sat, f"{_plural(shots, 'shot')} against but {_plural(usable, 'goal')} against: a goalie faces at least as many "
+                       "shots as goals")
     return usable
 
 
@@ -891,7 +892,8 @@ def _check_shootout(out, value, rosters):
             out.error(_path("shootout", key), f"'{key}' isn't part of a shootout. Use one of: {', '.join(SHOOTOUT_KEYS)}.")
     first = value.get("first")
     if first is None:
-        out.empty("shootout.first", "is empty. Which team shot first, home or away? (It decides when a shootout can stop early.)")
+        out.empty("shootout.first", f"is empty. Which team shot first, {out.team('home')} or {out.team('away')}? (It decides when a shootout "
+                                    "can stop early.)")
     elif not _side_ok(first):
         out.error("shootout.first", f"first {first!r} should be home or away")
         first = None
@@ -944,7 +946,7 @@ def _check_shootout(out, value, rosters):
         if problem == "after":
             out.warning("shootout", "there are shots after the shootout was already decided: check the list")
         elif problem == "missing":
-            out.warning("shootout", f"the shootout isn't complete: a round is missing (each team shoots {_rounds(ctx)} times, then "
+            out.warning("shootout", f"the shootout isn't complete: a round is missing (each team shoots {_plural(_rounds(ctx), 'time')}, then "
                                     "one each until someone leads after a round, unless one team can no longer catch up)")
     return winner
 

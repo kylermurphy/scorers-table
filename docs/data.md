@@ -15,14 +15,17 @@ fails with a plain message and **nothing is published**. A typo cannot put a wro
 - [Checking your work](#checking-your-work) and [reading an error message](#reading-an-error-message)
 - [Still to decide](#still-to-decide)
 - [Sample data and the preview copies](#sample-data-and-the-preview-copies)
-- [The front page: `landing_page` and the two preview settings](#the-front-page-landing_page-and-the-two-preview-settings)
+- [The front page: `landing_page` and the two preview settings](#the-front-page-landing_page-and-the-two-preview-settings) <!-- only: template -->
 
-Which boxes a score sheet has, and what is checked in them, depends on the sport. The box-by-box guide for
-your sport is `sports/<your sport>/README.md` (basketball's is `sports/basketball/README.md`, curling's is
-`sports/curling/README.md`, hockey's is `sports/hockey/README.md`, slo-pitch's is `sports/slopitch/README.md`). The examples on this page are basketball, the
-sport the template ships with, and the teams are the ones in its sample season; where curling or hockey differs, an
-example follows, and slo-pitch's how-tos are [below](#slo-pitch-how-tos). The stub (`sports/stub/`, two halves and a Final box) stays as the core's test
-sport.
+Which boxes a score sheet has, and what is checked in them, depends on the sport. The box-by-box guide for your
+sport is `sports/<your sport>/README.md`:
+basketball's is `sports/basketball/README.md`. <!-- only: basketball -->
+curling's is `sports/curling/README.md`. <!-- only: curling -->
+hockey's is `sports/hockey/README.md`. <!-- only: hockey -->
+slo-pitch's is `sports/slopitch/README.md`, and its how-tos are [below](#slo-pitch-how-tos). <!-- only: slopitch -->
+The examples on this page are basketball, the sport the template ships with, and the teams are the ones in its sample
+season; where another sport differs, an example follows. The stub (`sports/stub/`, two halves and a Final box) stays as
+the core's test sport. <!-- only: template -->
 
 **Typing a game.** The easiest way to make a game file is the entry page at `/enter/`, which draws your sport's
 sheet as boxes, checks it as you type and saves it to GitHub: see [`entry.md`](entry.md). This page is about the files
@@ -60,45 +63,66 @@ A few rules hold for all of them:
 ### `league.yml`
 
 The league's settings. Every setting is explained in the file itself, in plain words. You must set three:
-`name`, `sport` and `timezone`. Everything else has a default. One more line sits beside them at the top because
-a league that copies the template has to decide it: **`landing_page`**. The template ships `landing_page: true`
-(its own site is a showcase of the sports); a league sets `landing_page: false` so its own site is the front page.
-See [The front page](#the-front-page-landing_page-and-the-two-preview-settings).
+`name`, `sport` and `timezone` (Actions > Set up my league fills them in). Everything else has a default. Until
+`sport` is set, the site is the setup guide ([`setup.md`](setup.md)). While you set up, the same guide is at
+`/setup/` (not linked from the menu, never on search engines), with a box showing which of its five steps are done;
+the **Sample data** banner links to it. It is left out of the site once your first game file is saved.
 
+<!-- sport: basketball -->
 ```yaml
 name: "Riverside Masters Basketball"
 sport: basketball
 timezone: America/Toronto
-landing_page: false            # your league's own site at the front page (the template ships true)
-sample_data: false
 ```
+<!-- /sport -->
 
-To use another sport, change `sport:` to its folder name in `sports/`. A curling club:
+<!-- template -->
+To use another sport, change `sport:` to its folder name in `sports/`.
+<!-- /template -->
+
+<!-- sport: curling -->
+A curling club:
 
 ```yaml
 name: "Pine Lake Curling Club"
 sport: curling
 timezone: America/Winnipeg
-landing_page: false
-sample_data: false
 rules: {ends: 8}               # the sport's own settings; see "Still to decide" below
 ```
+<!-- /sport -->
 
+<!-- sport: hockey -->
 A hockey league:
 
 ```yaml
 name: "Northside Old-Timers Hockey"
 sport: hockey
 timezone: America/Toronto
-landing_page: false
-sample_data: false
 rules: {overtime: shootout, clock: remaining}   # the sport's own settings; see "Still to decide" below
 ```
+<!-- /sport -->
 
-The look follows the sport (`curling` gets the Curling layout, `hockey` the Hockey layout, `slopitch` the Slo-pitch layout) unless you set `layout:`. Everything on this page
-works the same; only the boxes on the score sheet and the settings under `rules:` change. Changing sport in a
-league that already has games means rewriting its game files, so choose once. To see what a sport looks like first,
-open its preview copy (`/curling/`, `/hockey/`, `/slopitch/`, see [below](#sample-data-and-the-preview-copies)).
+<!-- sport: slopitch -->
+A slo-pitch league:
+
+```yaml
+name: "Maple Park Slo-Pitch"
+sport: slopitch
+timezone: America/Toronto
+```
+<!-- /sport -->
+
+The look follows the sport unless you set `layout:`.
+
+**`github:`** (the entry page's save link) needs no setting: the deploy fills it in with this repository and its
+default branch. Write `github: false` to turn the link off, or `github: {repo: "owner/name", branch: main}` to point
+it somewhere else. A build on your own computer has no link unless the line is there.
+<!-- template -->
+Everything on this page works the same; only the boxes on the score sheet and the settings under `rules:` change.
+Changing sport in a league that already has games means rewriting its game files, so choose once. To see what a sport
+looks like first, open its preview copy (`/curling/`, `/hockey/`, `/slopitch/`, see
+[below](#sample-data-and-the-preview-copies)).
+<!-- /template -->
 
 ### `data/seasons.yml`
 
@@ -127,11 +151,12 @@ One line per team.
 team. A team may also have `slot: 3` (which of the six team colours it gets, 1 to 6) or `colour: "#7A4A1E"`
 (its own colour).
 
-**Don't name a team after a person's surname.** Curling clubs often call a rink after its skip ("Team Smith").
-The site shows players as "First L." only, so a rink named after the skip's surname would put that surname on
-every page. Use a made-up name ("Button Pushers") or the skip's first name and initial ("Gail R.'s rink"). The
-build does not try to detect surnames: this is on whoever writes `teams.yml`. (The skip is named on the rink's card
-anyway, from `players.yml`.)
+**Don't name a team after a person's surname.**
+Curling clubs often call a rink after its skip ("Team Smith"). <!-- only: curling -->
+The site shows players as "First L." only, so a team named after a surname would put that surname on every page. Use a
+made-up name instead. The build does not try to detect surnames: this is on whoever writes `teams.yml`.
+For a rink, "Button Pushers" or the skip's first name and initial ("Gail R.'s rink") both work; the skip is named on <!-- only: curling -->
+the rink's card anyway, from `players.yml`. <!-- only: curling -->
 
 ### `players.yml`
 
@@ -147,12 +172,9 @@ One line per player.
 * Two players on a team may not share a number. If two players on a team are both "Dave M.", both need a number.
 * A spare who belongs to no team has `team: null` and `sub: true`.
 * Someone on one team who fills in for another is fine: mark them `sub: true`, or the check warns you.
-* A sport with positions (curling: `lead`, `second`, `vice`, `skip`; hockey: `forward`, `defence`, `goalie`) takes `position:` on each regular
-  player: `- {id: gail-r, name: Gail R., team: button-pushers, position: skip}`. A sport without positions
-  (basketball) treats a `position` line as an error. Curlers wear no numbers, so a curling `players.yml` leaves
-  `number` out. In hockey, `position: goalie` matters for the games played: a goalie on the roster who did not play in
-  net, and has no goal, assist, penalty or shootout shot on the sheet, gets no game played at all (a backup who
-  dressed).
+* A curling player takes `position:` (`lead`, `second`, `vice`, `skip`): `- {id: gail-r, name: Gail R., team: button-pushers, position: skip}`. Curlers wear no numbers, so leave `number` out. <!-- only: curling -->
+* A hockey player takes `position:` (`forward`, `defence`, `goalie`). `position: goalie` matters for the games played: a goalie on the roster who did not play in net, and has no goal, assist, penalty or shootout shot on the sheet, gets no game played at all (a backup who dressed). <!-- only: hockey -->
+* Basketball has no positions: a `position` line is an error. <!-- only: basketball -->
 
 ### `schedule.csv`
 
@@ -171,7 +193,9 @@ game_id,date,time,home,away,venue,surface,type,round,week,status,moved_from
 | `date`, `time` | `2026-11-05` and `19:00`. |
 | `home`, `away` | Team ids from `teams.yml`. "Home" just means the team listed first. A playoff row may hold other text until the teams are known (see [a playoff game](#a-playoff-game-before-the-teams-are-known)). |
 | `venue` | Leave empty to use the season's venue. |
-| `surface` | The court, sheet, diamond or pad (`1`, `2`, `A`). Leave empty if the sport has none (basketball has none). Curling uses the sheet letter (`A`), shown as "Sheet A". |
+| `surface` | Leave empty: basketball has none. | <!-- only: basketball -->
+| `surface` | The sheet letter (`A`), shown as "Sheet A". | <!-- only: curling -->
+| `surface` | The pad or diamond (`1`, `2`, `A`), or empty. | <!-- only: hockey, slopitch -->
 | `type` | `regular` (or empty) or `playoff`. |
 | `round` | The playoff round, shown as written: `Semifinal`, `Final`. |
 | `week` | The game night's number. Leave empty and it is counted from the regular-season dates. |
@@ -184,8 +208,11 @@ start, so the site can show what is coming up.
 ### `games/`
 
 One file per finished game, named after the game id: `games/2026-11-05-1.yml`. It is a copy of the paper
-score sheet. The top part is the same for every sport, and the `sheet:` part is the sport's own boxes. This is
-a basketball game cut down to two players a side to fit here (`sports/basketball/README.md` explains every box):
+score sheet. The top part is the same for every sport, and the `sheet:` part is the sport's own boxes
+(`sports/<your sport>/README.md` explains every box).
+
+<!-- sport: basketball -->
+This is a basketball game cut down to two players a side to fit here:
 
 ```yaml
 game_id: 2026-11-05-1
@@ -212,6 +239,7 @@ sheet:
     home: {q1: 5, q2: 7, q3: 10, q4: 12, ot: null, final: 12}
     away: {q1: 3, q2: 6, q3: 8, q4: 10, ot: null, final: 10}
 ```
+<!-- /sport -->
 
 | Line | What goes in it |
 |---|---|
@@ -230,7 +258,8 @@ put on the site.
 Only files in `games/` count. If a file in `games/` has an error, the whole build stops, so a half-finished
 file does not belong there.
 
-The same top part is used by every sport; only `sheet:` changes. A curling game (`sports/curling/README.md` explains
+<!-- sport: curling -->
+A curling game (`sports/curling/README.md` explains
 every box) has one box per end for each rink, who had the last stone in the first end, the totals and the
 lineups:
 
@@ -261,7 +290,9 @@ sheet:
 
 The number of end boxes must be exactly the league's `rules.ends` (8 unless you set it). An extra end, a
 concession ("shook hands after 6") and time called each have their own box; the curling README shows how.
+<!-- /sport -->
 
+<!-- sport: hockey -->
 A hockey game (`sports/hockey/README.md` explains every box, with the game cut down here) lists who dressed, each
 goal with its assists, each penalty, the goalies and the score by period:
 
@@ -292,6 +323,7 @@ sheet:
 YAML tools read it as the number 252 (a base-60 number), and `12:09` as 729; a time that arrives as a number is an error
 that names the time it probably was ("729 looks like 12:09 written without quotes"). The entry page will always write
 the quotes; when you type a file by hand, write them too. (`schedule.csv` times such as `19:00` are a different file and need no quotes.)
+<!-- /sport -->
 
 ### `drafts/`
 
@@ -320,8 +352,9 @@ you set `photos: true` in `league.yml`.
 Every deploy, nightly ones too, makes the PDFs the Schedule page links: one per game day from today on
 (`<date>.pdf`; a sport demo: the next game day only), `blank.pdf`, and `geometry.json` (where every box is). Cancelled
 games and games with unknown teams are left out. You never edit them; they are not in the repository. What goes on them
-comes from `schedule.csv`, `teams.yml` and `players.yml` (basketball and hockey print each team's regulars, not the
-subs). `build.py` writes the list of what to print (`_data/computed/print.json`) and `make_sheets.py` draws it:
+comes from `schedule.csv`, `teams.yml` and `players.yml`.
+Each team's regulars are printed on the sheet, not the subs. <!-- only: basketball, hockey -->
+ `build.py` writes the list of what to print (`_data/computed/print.json`) and `make_sheets.py` draws it:
 
 ```
 pip install -r requirements.txt        # reportlab
@@ -330,7 +363,8 @@ python scripts/make_sheets.py          # writes score-sheets/
 ```
 
 `score_sheets:` in `league.yml` is `letter` (the default, also when the line is left out), `a4`, or `false` (no sheets
-and no links). With `landing_page: true` the front page has no sheets; each sport demo has its own.
+and no links).
+With `landing_page: true` the front page has no sheets; each sport demo has its own. <!-- only: template -->
 
 ## How to
 
@@ -389,23 +423,42 @@ forfeit: pines
 No player gets a game played or any stat, and no team stat (stolen ends, for example) moves. How a forfeit counts
 (the score, and whether it earns period points) is a league decision, set under `standings: forfeit:` in
 `league.yml`. Until you set it, the site shows `[placeholder]` and the build lists it under "Still to decide"
-(basketball's usual rule is 20 to 0, curling's and hockey's 1 to 0, slo-pitch's 7 to 0).
+
+Basketball's usual rule is 20 to 0. <!-- only: basketball -->
+Curling's usual rule is 1 to 0. <!-- only: curling -->
+Hockey's usual rule is 1 to 0. <!-- only: hockey -->
+Slo-pitch's usual rule is 7 to 0. <!-- only: slopitch -->
 
 ### A tie
 
-Whether a regular-season game may end level is the league's to decide (`standings: ties:` in `league.yml`;
-basketball starts with no ties and curling and hockey with ties allowed, all shown as `[placeholder]`). Where ties are allowed, write the game file as it
-is and the standings show a tie. Where they are not, the check stops the build at the Final box and says so.
-A **playoff game can never end tied**, whatever the setting. If the sport has overtime, the sheet records it
-first: basketball's README has the details (a game level after Q4 goes to overtime, and only one still level
-after that is a tie). In curling the extra end is a setting, `rules.extra_end`: `playoffs` (the default: a level
-regular-season game is a tie, a level playoff game goes on to an extra end) or `always`. A league that never wants
-ties sets `rules: {extra_end: always}` **and** `standings: {ties: false}`. In hockey a level regular-season game is a
-tie unless `rules.overtime` (`overtime`, `shootout`, `shootout_only`) plays it on; a league that never wants ties sets
-`rules: {overtime: shootout}` **and** `standings: {ties: false}`. A level playoff game goes on by
-`rules.playoff_overtime` (`sudden_death`, or `shootout`). In slo-pitch a level regular-season game is a tie unless
-`rules.extra_innings` (0 to 5) plays extra innings; a level playoff game always plays on until decided.
+Whether a regular-season game may end level is the league's to decide (`standings: ties:` in `league.yml`); until
+you set it, it shows as `[placeholder]`. Where ties are allowed, write the game file as it is and the standings show a
+tie. Where they are not, the check stops the build at the score box and says so. A **playoff game can never end
+tied**, whatever the setting.
 
+<!-- sport: basketball -->
+Basketball starts with no ties. A game level after Q4 goes to overtime, and only one still level after that is a tie:
+`sports/basketball/README.md` has the details.
+<!-- /sport -->
+
+<!-- sport: curling -->
+Curling starts with ties allowed. The extra end is a setting, `rules.extra_end`: `playoffs` (the default: a level
+regular-season game is a tie, a level playoff game goes on to an extra end) or `always`. A league that never wants
+ties sets `rules: {extra_end: always}` **and** `standings: {ties: false}`.
+<!-- /sport -->
+
+<!-- sport: hockey -->
+Hockey starts with ties allowed. A level regular-season game is a tie unless `rules.overtime` (`overtime`, `shootout`,
+`shootout_only`) plays it on; a league that never wants ties sets `rules: {overtime: shootout}` **and**
+`standings: {ties: false}`. A level playoff game goes on by `rules.playoff_overtime` (`sudden_death`, or `shootout`).
+<!-- /sport -->
+
+<!-- sport: slopitch -->
+In slo-pitch a level regular-season game is a tie unless `rules.extra_innings` (0 to 5) plays extra innings; a level
+playoff game always plays on until decided.
+<!-- /sport -->
+
+<!-- sport: hockey -->
 ### Hockey how-tos
 
 These live in `sports/hockey/README.md`, "How to", with the YAML for each; this is where to find them.
@@ -420,7 +473,9 @@ These live in `sports/hockey/README.md`, "How to", with the YAML for each; this 
 | Record a spare goalie or skater, or a draft with a name not yet in `players.yml` | A spare goalie |
 | Record a game cut short by the clock or a mercy rule (the score stands; say why in `notes`) | A game cut short |
 | Record a forfeit (a file with `forfeit:` and no `sheet`, as above) | A forfeit |
+<!-- /sport -->
 
+<!-- sport: slopitch -->
 ### Slo-pitch how-tos
 
 These live in `sports/slopitch/README.md`, "How to", with the YAML for each; this is where to find them. The game file
@@ -444,6 +499,7 @@ line a gap; `order` keeps only who batted (games played); `none` keeps team resu
 With `order` or `none` the batting stats and boards (AB, H, AVG, HR...) are left out of every page; with `order` the
 Stats page still lists games played. A season may differ from the league
 (`overrides: {rules: {batting: none}}` in `data/seasons.yml`).
+<!-- /sport -->
 
 ### A bye
 
@@ -505,6 +561,7 @@ file: path: message
   first player in a list, `1` the second.
 * **message** says what is wrong, and usually what to do.
 
+<!-- sport: basketball -->
 Real examples:
 
 ```
@@ -518,8 +575,10 @@ data/sample-2026-27/schedule.csv: 1.home: 'fox' is not a team id in teams.yml. D
 The first one: in the file for game 2026-11-05-1, the `sheet`'s Final box (`boxes`, `final`) for `away` says
 68, but the running score on the sheet ends at 67. Which is wrong, the Final box or the running score? Check
 the paper sheet.
+<!-- /sport -->
 
-The same kind of message from a curling game file:
+<!-- sport: curling -->
+Messages from a curling game file:
 
 ```
 data/sample-2026-27/games/2026-10-15-1.yml: sheet.final.home: the Total box says 6, but the ends add up to 5
@@ -528,8 +587,9 @@ data/sample-2026-27/games/2026-10-15-1.yml: sheet.lineups.home.3.position: vice 
 
 (The Total box for the first rink does not match its end boxes; and the fourth lineup row, `3`, has a position the
 rink already used. Paths count from 0, the messages' "rows 3 and 4" from 1.)
+<!-- /sport -->
 
-The path `sheet.players.home.0.player` reads: in the `sheet`, the `players`, for `home`, the first row (0), the
+A path such as `sheet.players.home.0.player` reads: in the `sheet`, the `players`, for `home`, the first row (0), the
 `player` box. For `schedule.csv`, row 0 is the first line under the header. The message also gives the
 spreadsheet line (`spreadsheet line 3`), the number you see in Excel or Google Sheets.
 
@@ -556,6 +616,7 @@ there is overtime, how many games a player needs before they are ranked on a lea
 not make these up. If you have not set one, the build uses the sport's usual rule so the site still works,
 shows **`[placeholder]`** on the site wherever that rule is described, and prints a list after every build:
 
+<!-- sport: basketball -->
 ```
 Still to decide (the site shows [placeholder] until you set these in league.yml):
   - Overtime (rules.overtime)
@@ -566,9 +627,12 @@ Still to decide (the site shows [placeholder] until you set these in league.yml)
   - Minimum games for the points per game leaders (stats.minimums.ppg_min_games)
   - Minimum free throw attempts for the free throw % leaders (stats.minimums.ft_min_attempts)
 ```
+<!-- /sport -->
 
-That is the list for the basketball template as it ships. A sport brings its own list, and a league that has
-answered one no longer sees it. Curling's is shorter, because it has no leaderboard minimums:
+A league that has answered a setting no longer sees it.
+
+<!-- sport: curling -->
+Curling's list (it has no leaderboard minimums):
 
 ```
 Still to decide (the site shows [placeholder] until you set these in league.yml):
@@ -579,8 +643,16 @@ Still to decide (the site shows [placeholder] until you set these in league.yml)
   - Tiebreakers (standings.tiebreakers)
 ```
 
+For curling, `rules.ends` is how many ends a game has, 4 to 10 (8 until the league sets it; six-end leagues are
+common). A game file must have exactly that many boxes for each rink. A league that plays a different number in
+some season sets it for that season only, under that season's `overrides:` in `data/seasons.yml`
+(`overrides: {rules: {ends: 6}}`). Where the number shows: only the Rules page's list says `[placeholder]` for the
+ends and the extra end (no page prints them as a rule), while the game page's line score simply has the boxes.
+<!-- /sport -->
+
+<!-- sport: hockey -->
 Hockey's has twelve lines, because a hockey league decides its periods, overtime and shootout, the clock and the
-goalie minimum (`docs/open-questions.md`, section 8, lists each with its default):
+goalie minimum:
 
 ```
 Still to decide (the site shows [placeholder] until you set these in league.yml):
@@ -597,21 +669,20 @@ Still to decide (the site shows [placeholder] until you set these in league.yml)
   - Tiebreakers (standings.tiebreakers)
   - Minimum games for the goalie leaders (stats.minimums.goalie_min_games)
 ```
+<!-- /sport -->
 
-Slo-pitch's has fourteen lines: the innings, the run limit and how it applies, the mercy rule, called games, extra
-innings, the home-run limit, ties, forfeit, tiebreakers and the minimum plate appearances per team game
-(`docs/open-questions.md`, section 9, lists each with its default).
+<!-- sport: slopitch -->
+Slo-pitch's list has fourteen lines: the innings, the run limit and how it applies, the mercy rule, called games, extra
+innings, the home-run limit, ties, forfeit, tiebreakers and the minimum plate appearances per team game.
+<!-- /sport -->
 
-For curling, `rules.ends` is how many ends a game has, 4 to 10 (8 until the league sets it; six-end leagues are
-common). A game file must have exactly that many boxes for each rink. A league that plays a different number in
-some season sets it for that season only, under that season's `overrides:` in `data/seasons.yml`
-(`overrides: {rules: {ends: 6}}`). Where the number shows: only the Rules page's list says `[placeholder]` for the
-ends and the extra end (no page prints them as a rule), while the game page's line score simply has the boxes. The Rules page repeats it, with what the site uses for each one meanwhile, and
+The Rules page repeats the list, with what the site uses for each one meanwhile, and
 the pages that show such a value (a forfeit's score, the tiebreakers, a minimum) put `[placeholder]` beside it.
 
 The words in brackets are where to set it in `league.yml`. Setting it, **even to the usual value**, removes
-the placeholder:
+the placeholder.
 
+<!-- sport: basketball -->
 ```yaml
 rules:
   overtime: overtime
@@ -625,6 +696,7 @@ stats:
 ```
 
 (Those are the sport's usual values, shown so you can see the shape. Put your own league's answers there.)
+<!-- /sport -->
 
 `league.yml` lists everything you can set, and `sports/<your sport>/sport.yml` says what each option may be.
 You do not have to settle these before the first game: the site works while they are open.
@@ -637,8 +709,12 @@ before there is a real season. Every team, player and score in them is invented.
 `python scripts/make_sample.py` writes them again (and `--check` shows whether they are as the script would
 write them).
 
-* `sample_data: true` in `league.yml` makes the whole site show the sample season, with a banner saying so.
-  Set it to `false` when your real season is ready to show.
+* `sample_data` in `league.yml` says which season the site shows. Left out (or `auto`), it shows the sample
+  season, with a banner saying so, **until your current season's `teams.yml` lists a team**; then your own season
+  shows. `true` holds the sample, `false` shows your own season even while it is empty. Every build says which
+  season it shows and why.
+* The committed sample is for one sport. If you change `sport:` by hand, the build makes that sport's sample for
+  itself (your files are left as they are) and says so.
 * The sample season's `as_of` date in `seasons.yml` is "today" for made-up data, so the sample always looks
   mid-season, whatever the real date. **The dates themselves do not move.** In a few years the sample's
   dates will look old. That is harmless, but the sample is regenerated for new dates, not edited.
@@ -649,6 +725,7 @@ write them).
   their folders in `data/`), the preview is skipped by itself: `scripts/build_preview.sh` prints
   `no sample season in data/seasons.yml: skipping /preview/` and carries on, and the sport previews below still
   build. (A sample season that is listed but broken is still an error.)
+<!-- template -->
 * **Sport previews** are a second, separate setting, `sport_previews` (it sits beside `preview` in `league.yml`).
   `/preview/` is *your* league with made-up games; `/basketball/` is the template's own made-up league
   ("Riverside Masters Basketball") for that sport, `/curling/` is "Pine Lake Curling Club", `/hockey/` is "Northside
@@ -671,10 +748,12 @@ write them).
     `landing`, `players`, `preview`, `rules`, `schedule`, `sheets`, `stats`, `teams`).
   * To build them on your own computer, run `bundle exec jekyll build` and then `scripts/build_preview.sh` (it
     builds `_site/preview/` and `_site/<sport>/`, then puts your own data back).
+<!-- /template -->
 
 The made-up data and the real data never mix: the real season's files live in `data/<season>/`, the sample
 in `data/sample-<season>/`.
 
+<!-- template -->
 ## The front page: `landing_page` and the two preview settings
 
 Three settings in `league.yml` decide what a deploy publishes besides the league's own pages:
@@ -682,8 +761,8 @@ Three settings in `league.yml` decide what a deploy publishes besides the league
 | Setting | Builds | Default when the line is left out | Shipped |
 |---|---|---|---|
 | `preview` | `/preview/`: **your** league's site with made-up games (only while the real data is showing, `sample_data: false`) | `true` | (not written; the default) |
-| `sport_previews` | `/<sport>/`: the template's own made-up league for each sport, in the sport's look (`/basketball/`, `/curling/`) | `false` | `true` |
-| `landing_page` | what is at `/`: the scorers-table **landing page** (a showcase of the sports that links the `/<sport>/` demos) instead of your league's own site | `false` | `true` |
+| `sport_previews` | `/<sport>/`: the template's own made-up league for each sport, in the sport's look (`/basketball/`, `/curling/`) | `false` | (not written; the showcase turns it on) |
+| `landing_page` | what is at `/`: the scorers-table **landing page** (a showcase of the sports that links the `/<sport>/` demos) instead of your league's own site | `false` | (not written; the showcase turns it on) |
 
 **How they combine.**
 
@@ -696,7 +775,7 @@ Three settings in `league.yml` decide what a deploy publishes besides the league
 A value other than `true` or `false` is an error too (`league.yml: landing_page: must be true or false, not ...`).
 
 **What "the root has only the landing page" means.** With `landing_page: true` the build writes a small file,
-`_config.landing.yml` (git-ignored; never edit it), that tells Jekyll to **leave out** your league's own pages when it
+`_config.mode.yml` (git-ignored; never edit it), that tells Jekyll to **leave out** your league's own pages when it
 builds the root: the home page, `schedule/`, `stats/`, `teams/`, `archive/`, `rules/`, `calendar/`, `sheets/` (the score sheet
 photos, even with `photos: true`) and the game, player, team and archive pages made from your data. The landing page (`landing/index.html`, shown at `/`) and the
 "page not found" page are all that is left there. Your data is still loaded and checked on every build, so a
@@ -718,7 +797,7 @@ same file holds one line, `landing_page: false`, and changes nothing.
   edited by hand). The sample seasons are frozen at their own "today", so the cards change only when a sample does.
 * **The loud part.** While `landing_page` is true, every plain `python scripts/build.py` prints "The front page is
   the scorers-table landing page. For your league's own site, set landing_page: false in league.yml." and a line
-  showing the command to look at it; the landing page's "Get started" section says it too.
+  showing the command to look at it.
 
 ### `landing.yml`: the words of the landing page
 
@@ -731,9 +810,9 @@ description is not here: it is `blurb:` in `sports/<id>/sport.yml` ([`docs/sport
 | `eyebrow`, `title`, `intro` | yes | The top of the page: the small line above the title, the title (the page's one `h1`) and the intro. |
 | `nav` | yes | The menu: `{label, url, key}` each. The shipped two (Sports, Get started) jump down the page. |
 | `demo_label` | no | The text of each card's button; `{name}` becomes the sport's name. Default: `Open the {name} demo`. |
-| `links` | yes | Under "Get started" (the footer repeats them): `{label, url, note}`. A `url` starts with `https://` or is a path of this site, like `/basketball/`. The setup guide is the README's [Publish it](../README.md#publish-it) section until the written guide (stage 8) exists; swapping it is one line here. |
+| `links` | yes | Under "Get started" (the footer repeats them): `{label, url, note}`. A `url` starts with `https://` or is a path of this site, like `/basketball/`. The setup guide is `/setup/`, built from [`setup.md`](setup.md). |
 | `features_title`, `features` | `features` yes | The "What every league gets" list. |
-| `copy_note` | no | The sentence about `landing_page: false` under "Get started". |
+| `copy_note` | no | A sentence under "Get started" (the shipped file has none). |
 | `coming_soon` | yes (may be `[]`) | Sports planned but not built: `{id, name, blurb}` each, shown as a card with a "Coming soon" tag and no link. The shipped list is empty (`coming_soon: []`): all four sports are live. A `blurb` is at most 100 characters. When a listed sport gets a demo, its real card appears by itself and the build warns `landing.yml: coming_soon.0: 'slopitch' has a demo now, so it gets a real card. Take it off coming_soon.` |
 
 Problems name the line, like every other file: `landing.yml: links.1.url: 'githb.com/x' must start with
@@ -744,13 +823,14 @@ template, or set landing_page: false.`
 ### Looking at it on your computer
 
 ```
-python scripts/build.py                                              # also writes _data/computed/landing.json and _config.landing.yml
-bundle exec jekyll build --config _config.yml,_config.landing.yml     # the landing page, into _site/
+python scripts/build.py                                              # also writes _data/computed/landing.json and _config.mode.yml
+bundle exec jekyll build --config _config.yml,_config.mode.yml     # the landing page, into _site/
 scripts/build_preview.sh                                              # the demos it links to: _site/basketball/, _site/curling/, _site/hockey/ and _site/slopitch/
 python -m http.server 4000 --directory _site                          # http://localhost:4000/
 ```
 
 Each Jekyll build empties `_site/`, so `build_preview.sh` comes after the last one, and the result is viewed with a
 plain file server rather than `jekyll serve` (which rebuilds and removes the demos; for the landing page alone,
-`bundle exec jekyll serve --config _config.yml,_config.landing.yml` is fine). `python scripts/build.py --sample` and
+`bundle exec jekyll serve --config _config.yml,_config.mode.yml` is fine). `python scripts/build.py --sample` and
 a plain `bundle exec jekyll serve` still show the league's own site, as before.
+<!-- /template -->

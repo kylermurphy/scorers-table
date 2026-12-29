@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests import template_root
 from scripts import make_sample
 from scripts.core.config import normalise_standings, sport_standings_defaults
 from scripts.core.model import Problem

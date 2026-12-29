@@ -79,6 +79,24 @@ box. After a change: `python scripts/render_sheets.py [sport] --out <folder>` an
 `print.json` (`UPDATE_GOLDEN=1 pytest tests/test_golden.py`), `python -m pytest tests/test_sheets_*.py`. How-to lines
 may state the sport's typical default; only `{option}` values print `[placeholder]`.
 
+## The three states and "Set up my league" (stage 8, packages 1 to 6 built)
+Read `docs/stage-8-spec.md`. One code base, three states (`scripts/core/mode.py`): the **showcase** (`build.py
+--showcase` / `SHOWCASE=1`, only this repository, by name), a copy **not set up** (`league.yml` names no sport, as
+shipped: the root is the setup guide), and a **league**. So the root's `league.yml` and `data/` are not a league:
+tests build from temporary roots (`tests/template_root.py`; a test of the shipped files is marked `shipped`).
+"Set up my league" is `.github/workflows/setup.yml` + `scripts/setup/setup_league.py`; it prunes a copy to one sport
+by `scripts/setup/manifest.yml`. **A new file must be classified there** (a test fails otherwise), and a kept file
+must not need a removed one. In `docs/data.md` and `docs/entry.md`, wrap anything about one sport in
+`<!-- sport: a, b -->` ... `<!-- /sport -->` (or end the line with `<!-- only: a -->`; `template` for the
+template's own). `build.yml` runs the template's checks only in this repository and its forks, so a new check step
+needs `env.TEMPLATE == 'true'`. `tests/test_template_copy.py` builds simulated copies from `git archive HEAD`:
+commit before running it.
+**The guide** `docs/setup.md` is also a page (`scripts/core/guide.py` writes `setup/index.md`, generated): `/` of a copy
+not set up, `/setup/` on the showcase and in a league until its first game file, with a progress box
+(`progress.box`; step names are the guide's `## Step N.` headings) and a link in the sample banner. Every ```text
+block in the guide is a message our code prints, word for word (`…` for the variable parts): change the message and
+the guide together (`tests/test_guide.py`).
+
 ## The core (stage 4, merged), basketball (stage 5 part 1, merged), curling (part 2, merged), hockey (part 3, merged), slo-pitch (part 4, merged) and the landing page
 Read `docs/stage-4-spec.md` (the design, with the decisions the owner approved), `docs/data.md` (the data files)
 and `docs/sports.md` (the sport folder) before touching it; for basketball also `docs/stage-5-basketball-spec.md`,
@@ -87,19 +105,18 @@ and `docs/sports.md` (the sport folder) before touching it; for basketball also 
 `sports/slopitch/README.md`, and `docs/open-questions.md` (the settings a league still has to decide); for the landing page
 `docs/landing-page-plan.md` (the approved plan) and `docs/data.md`, "The front page".
 ```
-league.yml                  the league's settings (the one file a setup person edits); `landing_page` sits beside
-                            name, sport and timezone at the top
+league.yml                  the league's settings (the one file a setup person edits); ships naming no sport
 landing.yml                 the words of the landing page (title, intro, links, `coming_soon`); read only while
                             `landing_page: true`, excluded from the site
 landing/index.html          the landing page's source (permalink `/`; excluded from every other build)
 data/                       seasons.yml and one folder per season: teams.yml, players.yml, schedule.csv,
                             games/ (finished sheets), drafts/ (never built), sheets/ (photos)
 sports/<id>/                a sport: sport.yml, rules.py (check, read, present, derive), sample.py, README.md, fixtures/
-                            (shared test cases for the later JS port). `basketball` ships (`league.yml` says `sport: basketball`;
+                            (shared test cases for the later JS port). `basketball` is the committed sample's sport;
                             `convert_masters.py` there turns a Masters data folder into this layout); `curling`, `hockey` and `slopitch` are built too
                             (a league switches with `sport: curling`, `sport: hockey` or `sport: slopitch`); `stub` is the core's test sport (`demo: false`)
 scripts/landing.py          the landing page's data (landing.json: each demo sport's top-3 standings and latest result, built
-                            like `/<sport>/`), the `landing.yml`/`blurb` checks and the Jekyll overlay `_config.landing.yml`
+                            like `/<sport>/`), the `landing.yml`/`blurb` checks and the Jekyll overlay `_config.mode.yml`
 scripts/core/               the Python package: model (types), problems, config, sports, loader, standings,
                             compute*, calendars, writer
 scripts/build.py            load -> check -> compute -> write _data/computed/, stub pages, calendars
@@ -109,15 +126,17 @@ _layouts/ _includes/        Jekyll: one include per design-system part (_include
 index.html schedule/ ...    the pages; assets/css (stage 3), assets/js/site.js (the theme toggle, and its copy onto the landing page's windows)
 tests/                      pytest: unit, golden (tests/golden), Jekyll smoke, parity with the design-system page, Chromium (CI only fails without it)
 .github/workflows/build.yml tests -> contrast -> build -> Jekyll -> preview -> link check -> sideways-scroll check -> entry page check -> deploy (nightly: no tests or browser checks)
+.github/workflows/nightly.yml the hourly schedule (build.yml's gate keeps one a night); it calls build.yml, so GitHub's 60-day
+                            switch-off of a quiet repository's scheduled workflow never stops a push from publishing
 ```
 Commands: `python scripts/build.py [--sample] [--check]` (always run it before previewing data changes: it also
 writes the stub pages and the active season), `python scripts/make_sheets.py [--time]` (the score sheet PDFs),
 `bundle exec jekyll serve`, `python -m pytest`,
 `python scripts/make_sample.py` (rewrites `data/sample-*/` for the sport in `league.yml`: made-up, deterministic,
 committed), `bundle exec jekyll build && scripts/build_preview.sh` (the preview copies into `_site/`); with `landing_page: true`
-the first build is `bundle exec jekyll build --config _config.yml,_config.landing.yml`.
+the first build is `bundle exec jekyll build --config _config.yml,_config.mode.yml`.
 Rules that came with the core:
-- **`_data/computed/`, `_games/`, `_players/`, `_teams/`, `_archive/`, `calendar/` and `_config.landing.yml` are generated** (git-ignored):
+- **`_data/computed/`, `_games/`, `_players/`, `_teams/`, `_archive/`, `calendar/` and `_config.mode.yml` are generated** (git-ignored):
   never edit them. The golden files in `tests/golden/` are regenerated with `UPDATE_GOLDEN=1 pytest tests/test_golden.py`
   and reviewed by eye.
 - **Every problem names its box** (`file: path: message`); the build stops with all of them and writes nothing.
@@ -127,23 +146,23 @@ Rules that came with the core:
 - **Sport rules live in `sports/<id>/rules.py`** (Python first; the JavaScript copy for the entry page
   is `rules.js`, tested against the shared `sports/<id>/fixtures/`, so change a rule and rewrite the
   fixtures: `UPDATE_FIXTURES=1 python -m pytest tests/test_basketball_fixtures.py`, then read the diff, then port it).
-- **Sport previews.** `league.yml` `sport_previews` (shipped `true`) builds a made-up demo league for every sport
+- **Sport previews.** `league.yml` `sport_previews` (on in the showcase) builds a made-up demo league for every sport
   with a `sample.py` at `/<sport>/` (not the stub: `demo: false`), beside `preview` (`/preview/`, the league's own
   look with made-up games). Neither is linked from the league's own pages; sport previews are always `noindex`
   and have no calendar files. A new sport appears there by itself. Golden files are per sport
   (`tests/golden/<sport>/`, `test_golden.py`).
-- **The landing page** (`landing_page` in `league.yml`; absent means `false`, the repository ships `true`). `true`: the root `/`
+- **The landing page** (`landing_page`; absent means `false`). `true`: the root `/`
   is the scorers-table landing page (Basketball look) with one card per sport in `sport_previews` (four live today) and a "Coming soon"
   card per `landing.yml` `coming_soon` entry (none today: `coming_soon: []`); the league's own pages are left out of the root build by the overlay
-  `_config.landing.yml` (written by every plain `build.py`; `landing_page: false` alone while off), so `/schedule/`
+  `_config.mode.yml` (written by every plain `build.py`; `landing_page: false` alone while off), so `/schedule/`
   and the other old root addresses do not exist, the sample league is at `/basketball/` only, `/preview/` is not
-  built, and a demo's banner says "All sports". `true` with `sport_previews` off is an error. A real league sets
-  `false`. Every plain build prints a note while it is on. The card numbers come from the same computation as each
+  built, and a demo's banner says "All sports". `true` with `sport_previews` off is an error. The showcase turns it on
+  itself (`--showcase`); a league never has it. The card numbers come from the same computation as each
   demo (`scripts/landing.py`); nothing is typed in. A sport gets a card by itself once it has a `sample.py` and a
   `blurb:` in `sport.yml` (one line, at most 100 characters; the contract test requires it); take it off
   `landing.yml` `coming_soon` then (the build warns). The window in a card is a nested layout: never write a
   `[data-layout=x] .st-y` rule for a class a window uses (`tests/test_nested_layout.py`). A page added to the root
-  later must be added to `LEAGUE_PAGES` in `scripts/landing.py`. Don't link the design-system page from it.
+  later must be added to `LEAGUE_PAGES` in `scripts/core/mode.py`. Don't link the design-system page from it.
   "Off means unchanged" is held by `tests/golden/landing/off-site.sha256` (the hash of every page built with the
   line left out, checked against the pre-landing commit a9c507f): a page change made on purpose rewrites it with
   `UPDATE_GOLDEN=1 python -m pytest tests/test_jekyll.py -k left_out_every_page` (read which pages its diff names).
@@ -165,7 +184,7 @@ Rules that came with the core:
   first-end hammer, optional extra ends, a concession or `time_called`, lineups with a spare's `spare_for`); the
   hammer of every later end, steals, blanks and big ends are worked out by `read`. `rules.ends` (4 to 10, default 8),
   `rules.extra_end` and the standings ties, forfeit and tiebreakers are `[placeholder]` until a league sets them.
-  Never name a rink after the skip's surname. The shipped `league.yml` and the committed `data/sample-*` stay
+  Never name a rink after the skip's surname. The committed `data/sample-*` stay
   basketball (the curling sample is written by `make_sample.py` for the golden files and
   `/curling/`). Rewrite its fixtures after a rule change with
   `UPDATE_FIXTURES=1 python -m pytest tests/test_curling_fixtures.py`.
@@ -184,7 +203,7 @@ Rules that came with the core:
   `every_game`) decides which batting stats exist (`when`); `team_hits` and `team_errors` decide the H and E boxes.
   Fourteen settings are `[placeholder]` until a league sets them (innings, run limit, mercy rule, ties, forfeit,
   tiebreakers, AVG minimum...; `docs/open-questions.md` section 9). Rewrite its fixtures after a rule change with
-  `UPDATE_FIXTURES=1 python -m pytest tests/test_slopitch_fixtures.py`. The shipped `league.yml` and the committed
+  `UPDATE_FIXTURES=1 python -m pytest tests/test_slopitch_fixtures.py`. The committed
   `data/sample-*` stay basketball (the slo-pitch sample is written by `make_sample.py` for the golden files and `/slopitch/`).
 - **Converted Masters data is never committed** (it names real players). Tests convert into a temporary folder;
   `tests/test_masters_parity.py` runs only with `MASTERS_SITE` set to a Masters checkout.

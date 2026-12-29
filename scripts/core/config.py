@@ -8,12 +8,14 @@ not set become `League.placeholders` ("Unset means placeholder"). `effective_set
 from __future__ import annotations
 
 import copy
+import difflib
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
+from scripts.core import mode
 from scripts.core.fmt import humanize
 from scripts.core.problems import Checker, display_path, join_path, one_of, read_yaml, suggest
 from scripts.core.sports import (
@@ -149,7 +151,7 @@ def default_code(name: str) -> str:
     return "".join(initials[:4]).upper() or "L"
 
 
-def _check_timezone(c: Checker, value: Any) -> None:
+def check_timezone(c: Checker, value: Any) -> None:
     if c.text(value, "timezone") is None:
         return
     known = available_timezones()      # empty when the machine has no time zone database (then trust ZoneInfo)
@@ -160,6 +162,7 @@ def _check_timezone(c: Checker, value: Any) -> None:
         found = False
     if not found:
         exact = next((k for k in known if k.lower() == value.lower()), None)
+        exact = exact or next(iter(difflib.get_close_matches(value, sorted(known), n=1, cutoff=0.85)), None)
         c.error("timezone", f"{value!r} is not a time zone name."
                 + (f" Did you mean {exact!r}?" if exact else " Use a name such as 'America/Toronto' or 'Europe/London' "
                    "(the 'TZ identifier' column of the Wikipedia list of tz database time zones)."))
@@ -176,6 +179,33 @@ def _check_contact(c: Checker, value: Any) -> str | None:
         return value
     c.error("contact", f"{value!r} is neither an email address nor a web address starting with http:// or https://.")
     return None
+
+
+def _check_sample_data(c: Checker, value: Any) -> str | bool:
+    """`sample_data`: "auto" (the default), true or false."""
+    if isinstance(value, bool) or value == "auto":
+        return value
+    c.error("sample_data", f"{value!r} is not a choice. Write auto (the sample until your season lists a team, the "
+                           "default), true or false.")
+    return "auto"
+
+
+def resolve_sample(data_dir: Path, setting: str | bool) -> bool:
+    """Is the made-up sample season showing? `auto`: yes while the current season lists no team and a sample season
+    stands in for it (docs/stage-8-spec.md, 5.3). A file that cannot be read says no, so the loader reports it."""
+    if setting != "auto":
+        return bool(setting)
+    seasons, problems = read_yaml(data_dir / "seasons.yml", "data/seasons.yml") if (data_dir / "seasons.yml").is_file() else (None, [])
+    if problems or not isinstance(seasons, list):
+        return False
+    current = next((s for s in seasons if isinstance(s, dict) and s.get("current") is True), None)
+    if current is None or not any(isinstance(s, dict) and s.get("stands_in_for") == current.get("id") for s in seasons):
+        return False
+    teams = data_dir / str(current.get("id")) / "teams.yml"
+    if not teams.is_file():
+        return True
+    listed, problems = read_yaml(teams, "teams.yml")
+    return not problems and not listed
 
 
 def _check_score_sheets(c: Checker, value: Any) -> str | bool:
@@ -200,6 +230,8 @@ def _check_logo(c: Checker, value: Any, root: Path) -> None:
 
 
 def _check_github(c: Checker, value: Any) -> dict | None:
+    if value is False:                                   # no "Save to GitHub" link, whatever the deploy knows
+        return None
     if c.mapping(value, "github", allowed=("branch",), required=("repo",)) is None:
         return None
     if "repo" in value:
@@ -251,12 +283,12 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
     footer_line = c.text(raw["footer_line"], "footer_line") if "footer_line" in raw else None
     contact_href = _check_contact(c, raw["contact"]) if "contact" in raw else None
     if "timezone" in raw:
-        _check_timezone(c, raw["timezone"])
+        check_timezone(c, raw["timezone"])
     time_format = c.choice(raw["time_format"], "time_format", TIME_FORMATS) if "time_format" in raw else "12h"
     lang = c.pattern(raw["lang"], "lang", LANG_RE, "a language code like 'en' or 'fr-CA'") if "lang" in raw else "en"
     flags = {k: (c.boolean(raw[k], k) if k in raw else default)
-             for k, default in (("search_engines", False), ("sample_data", False), ("preview", True), ("photos", False),
-                                ("entry_page", True))}
+             for k, default in (("search_engines", False), ("preview", True), ("photos", False), ("entry_page", True))}
+    sample_setting = _check_sample_data(c, raw["sample_data"]) if "sample_data" in raw else "auto"
     score_sheets = _check_score_sheets(c, raw["score_sheets"]) if "score_sheets" in raw else "letter"
     errors_before = sum(p.level == "error" for p in c.problems)
     previews = _check_sport_previews(c, raw["sport_previews"], sports_root) if "sport_previews" in raw else ()
@@ -275,7 +307,8 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
         name=name, short_name=short_name or name, code=(code or default_code(name)).upper(), sport=sport.id,
         layout=layout, colour=colour, colour_dark=colour_dark, logo=raw.get("logo"), tagline=tagline,
         footer_line=footer_line, contact=raw.get("contact"), contact_href=contact_href, timezone=raw["timezone"],
-        time_format=time_format, lang=lang, search_engines=flags["search_engines"], sample_data=flags["sample_data"],
+        time_format=time_format, lang=lang, search_engines=flags["search_engines"],
+        sample_data=resolve_sample(root / "data", sample_setting), sample_setting=sample_setting,
         preview=flags["preview"], photos=flags["photos"], rules=rules, standings=normalise_standings(standings_merged),
         standings_merged=standings_merged, minimums=minimums, labels=labels, game_minutes=game_minutes, github=github,
         placeholders=find_placeholders(spec, raw), sport_def=sport, nightly_hour=nightly_hour if nightly_hour is not None else 3,
@@ -381,14 +414,17 @@ def _merged_sections(raw: dict, spec: dict, layout: str | None) -> tuple[dict, d
 
 
 def load_league(path: Path | None = None, *, sports_root: Path = SPORTS_ROOT,
-                root: Path = REPO_ROOT) -> tuple[League | None, list[Problem]]:
+                root: Path = REPO_ROOT, showcase: bool = False) -> tuple[League | None, list[Problem]]:
     """Read, check and complete league.yml (default: `league.yml` in the repo root). Returns
-    (League, problems): the League is None when any problem is an error."""
+    (League, problems): the League is None when any problem is an error. With `showcase`, what the file leaves
+    out is filled with the template's own (scripts/core/mode.py)."""
     path = path or root / LEAGUE_FILE
     file = display_path(path, root)
     raw, problems = read_yaml(path, file)
     if problems:
         return None, problems
+    if showcase:
+        raw = mode.showcase_raw(raw)
     return build_league(raw, file=file, sports_root=sports_root, root=root)
 
 

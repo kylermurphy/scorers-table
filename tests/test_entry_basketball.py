@@ -133,7 +133,7 @@ def test_a_whole_basketball_game_typed_in_and_saved_is_what_the_build_accepts(se
     blockers = page.inner_text("[data-save-body]")
     assert "Sam Q." in page.evaluate("ST.entryPage.text()")
     assert not page.locator("[data-save-final]").is_enabled(), "a written-in name cannot be saved as final"
-    assert "Comets, row 2, Player: Sam Q. isn't matched to a player id yet" in blockers
+    assert "Comets, row 2, Player: Sam Q. isn't matched to a player yet" in blockers
     page.click("[data-save-close]")
     # the sub turns out to be on the list after all
     page.click(".st-entry-section[data-section=players] .st-entry-switch__side[data-side=away]")

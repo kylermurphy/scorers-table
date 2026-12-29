@@ -18,9 +18,11 @@ from pathlib import Path
 import pytest
 import yaml
 
+from scripts.core import mode
 from scripts import build, landing, preview_root
 from scripts.core.config import load_league
 from scripts.core.problems import format_human
+from tests import template_root
 from tests.conftest import set_landing_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,9 +39,9 @@ def make_root(base: Path, name: str = "site", *, landing_page: bool | None = Non
     and _config.yml: what `build.py --root` needs to build the front page."""
     root = base / name
     root.mkdir()
-    text = set_landing_page((ROOT / "league.yml").read_text(encoding="utf-8"), landing_page)
+    text = set_landing_page(template_root.league_text(), landing_page)
     (root / "league.yml").write_text(text, encoding="utf-8")
-    shutil.copytree(ROOT / "data", root / "data")
+    template_root.copy_data(root)
     os.symlink((ROOT / "sports").resolve(), root / "sports", target_is_directory=True)
     shutil.copy(ROOT / "_config.yml", root / "_config.yml")
     if words:
@@ -123,7 +125,7 @@ def test_the_shell_is_what_the_header_nav_and_footer_read(page):
     assert shell["extra_layouts"] == ["curling", "hockey", "slopitch"]          # the page is Basketball; the other windows need their own looks
     assert [n["key"] for n in shell["nav"]] == ["sports", "get-started"]
     assert [f["label"] for f in shell["footer_links"]] == ["Basketball demo", "Curling demo", "Hockey demo", "Slo-pitch demo",
-                                                            "Setup guide (short version)", "The code on GitHub"]
+                                                            "Setup guide", "The code on GitHub"]
     assert page["active"] == {"sample_mode": False, "preview": False}
     assert shell["search_engines"] is False and shell["footer_line"] == ""
     assert all(u["url"].startswith(("https://", "/")) for u in [*shell["nav"], *shell["footer_links"], *page["links"]])
@@ -238,31 +240,31 @@ def test_the_leagues_own_files_are_still_written_beside_landing_json(on):
 
 
 def test_the_overlay_leaves_the_leagues_pages_out_of_the_root(on):
-    overlay = yaml.safe_load((on / "_config.landing.yml").read_text(encoding="utf-8"))
+    overlay = yaml.safe_load((on / "_config.mode.yml").read_text(encoding="utf-8"))
     base = yaml.safe_load((on / "_config.yml").read_text(encoding="utf-8"))["exclude"]
     assert overlay["landing_page"] is True and overlay["include"] == []
     assert "landing/" in base and "landing.yml" in base                  # _config.yml leaves the page out of every other build
-    assert overlay["exclude"] == [*(e for e in base if e != "landing/"), *landing.LEAGUE_PAGES]   # the overlay puts it in
+    assert overlay["exclude"] == [*(e for e in base if e != "landing/"), *mode.LEAGUE_PAGES]   # the overlay puts it in
     assert {name: overlay["collections"][name]["output"] for name in ("games", "players", "teams", "archive")} == \
         {"games": False, "players": False, "teams": False, "archive": False}
-    assert set(overlay) == {"landing_page", "exclude", "include", "collections"}
+    assert set(overlay) == {"site_mode", "landing_page", "exclude", "include", "collections"}
     assert {"calendar/", "sheets/"} <= set(overlay["exclude"])              # the two folders build.py writes (photos only with `photos: true`)
 
 
 def test_the_overlay_repeats_the_exclude_list_it_is_given_without_landing(tmp_path):
     config = tmp_path / "_config.yml"
     config.write_text("exclude:\n  - league.yml\n  - landing/\n  - landing.yml\n", encoding="utf-8")
-    overlay = yaml.safe_load(landing.overlay_text(True, config))
-    assert overlay["exclude"] == ["league.yml", "landing.yml", *landing.LEAGUE_PAGES]       # the page itself stays in
-    assert landing.overlay_text(False, config) == "landing_page: false\n"
+    overlay = yaml.safe_load(mode.overlay_text(mode.SHOWCASE, config))
+    assert overlay["exclude"] == ["league.yml", "landing.yml", *mode.LEAGUE_PAGES]       # the page itself stays in
+    assert mode.overlay_text(mode.LEAGUE, config) == "site_mode: league\n"
 
 
 def test_the_overlay_names_every_page_the_site_has_at_its_root():
     """A page added to the root later (the entry page, say) must be added to LEAGUE_PAGES, or it would show at the root
     under the landing page. A page is any file Jekyll would render: one that starts with front matter, whatever its
     name or extension and however deep in its folder (enter/sheet.html, help/faq/index.md, feed.xml...)."""
-    excluded = {e.rstrip("/") for e in landing.exclude_list(ROOT / "_config.yml")}
-    known = {p.rstrip("/") for p in landing.LEAGUE_PAGES} | {"404.html", "landing", "assets"}
+    excluded = {e.rstrip("/") for e in mode.exclude_list(ROOT / "_config.yml")}
+    known = {p.rstrip("/") for p in mode.LEAGUE_PAGES} | {"404.html", "landing", "setup", "assets"}
     skipped = {"vendor", "node_modules", "_site"}               # Jekyll's own defaults (the gems of a local bundle)
 
     def rendered(path: Path) -> bool:
@@ -285,7 +287,7 @@ def test_a_plain_build_prints_the_note_and_the_command_to_see_the_page(tmp_path,
     root = make_root(tmp_path, landing_page=True)
     assert run_build(root) == 0
     out = capsys.readouterr().out
-    assert NOTE in out and "bundle exec jekyll build --config _config.yml,_config.landing.yml" in out
+    assert NOTE in out and "bundle exec jekyll build --config _config.yml,_config.mode.yml" in out
     # the order that keeps the demos: Jekyll first, then build_preview.sh, then a plain file server (not jekyll serve,
     # which rebuilds _site/ when build_preview.sh swaps the data, and so deletes the demos)
     hint = out[out.index("To see it"):]
@@ -296,16 +298,16 @@ def test_a_demo_or_preview_copy_writes_neither_landing_json_nor_the_overlay(tmp_
     root = make_root(tmp_path, landing_page=True)
     out = tmp_path / "copy"
     assert build.main(["--root", str(root), "--sample", "--today", TODAY, "--out", str(out)]) == 0
-    assert not (out / "_config.landing.yml").exists() and not (out / "_data" / "computed" / "landing.json").exists()
+    assert not (out / "_config.mode.yml").exists() and not (out / "_data" / "computed" / "landing.json").exists()
     demo = preview_root.write_root("curling", tmp_path / "curling-root")
     assert build.main(["--root", str(demo), "--out", str(tmp_path / "curling-out"), "--sport-preview", "curling"]) == 0
-    assert not (tmp_path / "curling-out" / "_config.landing.yml").exists()
+    assert not (tmp_path / "curling-out" / "_config.mode.yml").exists()
 
 
 def test_check_reads_landing_yml_but_builds_no_demo_and_writes_nothing(tmp_path, capsys):
     root = make_root(tmp_path, landing_page=True)
     assert build.main(["--root", str(root), "--out", str(root), "--check"]) == 0
-    assert not (root / "_data").exists() and not (root / "_config.landing.yml").exists()
+    assert not (root / "_data").exists() and not (root / "_config.mode.yml").exists()
     (root / "landing.yml").write_text("name: x\n", encoding="utf-8")
     assert build.main(["--root", str(root), "--out", str(root), "--check"]) == 1
     assert "landing.yml: code: is required" in capsys.readouterr().err
@@ -317,7 +319,7 @@ def test_check_reads_landing_yml_but_builds_no_demo_and_writes_nothing(tmp_path,
 def test_with_the_switch_off_or_absent_there_is_no_landing_json_and_the_overlay_is_one_line(tmp_path, line, capsys):
     root = make_root(tmp_path, landing_page=line, words=False)          # landing.yml is not even needed
     assert run_build(root) == 0
-    assert (root / "_config.landing.yml").read_text(encoding="utf-8") == "landing_page: false\n"
+    assert (root / "_config.mode.yml").read_text(encoding="utf-8") == "site_mode: league\n"
     assert not (root / "_data" / "computed" / "landing.json").exists()
     assert "landing page" not in capsys.readouterr().out
 
@@ -331,7 +333,7 @@ def test_with_the_switch_off_the_data_files_are_the_same_as_without_the_line(tmp
         return {p.relative_to(root).as_posix(): p.read_bytes() for folder in ("_data", "_games", "_teams", "_players", "_archive")
                 for p in sorted((root / folder).rglob("*")) if p.is_file()}
     assert tree(absent) == tree(off)
-    assert (absent / "_config.landing.yml").read_bytes() == (off / "_config.landing.yml").read_bytes()
+    assert (absent / "_config.mode.yml").read_bytes() == (off / "_config.mode.yml").read_bytes()
 
 
 def test_switching_off_again_removes_the_stale_landing_json(tmp_path):
@@ -341,7 +343,7 @@ def test_switching_off_again_removes_the_stale_landing_json(tmp_path):
     (root / "league.yml").write_text(text, encoding="utf-8")
     assert run_build(root) == 0
     assert not (root / "_data" / "computed" / "landing.json").exists()
-    assert (root / "_config.landing.yml").read_text(encoding="utf-8") == "landing_page: false\n"
+    assert (root / "_config.mode.yml").read_text(encoding="utf-8") == "site_mode: league\n"
 
 
 # ------------------------------------------------------------------ the checks, each with its path
@@ -352,7 +354,7 @@ def problems_of(tmp_path, landing_yml: str | None, *, shown=("basketball", "curl
     root.mkdir(exist_ok=True)
     if landing_yml is not None:
         (root / "landing.yml").write_text(landing_yml, encoding="utf-8")
-    league, _ = load_league(ROOT / "league.yml")
+    league, _ = load_league(ROOT / "league.yml", showcase=True)
     return landing.read_words(replace(league, landing_page=True, sport_previews=tuple(shown)), root,
                               sports_root=sports_root or ROOT / "sports")
 
@@ -370,7 +372,7 @@ def errors_of(problems) -> dict[str, str]:
 
 
 def test_the_shipped_landing_yml_is_valid():
-    words, problems = landing.read_words(replace(load_league(ROOT / "league.yml")[0], landing_page=True), ROOT)
+    words, problems = landing.read_words(replace(load_league(ROOT / "league.yml", showcase=True)[0], landing_page=True), ROOT)
     assert words is not None and problems == []
     assert 0 < len(words["intro"]) and "\n" not in words["intro"]
     assert all(len(c["blurb"]) <= 100 for c in words["coming_soon"])
@@ -473,7 +475,7 @@ def test_landing_page_on_without_demos_stops_the_build_with_a_message_a_voluntee
     err = capsys.readouterr().err
     assert "league.yml: landing_page: the landing page shows the sport demos and links to them" in err
     assert "Set sport_previews: true, or set landing_page: false" in err
-    assert not (root / "_data").exists() and not (root / "_config.landing.yml").exists()
+    assert not (root / "_data").exists() and not (root / "_config.mode.yml").exists()
 
 
 def test_a_sport_list_in_league_yml_picks_and_orders_the_cards(tmp_path):

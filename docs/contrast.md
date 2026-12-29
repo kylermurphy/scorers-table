@@ -17,24 +17,24 @@
 
 | Layout | Theme | Pairs checked | Pass | Fail | Accepted | Decor below target |
 |---|---|---:|---:|---:|---:|---:|
-| basketball | light | 98 | 97 | 0 | 0 | 1 |
-| basketball | dark | 98 | 97 | 0 | 0 | 1 |
-| classic | light | 98 | 96 | 0 | 0 | 2 |
-| classic | dark | 99 | 97 | 0 | 0 | 2 |
-| curling | light | 93 | 91 | 0 | 1 | 1 |
-| curling | dark | 96 | 95 | 0 | 0 | 1 |
-| hockey | light | 97 | 96 | 0 | 0 | 1 |
-| hockey | dark | 99 | 97 | 0 | 0 | 2 |
-| scoreboard | light | 98 | 98 | 0 | 0 | 0 |
-| scoreboard | dark | 99 | 99 | 0 | 0 | 0 |
-| slopitch | light | 93 | 92 | 0 | 0 | 1 |
-| slopitch | dark | 95 | 93 | 0 | 0 | 2 |
+| basketball | light | 103 | 102 | 0 | 0 | 1 |
+| basketball | dark | 103 | 102 | 0 | 0 | 1 |
+| classic | light | 103 | 101 | 0 | 0 | 2 |
+| classic | dark | 104 | 102 | 0 | 0 | 2 |
+| curling | light | 98 | 96 | 0 | 1 | 1 |
+| curling | dark | 101 | 100 | 0 | 0 | 1 |
+| hockey | light | 102 | 101 | 0 | 0 | 1 |
+| hockey | dark | 104 | 102 | 0 | 0 | 2 |
+| scoreboard | light | 103 | 103 | 0 | 0 | 0 |
+| scoreboard | dark | 104 | 104 | 0 | 0 | 0 |
+| slopitch | light | 98 | 97 | 0 | 0 | 1 |
+| slopitch | dark | 100 | 98 | 0 | 0 | 2 |
 
 Pairs that need no enforcement (decor) count as passing unless they miss their target.
 
 **All enforced pairs pass.** The two dark blocks of every file are identical, and the dark custom-colour blocks restate everything their light block sets.
 
-Browsers without `color-mix()`: **all 2310 enforced and decor pairs pass** (2310 pairs over 6 layouts x 2 themes x default / `data-league-colour`, `fallbacks.css` active).
+Browsers without `color-mix()`: **all 2430 enforced and decor pairs pass** (2430 pairs over 6 layouts x 2 themes x default / `data-league-colour`, `fallbacks.css` active).
 
 ## Browsers without color-mix()
 
@@ -110,6 +110,11 @@ None.
 | `focus/skip-link-border` | ui | #032F98 | #FFFFFF | 11.26 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #E3E8F2 | #FFFFFF | 1.22 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #032F98 | #F4F6FB | 10.42 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #5A6478 | #FFFFFF | 5.95 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #B74047 | #FFFFFF | 5.47 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -213,6 +218,11 @@ None.
 | `focus/skip-link-border` | ui | #9AB1DC | #131B34 | 7.85 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #EEF2FF | #131B34 | 15.21 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #9AA6C4 | #131B34 | 6.98 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #EEF2FF | #131B34 | 15.21 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #9AA6C4 | #131B34 | 6.98 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #EEF2FF | #131B34 | 15.21 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #243052 | #131B34 | 1.31 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #9AB1DC | #0A1022 | 8.73 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #EEF2FF | #131B34 | 15.21 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #9AA6C4 | #131B34 | 6.98 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #FF5C66 | #131B34 | 5.65 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -317,6 +327,11 @@ None.
 | `focus/skip-link-border` | ui | #1D3A6E | #FFFFFF | 11.15 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #E3E8F2 | #FFFFFF | 1.22 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #1D3A6E | #F4F6FB | 10.31 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #0B1B3F | #FFFFFF | 16.89 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #5A6478 | #FFFFFF | 5.95 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #9E1B32 | #FFFFFF | 7.90 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -420,6 +435,11 @@ None.
 | `focus/skip-link-border` | ui | #AAB6CC | #141D30 | 8.22 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #EEF2FA | #141D30 | 14.99 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #A0AAC0 | #141D30 | 7.21 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #EEF2FA | #141D30 | 14.99 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #A0AAC0 | #141D30 | 7.21 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #EEF2FA | #141D30 | 14.99 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #26324A | #141D30 | 1.31 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #AAB6CC | #0B1220 | 9.15 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #EEF2FA | #141D30 | 14.99 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #A0AAC0 | #141D30 | 7.21 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #DA9B9C | #141D30 | 7.33 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -519,6 +539,11 @@ None.
 | `focus/skip-link-border` | ui | #1D4E89 | #FFFFFF | 8.38 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #0E2233 | #FFFFFF | 16.21 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #4F5D6B | #FFFFFF | 6.75 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #0E2233 | #FFFFFF | 16.21 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #4F5D6B | #FFFFFF | 6.75 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #0E2233 | #FFFFFF | 16.21 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #D5E0EA | #FFFFFF | 1.33 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #0E2233 | #EEF4F8 | 14.61 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #0E2233 | #FFFFFF | 16.21 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #4F5D6B | #FFFFFF | 6.75 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #A60B24 | #FFFFFF | 7.79 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -618,6 +643,11 @@ None.
 | `focus/skip-link-border` | ui | #9DB2CE | #13222F | 7.47 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #E8F0F6 | #13222F | 14.04 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #9DB0C2 | #13222F | 7.26 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #E8F0F6 | #13222F | 14.04 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #9DB0C2 | #13222F | 7.26 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #E8F0F6 | #13222F | 14.04 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #24394B | #13222F | 1.35 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #9DB2CE | #0B1620 | 8.42 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #E8F0F6 | #13222F | 14.04 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #9DB0C2 | #13222F | 7.26 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #EB8D8A | #13222F | 6.71 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -720,6 +750,11 @@ None.
 | `focus/skip-link-border` | ui | #1D4E89 | #FFFFFF | 8.38 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #151A22 | #FFFFFF | 17.46 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #151A22 | #FFFFFF | 17.46 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #5A6478 | #FFFFFF | 5.95 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #151A22 | #FFFFFF | 17.46 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #DCE2EA | #FFFFFF | 1.30 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #1D4E89 | #F6F8FA | 7.88 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #151A22 | #FFFFFF | 17.46 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #5A6478 | #FFFFFF | 5.95 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #C8102E | #FFFFFF | 5.88 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -823,6 +858,11 @@ None.
 | `focus/skip-link-border` | ui | #8DB8FF | #212C39 | 7.03 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #EEF2F7 | #212C39 | 12.58 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #A3AEBD | #212C39 | 6.29 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #EEF2F7 | #212C39 | 12.58 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #A3AEBD | #212C39 | 6.29 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #EEF2F7 | #212C39 | 12.58 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #334255 | #212C39 | 1.38 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #6FA8FF | #17202B | 6.82 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #EEF2F7 | #212C39 | 12.58 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #A3AEBD | #212C39 | 6.29 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #FF7482 | #212C39 | 5.43 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -928,6 +968,11 @@ None.
 | `focus/skip-link-border` | ui | #CB0E1D | #FFFFFF | 5.80 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #111111 | #FFFFFF | 18.88 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #555555 | #FFFFFF | 7.45 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #111111 | #FFFFFF | 18.88 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #555555 | #FFFFFF | 7.45 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #111111 | #FFFFFF | 18.88 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #DDDDDD | #FFFFFF | 1.35 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #111111 | #FFFFFF | 18.88 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #111111 | #FFFFFF | 18.88 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #555555 | #FFFFFF | 7.45 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #CB0E1D | #FFFFFF | 5.80 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -1031,6 +1076,11 @@ None.
 | `focus/skip-link-border` | ui | #FFC233 | #1A1A1A | 10.78 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #F2F2F2 | #1A1A1A | 15.54 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #A8A8A8 | #1A1A1A | 7.31 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #F2F2F2 | #1A1A1A | 15.54 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #A8A8A8 | #1A1A1A | 7.31 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #F2F2F2 | #1A1A1A | 15.54 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #333333 | #1A1A1A | 1.37 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #E8E8E8 | #121212 | 15.28 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #F2F2F2 | #1A1A1A | 15.54 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #A8A8A8 | #1A1A1A | 7.31 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #F2A39A | #1A1A1A | 8.68 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -1130,6 +1180,11 @@ None.
 | `focus/skip-link-border` | ui | #2F6B3A | #FFFFFF | 6.39 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #22201C | #FFFFFF | 16.26 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #5E574B | #FFFFFF | 7.14 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #22201C | #FFFFFF | 16.26 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #5E574B | #FFFFFF | 7.14 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #22201C | #FFFFFF | 16.26 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #E6DDC8 | #FFFFFF | 1.35 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #22201C | #FBF7EE | 15.20 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #22201C | #FFFFFF | 16.26 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #5E574B | #FFFFFF | 7.14 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #964324 | #FFFFFF | 6.71 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |
@@ -1229,6 +1284,11 @@ None.
 | `focus/skip-link-border` | ui | #86CC92 | #22201A | 8.58 | 3 | pass | parts-shell.css .st-skip-link border (focus against the surface chip it frames) |
 | `text/sport-card` | text | #F4ECD9 | #22201A | 13.83 | 4.5 | pass | parts-shell.css .st-sport-card__name (text on the card's surface) |
 | `muted/sport-card` | text | #BDB29C | #22201A | 7.76 | 4.5 | pass | parts-shell.css .st-sport-card__blurb (muted on the card's surface) |
+| `text/guide-progress` | text | #F4ECD9 | #22201A | 13.83 | 4.5 | pass | parts-guide.css .st-progress (text on the card's surface) |
+| `muted/guide-note` | text | #BDB29C | #22201A | 7.76 | 4.5 | pass | parts-guide.css .st-progress .st-note (muted on the card's surface) |
+| `text/guide-code` | text | #F4ECD9 | #22201A | 13.83 | 4.5 | pass | parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill) |
+| `line/guide-steps` | decor | #3A362C | #22201A | 1.35 |  | decor | decorative divider; carries no information (the rules between the steps) |
+| `rule/guide-heading` | decor | #D9CFB6 | #131A14 | 11.43 |  | decor | decorative divider; carries no information (the rule above each guide heading) |
 | `text/entry-box` | text | #F4ECD9 | #22201A | 13.83 | 4.5 | pass | parts-entry.css .st-entry-box__input (text on surface) |
 | `muted/entry-box-edge` | ui | #BDB29C | #22201A | 7.76 | 3 | pass | parts-entry.css .st-entry-box__input, .st-entry-mark, .st-entry-tick border (muted, 2 px) |
 | `hot/entry-error-edge` | ui | #E8875E | #22201A | 6.24 | 3 | pass | parts-entry.css .st-entry-box.is-error (2 px solid hot) and the error icon |

@@ -153,7 +153,7 @@ class League:
     time_format: str               # "12h" | "24h"
     lang: str
     search_engines: bool
-    sample_data: bool
+    sample_data: bool             # is the sample season showing (`sample_data: auto` already worked out)
     preview: bool
     photos: bool
     rules: dict                    # sport options: league.yml over the sport's defaults
@@ -167,6 +167,7 @@ class League:
     sport_def: SportDef
     nightly_hour: int = 3          # local hour (0-23) of the nightly rebuild; read by scripts/nightly_gate.py
     sport_previews: tuple[str, ...] = ()   # sport ids to build a demo copy for at /<id>/ (scripts/build_preview.sh)
+    sample_setting: str | bool = "auto"   # league.yml `sample_data` as written: "auto", True or False
     landing_page: bool = False     # the front page is the scorers-table landing page (scripts/landing.py); absent = off
     entry_page: bool = True        # the score sheet entry page (/enter/, stage 7) and its enter/data/; absent = on
     score_sheets: str | bool = "letter"   # printable score sheets: "letter", "a4" or False (none); absent = letter

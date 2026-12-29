@@ -1,26 +1,21 @@
 # league.yml: your league's settings. This is the one file you edit to set the site up.
 # Every key is described below. A key with a "#" in front is off; remove the "#" to use it.
 # The build (python scripts/build.py) checks this file and says which line to fix.
+# The step-by-step setup guide is docs/setup.md.
 
-# --- The three you must set, and the switch to check -----------------------------------
+# --- The three you must set --------------------------------------------------------------
+# Actions > Set up my league fills these in (and can fill in "layout" and "score_sheets" below). Until "sport" is
+# set, the site is the instructions page that says how.
 
 # The league's name, as shown in the header, the page titles and the calendar files.
-name: "Riverside Masters Basketball"
+# name: "Your League Name"
 
 # The sport: the name of a folder in sports/ that has a sport.yml.
-sport: basketball
+# sport: basketball
 
 # Where the league plays, as an IANA time zone name ("America/Toronto", "Europe/London").
-# It decides what "today" is and the times in the calendar files. UTC is a stand-in: change it.
-timezone: UTC
-
-# COPYING THIS TEMPLATE FOR A REAL LEAGUE? SET THIS TO false.
-# The template's own site is a showcase: with true, the front page of the site is the scorers-table landing page,
-# a card and a live preview for every sport demo (/basketball/, /curling/, ...), and your league's own pages
-# (standings, schedule, stats) are not built at the front page. Every build prints a note while it is on. With
-# false, your league's own site is the front page and the made-up /preview/ copy is built again. Leaving the
-# line out means false.
-landing_page: true
+# It decides what "today" is and the times in the calendar files.
+# timezone: America/Toronto
 
 # --- Names and look ---------------------------------------------------------------------
 
@@ -73,9 +68,9 @@ landing_page: true
 
 # --- What the site does -----------------------------------------------------------------
 
-# true: the site shows the made-up sample season, with a banner saying so. Set it to false
-# when your real season is ready to show. Default: false (this template ships true).
-sample_data: true
+# auto: the made-up sample season shows, with a banner saying so, until your current season's teams.yml lists a
+# team. true: always the sample. false: always your own season, even while it is empty. Default: auto.
+# sample_data: auto
 
 # The hour of the day (0 to 23, on the clock of "timezone") when the site rebuilds by itself, so "next game
 # day" and the calendar files stay current even when nobody changed anything. Default: 3 (3 AM).
@@ -86,10 +81,9 @@ sample_data: true
 
 # Demo copies of the template, one per sport, each with its own made-up league: /basketball/, /curling/, /hockey/
 # and /slopitch/, built on every deploy. true: every sport that has a demo. false: none. Or a list of sport ids,
-# like [basketball, hockey]. Nothing on your site links to them and search engines are told to skip them. This
-# template ships true so its own site shows what each sport looks like; a league that does not want them can set
-# it to false. Default (when the line is left out): false.
-sport_previews: true
+# like [basketball, hockey]. Nothing on your site links to them and search engines are told to skip them. The
+# template's own site has them all; your copy has none unless you ask. Default: false.
+# sport_previews: false
 
 # true: search engines may list the site. false: every page asks them not to. Default: false.
 # search_engines: false
@@ -127,7 +121,8 @@ sport_previews: true
 # --- Optional ----------------------------------------------------------------------------
 
 # Where the repository lives, for the score sheet entry page (/enter/): its "Save to GitHub" link opens a new file
-# there, and it lists the files already saved (a public repository). Without it the page saves by Copy and Download.
+# there, and it lists the files already saved (a public repository). The deploy fills it in by itself; write it only
+# to point somewhere else, or false to save by Copy and Download only.
 # github: {repo: "my-league/website", branch: main}
 
 # The score sheet entry page (/enter/: unlisted, never on search engines). false leaves it out of the site.

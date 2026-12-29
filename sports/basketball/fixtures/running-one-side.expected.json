@@ -3,7 +3,7 @@
     {
       "level": "error",
       "at": "running.away",
-      "message": "is empty. Fill in Bravo's running score, like {2: 4, 5: 10}."
+      "message": "is empty. Fill in Bravo's running score: the jersey number beside each new total."
     }
   ],
   "reading": null
