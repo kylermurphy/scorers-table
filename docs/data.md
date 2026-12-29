@@ -60,17 +60,13 @@ A few rules hold for all of them:
 ### `league.yml`
 
 The league's settings. Every setting is explained in the file itself, in plain words. You must set three:
-`name`, `sport` and `timezone`. Everything else has a default. One more line sits beside them at the top because
-a league that copies the template has to decide it: **`landing_page`**. The template ships `landing_page: true`
-(its own site is a showcase of the sports); a league sets `landing_page: false` so its own site is the front page.
-See [The front page](#the-front-page-landing_page-and-the-two-preview-settings).
+`name`, `sport` and `timezone` (Actions > Set up my league fills them in). Everything else has a default. Until
+`sport` is set, the site is the instructions page.
 
 ```yaml
 name: "Riverside Masters Basketball"
 sport: basketball
 timezone: America/Toronto
-landing_page: false            # your league's own site at the front page (the template ships true)
-sample_data: false
 ```
 
 To use another sport, change `sport:` to its folder name in `sports/`. A curling club:
@@ -79,8 +75,6 @@ To use another sport, change `sport:` to its folder name in `sports/`. A curling
 name: "Pine Lake Curling Club"
 sport: curling
 timezone: America/Winnipeg
-landing_page: false
-sample_data: false
 rules: {ends: 8}               # the sport's own settings; see "Still to decide" below
 ```
 
@@ -90,8 +84,6 @@ A hockey league:
 name: "Northside Old-Timers Hockey"
 sport: hockey
 timezone: America/Toronto
-landing_page: false
-sample_data: false
 rules: {overtime: shootout, clock: remaining}   # the sport's own settings; see "Still to decide" below
 ```
 
@@ -637,8 +629,12 @@ before there is a real season. Every team, player and score in them is invented.
 `python scripts/make_sample.py` writes them again (and `--check` shows whether they are as the script would
 write them).
 
-* `sample_data: true` in `league.yml` makes the whole site show the sample season, with a banner saying so.
-  Set it to `false` when your real season is ready to show.
+* `sample_data` in `league.yml` says which season the site shows. Left out (or `auto`), it shows the sample
+  season, with a banner saying so, **until your current season's `teams.yml` lists a team**; then your own season
+  shows. `true` holds the sample, `false` shows your own season even while it is empty. Every build says which
+  season it shows and why.
+* The committed sample is for one sport. If you change `sport:` by hand, the build makes that sport's sample for
+  itself (your files are left as they are) and says so.
 * The sample season's `as_of` date in `seasons.yml` is "today" for made-up data, so the sample always looks
   mid-season, whatever the real date. **The dates themselves do not move.** In a few years the sample's
   dates will look old. That is harmless, but the sample is regenerated for new dates, not edited.

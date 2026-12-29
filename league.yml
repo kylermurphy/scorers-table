@@ -69,7 +69,7 @@
 
 # auto: the made-up sample season shows, with a banner saying so, until your current season's teams.yml lists a
 # team. true: always the sample. false: always your own season, even while it is empty. Default: auto.
-sample_data: true
+# sample_data: auto
 
 # The hour of the day (0 to 23, on the clock of "timezone") when the site rebuilds by itself, so "next game
 # day" and the calendar files stay current even when nobody changed anything. Default: 3 (3 AM).

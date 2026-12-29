@@ -48,7 +48,8 @@ def test_the_smallest_league_gets_every_default(sports_root):
     assert lg.tagline == "Tiny"                           # the sport's name
     assert lg.footer_line is None                         # the season's venue is used later
     assert (lg.time_format, lg.lang) == ("12h", "en")
-    assert (lg.search_engines, lg.sample_data, lg.preview, lg.photos) == (False, False, True, False)
+    assert (lg.search_engines, lg.preview, lg.photos) == (False, True, False)
+    assert lg.sample_setting == "auto"                    # tests/test_sample_auto.py works it out
     assert (lg.colour, lg.colour_dark, lg.logo, lg.contact, lg.contact_href, lg.github) == (None,) * 6
     assert lg.game_minutes == 45                          # the sport's game_minutes
     assert lg.rules == {"periods": 2, "overtime": "none", "mercy": False, "venue_note": ""}
@@ -417,7 +418,7 @@ def test_load_league_reports_broken_yaml_and_a_missing_file(sports_root, repo):
 
 @pytest.mark.shipped
 def test_the_shipped_league_yml_is_not_set_up_and_uses_only_known_keys():
-    raw = yaml.safe_load((ROOT / "league.yml").read_text(encoding="utf-8"))
+    raw = yaml.safe_load((ROOT / "league.yml").read_text(encoding="utf-8")) or {}
     assert set(raw) <= set(LEAGUE_KEYS) and not set(REQUIRED_KEYS) & set(raw)
     assert "landing_page" not in raw and "sport_previews" not in raw
     assert mode.is_not_set_up(mode.read_raw(ROOT))

@@ -181,6 +181,33 @@ def _check_contact(c: Checker, value: Any) -> str | None:
     return None
 
 
+def _check_sample_data(c: Checker, value: Any) -> str | bool:
+    """`sample_data`: "auto" (the default), true or false."""
+    if isinstance(value, bool) or value == "auto":
+        return value
+    c.error("sample_data", f"{value!r} is not a choice. Write auto (the sample until your season lists a team, the "
+                           "default), true or false.")
+    return "auto"
+
+
+def resolve_sample(data_dir: Path, setting: str | bool) -> bool:
+    """Is the made-up sample season showing? `auto`: yes while the current season lists no team and a sample season
+    stands in for it (docs/stage-8-spec.md, 5.3). A file that cannot be read says no, so the loader reports it."""
+    if setting != "auto":
+        return bool(setting)
+    seasons, problems = read_yaml(data_dir / "seasons.yml", "data/seasons.yml") if (data_dir / "seasons.yml").is_file() else (None, [])
+    if problems or not isinstance(seasons, list):
+        return False
+    current = next((s for s in seasons if isinstance(s, dict) and s.get("current") is True), None)
+    if current is None or not any(isinstance(s, dict) and s.get("stands_in_for") == current.get("id") for s in seasons):
+        return False
+    teams = data_dir / str(current.get("id")) / "teams.yml"
+    if not teams.is_file():
+        return True
+    listed, problems = read_yaml(teams, "teams.yml")
+    return not problems and not listed
+
+
 def _check_score_sheets(c: Checker, value: Any) -> str | bool:
     """`score_sheets`: the paper of the printable score sheets ("letter", the default, or "a4"), or false for none."""
     if value is False or (isinstance(value, str) and value in SHEET_PAPERS):
@@ -258,8 +285,8 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
     time_format = c.choice(raw["time_format"], "time_format", TIME_FORMATS) if "time_format" in raw else "12h"
     lang = c.pattern(raw["lang"], "lang", LANG_RE, "a language code like 'en' or 'fr-CA'") if "lang" in raw else "en"
     flags = {k: (c.boolean(raw[k], k) if k in raw else default)
-             for k, default in (("search_engines", False), ("sample_data", False), ("preview", True), ("photos", False),
-                                ("entry_page", True))}
+             for k, default in (("search_engines", False), ("preview", True), ("photos", False), ("entry_page", True))}
+    sample_setting = _check_sample_data(c, raw["sample_data"]) if "sample_data" in raw else "auto"
     score_sheets = _check_score_sheets(c, raw["score_sheets"]) if "score_sheets" in raw else "letter"
     errors_before = sum(p.level == "error" for p in c.problems)
     previews = _check_sport_previews(c, raw["sport_previews"], sports_root) if "sport_previews" in raw else ()
@@ -278,7 +305,8 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
         name=name, short_name=short_name or name, code=(code or default_code(name)).upper(), sport=sport.id,
         layout=layout, colour=colour, colour_dark=colour_dark, logo=raw.get("logo"), tagline=tagline,
         footer_line=footer_line, contact=raw.get("contact"), contact_href=contact_href, timezone=raw["timezone"],
-        time_format=time_format, lang=lang, search_engines=flags["search_engines"], sample_data=flags["sample_data"],
+        time_format=time_format, lang=lang, search_engines=flags["search_engines"],
+        sample_data=resolve_sample(root / "data", sample_setting), sample_setting=sample_setting,
         preview=flags["preview"], photos=flags["photos"], rules=rules, standings=normalise_standings(standings_merged),
         standings_merged=standings_merged, minimums=minimums, labels=labels, game_minutes=game_minutes, github=github,
         placeholders=find_placeholders(spec, raw), sport_def=sport, nightly_hour=nightly_hour if nightly_hour is not None else 3,

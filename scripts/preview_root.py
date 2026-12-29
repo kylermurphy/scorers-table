@@ -32,7 +32,7 @@ if str(ROOT) not in sys.path:
 
 from scripts import make_sample                                                      # noqa: E402
 from scripts.core import mode                                                          # noqa: E402
-from scripts.core.config import LEAGUE_FILE, load_league                             # noqa: E402
+from scripts.core.config import LEAGUE_FILE, load_league, resolve_sample              # noqa: E402
 from scripts.core.problems import format_human, has_errors, read_yaml               # noqa: E402
 from scripts.core.sports import demo_sports, load_sport                              # noqa: E402
 
@@ -83,7 +83,7 @@ def flags(root: Path = ROOT, showcase: bool = False) -> tuple[bool, bool, bool, 
     if showcase:
         raw = mode.showcase_raw(raw)
     raw = raw or {}
-    sample = raw.get("sample_data", False)
+    sample = resolve_sample(root / "data", raw.get("sample_data", "auto"))
     return raw.get("preview", True), sample, raw.get("landing_page", False) is True, False
 
 

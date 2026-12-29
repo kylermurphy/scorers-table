@@ -34,12 +34,15 @@ FRONT_PAGES = {SHOWCASE: "landing", SETUP: "instructions"}
 
 
 def read_raw(root: Path) -> dict | None:
-    """league.yml as a mapping, or None when it is missing, broken or not a mapping (load_league says why)."""
+    """league.yml as a mapping ({} when it holds only comments, as it could in a fresh copy), or None when it is
+    missing, broken or not a mapping (load_league says why)."""
     path = root / "league.yml"
     if not path.is_file():
         return None
     raw, problems = read_yaml(path, "league.yml")
-    return raw if not problems and isinstance(raw, dict) else None
+    if problems:
+        return None
+    return {} if raw is None else raw if isinstance(raw, dict) else None
 
 
 def showcase_raw(raw: Any) -> Any:

@@ -49,7 +49,7 @@ from scripts.core.config import effective_settings, load_league      # noqa: E40
 from scripts.core.fmt import parse_date                               # noqa: E402
 from scripts.core.model import Player, SampleGame, SportContext, SportDef, Team   # noqa: E402
 from scripts.core.problems import InternalError, call_sport, read_yaml   # noqa: E402
-from scripts.core.sports import load_sport                            # noqa: E402
+from scripts.core.sports import discover_sports, load_sport                            # noqa: E402
 
 SEED = "scorers-table-sample-1"
 HEADER = "# Made-up sample data, written by scripts/make_sample.py. Do not edit by hand: run the script again.\n"
@@ -464,6 +464,45 @@ def generate_all(root: Path = ROOT, *, seed: str = SEED) -> dict[str, dict[str, 
     return out
 
 
+def foreign_samples(sport_id: str, data_dir: Path, sports_root: Path) -> str:
+    """The id of another sport when the sample seasons in `data_dir` are recognisably that sport's (their teams are
+    exactly its made-up teams, and not this sport's), else "". A hand-edited `sport:` line is the usual cause."""
+    def team_ids(other: str) -> set[str]:
+        sport, _ = load_sport(other, sports_root, root=sports_root.parent, with_sample=True)
+        return {t[0] for t in sport.sample.TEAMS} if sport and sport.sample else set()
+
+    seasons, problems = read_yaml(data_dir / "seasons.yml", "data/seasons.yml")
+    for season in ([] if problems or not isinstance(seasons, list) else seasons):
+        if not (isinstance(season, dict) and season.get("sample")):
+            continue
+        teams, problems = read_yaml(data_dir / str(season.get("id")) / "teams.yml", "teams.yml")
+        if problems or not isinstance(teams, list):
+            continue
+        found = {str(t.get("id")) for t in teams if isinstance(t, dict)}
+        if found == team_ids(sport_id):
+            continue
+        for other in discover_sports(sports_root):
+            if other != sport_id and found == team_ids(other):
+                return other
+    return ""
+
+
+def make_for(league, data_dir: Path, dest: Path) -> None:
+    """A copy of `data_dir` in `dest` whose sample seasons are `league`'s sport's."""
+    shutil.copytree(data_dir, dest, dirs_exist_ok=True)
+    seasons, _ = read_yaml(dest / "seasons.yml", "data/seasons.yml")
+    sport, problems = load_sport(league.sport, league.sport_def.folder.parent, root=league.sport_def.folder.parent.parent,
+                                 with_sample=True)
+    if sport is None:
+        raise SampleError("the sport could not be loaded: " + "; ".join(f"{p.file}: {p.message}" for p in problems))
+    for index, season in enumerate(s for s in seasons if isinstance(s, dict) and s.get("sample")):
+        settings, problems = effective_settings(league, season.get("overrides"), at=f"{index}.overrides")
+        if problems:
+            raise SampleError("overrides in data/seasons.yml: " + "; ".join(f"{p.at}: {p.message}" for p in problems))
+        files = generate_season(sport, season, rules=settings.rules, standings=settings.standings)
+        write_season(dest / str(season["id"]), files)
+
+
 def files_on_disk(folder: Path) -> dict[str, str]:
     return {p.relative_to(folder).as_posix(): p.read_text(encoding="utf-8")
             for p in sorted(folder.rglob("*")) if p.is_file()} if folder.is_dir() else {}
@@ -471,13 +510,16 @@ def files_on_disk(folder: Path) -> dict[str, str]:
 
 def write_all(root: Path, made: dict[str, dict[str, str]]) -> None:
     for season_id, files in made.items():
-        folder = root / "data" / season_id
-        if folder.exists():
-            shutil.rmtree(folder)
-        for rel, text in files.items():
-            path = folder / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8", newline="")
+        write_season(root / "data" / season_id, files)
+
+
+def write_season(folder: Path, files: dict[str, str]) -> None:
+    if folder.exists():
+        shutil.rmtree(folder)
+    for rel, text in files.items():
+        path = folder / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="")
 
 
 def differences(root: Path, made: dict[str, dict[str, str]]) -> list[str]:

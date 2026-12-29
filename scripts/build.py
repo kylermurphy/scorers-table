@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import tempfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -37,9 +38,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts import make_sample                                                   # noqa: E402
 from scripts.core import mode                                                     # noqa: E402
 from scripts.core.compute import BuildOutput, compute                                # noqa: E402
-from scripts.core.config import LEAGUE_KEYS, load_league                             # noqa: E402
+from scripts.core.config import LEAGUE_KEYS, load_league, resolve_sample             # noqa: E402
 from scripts.core.entry_data import entry_files                                      # noqa: E402
 from scripts.core.fmt import parse_date                                              # noqa: E402
 from scripts.core.loader import load_data                                            # noqa: E402
@@ -136,6 +138,29 @@ def setup_page(repo: str) -> dict:
 
 
 def build(args: argparse.Namespace) -> int:
+    cleanup: list = []                                    # temporary folders to remove when the build is over
+    try:
+        return _build(args, cleanup)
+    finally:
+        for holder in cleanup:
+            holder.cleanup()
+
+
+def _why_sample(league: League, data, made_for_sport: str) -> str:
+    """The line that says which season the site shows and why."""
+    current = next((s for s in data.seasons if s.current), None)
+    if not league.sample_data:
+        why = ("sample_data: false" if league.sample_setting is False else
+               f"sample_data: auto, and the season lists teams" if league.sample_setting == "auto" else "")
+        return f"Showing your own season, {data.active}" + (f" ({why})." if why else ".")
+    why = (f"sample_data: auto, and {current.id} lists no team yet" if league.sample_setting == "auto" and current
+           else "sample_data: true")
+    extra = (f" The committed sample is {made_for_sport}'s, so a {league.sport} one was made for this build."
+             if made_for_sport else "")
+    return f"Showing the made-up sample season, {data.active} ({why}).{extra}"
+
+
+def _build(args: argparse.Namespace, cleanup: list) -> int:
     root = Path(args.root).resolve()
     data_dir = Path(args.data).resolve() if args.data else root / "data"
     out_root = Path(args.out).resolve() if args.out else root
@@ -156,6 +181,8 @@ def build(args: argparse.Namespace) -> int:
     preview = args.sample and not league.sample_data and not sport_preview
     if args.sample or sport_preview:
         league = replace(league, sample_data=True)
+    elif args.data:
+        league = replace(league, sample_data=resolve_sample(data_dir, league.sample_setting))
     banner_links = []
     if sport_preview:                                   # the other demos, as the live site (--out) names them
         live_sports = out_root / "sports" if (out_root / "sports").is_dir() else root / "sports"
@@ -169,6 +196,18 @@ def build(args: argparse.Namespace) -> int:
         from scripts import landing                      # here: a league's copy of the template does not have it
         words, found = landing.read_words(league, root)
         problems = problems + found
+    made_for_sport = ""
+    if league.sample_data and not sport_preview:        # a `sport:` changed by hand: the committed sample is another's
+        made_for_sport = make_sample.foreign_samples(league.sport, data_dir, root / "sports")
+        if made_for_sport:
+            holder = tempfile.TemporaryDirectory(prefix="sample-")      # lives until the output is written
+            cleanup.append(holder)
+            try:
+                make_sample.make_for(league, data_dir, Path(holder.name) / "data")
+            except make_sample.SampleError as exc:
+                print(f"The sample season for {league.sport} could not be made: {exc}", file=sys.stderr)
+                return EXIT_INTERNAL
+            data_dir = Path(holder.name) / "data"
     data = load_data(root, league, league.sport_def, today=today, data_dir=data_dir)
     problems = problems + data.problems
     output = BuildOutput()
@@ -204,6 +243,8 @@ def build(args: argparse.Namespace) -> int:
     _say(args, f"Built {len(output.seasons)} season(s); the site shows {output.active}. "
                f"Wrote {len(output.data)} data files, {sum(len(p) for p in output.pages.values())} pages and "
                f"{len(output.calendars)} calendar files to {out_root}.")
+    if plain:
+        _say(args, _why_sample(league, data, made_for_sport))
     if plain and league.landing_page:
         _say(args, landing.NOTE)
         _say(args, landing.SERVE_HINT)
