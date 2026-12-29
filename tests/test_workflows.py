@@ -20,6 +20,7 @@ from tests import template_root
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = yaml.safe_load((ROOT / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8"))
 SETUP = yaml.safe_load((ROOT / ".github" / "workflows" / "setup.yml").read_text(encoding="utf-8"))
+NIGHTLY = yaml.safe_load((ROOT / ".github" / "workflows" / "nightly.yml").read_text(encoding="utf-8"))
 TEMPLATE_ONLY = ("Cache the Playwright browser", "Install Chromium", "Run the JavaScript tests", "Run tests",
                  "Check colour contrast", "Check the CSS fallbacks", "Check the demos for sideways scroll",
                  "Check the entry pages")
@@ -50,17 +51,46 @@ def test_setup_calls_the_build_on_the_commit_it_made_with_what_the_build_needs()
     assert "ref" in on(BUILD)["workflow_call"]["inputs"]
     publish = SETUP["jobs"]["publish"]
     assert publish["uses"] == "./.github/workflows/build.yml" and "needs.setup.outputs.sha" in publish["with"]["ref"]
-    wanted = {}
-    for job in BUILD["jobs"].values():
-        for key, value in (job.get("permissions") or BUILD["permissions"]).items():
-            if wanted.get(key) != "write":
-                wanted[key] = value
-    for key, value in wanted.items():
+    for key, value in wanted_permissions().items():
         assert publish["permissions"][key] in (value, "write"), key
     assert SETUP["jobs"]["setup"]["permissions"]["contents"] == "write"
     for job in ("gate", "build"):
         checkout = next(s for s in BUILD["jobs"][job]["steps"] if s.get("uses", "").startswith("actions/checkout"))
         assert checkout["with"]["ref"] == "${{ inputs.ref }}"
+
+
+def wanted_permissions() -> dict:
+    """What build.yml's jobs ask for, together: a caller must grant at least this."""
+    wanted = {}
+    for job in BUILD["jobs"].values():
+        for key, value in (job.get("permissions") or BUILD["permissions"]).items():
+            if wanted.get(key) != "write":
+                wanted[key] = value
+    return wanted
+
+
+def test_the_schedule_is_in_a_workflow_of_its_own_that_calls_the_build():
+    # GitHub switches a scheduled workflow off after 60 days without a commit in a public repository, and a
+    # switched-off workflow runs for no event: with the schedule in build.yml a league's first push after the
+    # off-season would publish nothing. In nightly.yml only the nightly run stops (docs/setup.md says how to restart).
+    assert "schedule" not in on(BUILD)
+    assert set(on(NIGHTLY)) == {"schedule"} and on(NIGHTLY)["schedule"] == [{"cron": "23 * * * *"}]
+    job = NIGHTLY["jobs"]["build"]
+    assert job["uses"] == "./.github/workflows/build.yml" and "with" not in job
+    for key, value in wanted_permissions().items():
+        assert job["permissions"][key] in (value, "write"), key
+    assert NIGHTLY["permissions"] == {"contents": "read"}
+    # the nightly skips still key on the event, which a called workflow sees as the caller's (`schedule`)
+    assert "github.event_name == 'schedule'" in BUILD["concurrency"]["group"]
+    guide = (ROOT / "docs" / "setup.md").read_text(encoding="utf-8")
+    assert f"**Actions**, **{NIGHTLY['name']}**" in guide and "**Enable workflow**" in guide
+
+
+def test_no_workflow_shares_a_concurrency_group_with_the_build_it_calls():
+    # A caller and its called workflow in one group wait for each other for ever (or cancel each other).
+    for caller in (SETUP, NIGHTLY):
+        group = (caller.get("concurrency") or {}).get("group", "")
+        assert not group.startswith("pages-"), group
 
 
 def test_the_templates_own_checks_never_run_in_a_copy():

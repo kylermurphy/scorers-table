@@ -6,7 +6,7 @@ the game-winning goal, each player's points and penalty minutes, each goalie's r
 does not add up, the check names it and **nothing is published**.
 
 This page is for whoever types the game files. How the files fit into a season is in `docs/data.md`; this page is
-the `sheet:` part. The checks live in `rules.py`; `fixtures/` holds one game for every check below, and the
+the `sheet:` part. The checks live in `rules.py`; `fixtures/` (in the template only) holds one game for every check below, and the
 JavaScript copy of the rules (for the entry page, stage 7) is tested against the same files.
 
 - [Entering a game](#entering-a-game)

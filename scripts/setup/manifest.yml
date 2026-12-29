@@ -84,6 +84,10 @@ template:
   - PLAN.md
   - sports/stub/              # the core's test sport
   - sports/basketball/convert_masters.py   # Masters leagues only
+  - sports/basketball/fixtures/   # the shared test cases of each sport's rules (Python and JavaScript): tests only
+  - sports/curling/fixtures/
+  - sports/hockey/fixtures/
+  - sports/slopitch/fixtures/
 
 # Kept only in a league of that sport.
 sport:

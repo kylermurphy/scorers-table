@@ -167,6 +167,8 @@ def test_every_tracked_file_is_in_the_manifest():
     unknown = [p for p in tracked() if files.classify(p, manifest) is None]
     assert not unknown, f"add these to scripts/setup/manifest.yml (keep, template or a sport): {unknown}"
     assert set(manifest["sport"]) == set(setup_league.SPORTS)
+    workflows = [p for p in tracked() if p.startswith(".github/")]
+    assert workflows and all(files.classify(p, manifest) == "keep" for p in workflows)     # see the switch test
 
 
 def test_no_file_a_copy_keeps_imports_one_it_removes():
@@ -247,6 +249,8 @@ def test_set_up_keeps_one_sport_and_builds_then_the_season_fills_in(archive, tmp
                  "scripts/landing.py", "requirements-ci.txt", "docs/stage-8-spec.md"):
         assert not (root / gone).exists(), gone
     assert (root / ".github" / "workflows" / "setup.yml").is_file()
+    assert not (root / "sports" / sport / "fixtures").exists()                       # test cases only
+    assert len(git(root, "ls-files").split()) < 330, "a copy keeps only what it needs (stage 8: about 400 files)"
     assert (root / "README.md").read_text(encoding="utf-8").startswith("# Your league's website")
     league = (root / "league.yml").read_text(encoding="utf-8")
     values = yaml.safe_load(league)
@@ -318,6 +322,11 @@ def test_running_the_form_again_changes_the_answers_and_switches_sport_before_th
     switched = setup(root, "Curling", season="2028")
     assert "Brought back the Curling files" in switched.stdout
     assert sorted(p.name for p in (root / "sports").iterdir()) == ["curling"]
+    assert not (root / "sports" / "curling" / "fixtures").exists()
+    # The setup run pushes with the workflow's own token, which GitHub refuses for any commit that changes a file in
+    # .github/workflows/ (that needs the `workflows` permission, which the token cannot have): no run may touch them.
+    first = git(root, "rev-list", "--max-parents=0", "HEAD").strip()
+    assert not git(root, "diff", "--name-only", first, "HEAD", "--", ".github").strip()
     assert "layout" not in yaml.safe_load((root / "league.yml").read_text(encoding="utf-8"))
     entry = (root / "docs" / "entry.md").read_text(encoding="utf-8")
     assert "**Curling:**" in entry and "**Basketball:**" not in entry and "<!--" not in entry

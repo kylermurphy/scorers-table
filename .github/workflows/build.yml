@@ -6,11 +6,12 @@ name: Build and deploy
 #     nothing is published.
 #   * Only a run on main (a push, the nightly run or "Run workflow") also publishes the site to GitHub Pages.
 #     Pull requests never publish.
-#   * The nightly run rebuilds and republishes main even when nobody pushed, so the pages that depend on the
-#     date ("next game day", the calendar files) stay current. GitHub cron cannot read league.yml, so the
-#     workflow wakes every hour and the `gate` job lets only the hour named by `nightly_hour` in league.yml
-#     (on the league's `timezone` clock, default 3 AM) go on to build. The other 23 wake-ups stop after a few
-#     seconds.
+#   * The nightly run (nightly.yml, which calls this workflow; GitHub's schedule is there so that the 60-day switch-off
+#     of scheduled workflows in a quiet repository stops only the nightly run, never a push) rebuilds and republishes
+#     main even when nobody pushed, so the pages that depend on the date ("next game day", the calendar files) stay
+#     current. It wakes every hour and the `gate` job lets only the hour named by `nightly_hour` in league.yml (on
+#     the league's `timezone` clock, default 3 AM) go on to build. The other 23 wake-ups stop after a few seconds.
+#     In a called workflow the github context is the caller's, so `github.event_name` is `schedule` there.
 #   * The nightly run skips the tests (Python and JavaScript), the colour contrast and fallback checks, the Chromium
 #     install and the sideways-scroll check (that code was checked when it was pushed). It still checks the data, builds,
 #     checks links and publishes. Each of those steps says `if: github.event_name != 'schedule'`; pull
@@ -43,9 +44,7 @@ on:
         description: The commit to build (the one "Set up my league" made)
         required: false
         type: string
-  schedule:
-    # Every hour at :23 (see the `gate` job). GitHub runs scheduled workflows only on the default branch.
-    - cron: "23 * * * *"
+  # No `schedule:` here: the nightly run is nightly.yml, which calls this workflow (see the top).
 
 permissions:
   contents: read

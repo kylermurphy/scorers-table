@@ -6,7 +6,7 @@ line. The site works out the score, the line score with its limit innings and Xs
 standings. If a box does not add up, the check names it and **nothing is published**.
 
 This page is for whoever types the game files. How the files fit into a season is in `docs/data.md`; this page is the
-`sheet:` part. The checks live in `rules.py`; `fixtures/` holds one game for every check below, and the JavaScript copy
+`sheet:` part. The checks live in `rules.py`; `fixtures/` (in the template only) holds one game for every check below, and the JavaScript copy
 of the rules (for the entry page, stage 7) is tested against the same files.
 
 - [Entering a game](#entering-a-game)
@@ -114,7 +114,7 @@ sheet:
       - {player: murray-l,  ab: 3, r: 1, h: 1, rbi: 0, hr: 0, bb: 0}
 ```
 
-That is `fixtures/clean.yml` (with Alpha and Bravo for the team names). In a draft (`drafts/`) any box may be left empty
+That is the template's `fixtures/clean.yml` (with Alpha and Bravo for the team names). In a draft (`drafts/`) any box may be left empty
 (`~`), as for every sport.
 
 ## The boxes

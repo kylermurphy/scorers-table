@@ -1,0 +1,31 @@
+name: Nightly update
+
+# Rebuilds and republishes the site once a night, so the pages that depend on the date ("next game day", the calendar
+# files, the score sheets "from today on") stay current. It runs build.yml, the same build as a push.
+#
+# Why a file of its own: in a public repository GitHub switches a workflow with a schedule off after 60 days without
+# a commit (every off-season), and a switched-off workflow runs for nothing, pushes included. With the schedule here,
+# only the nightly update stops: saving a change still publishes the site through build.yml. To turn it back on:
+# Actions > Nightly update > Enable workflow (docs/setup.md, "The nightly update stops after 60 quiet days").
+#
+# GitHub cron cannot read league.yml, so this wakes every hour at :23 and build.yml's `gate` job lets only the hour
+# named by `nightly_hour` (league.yml, on the league's `timezone` clock, default 3 AM) go on to build; the other 23
+# wake-ups stop after a few seconds. In the called workflow `github.event_name` is still `schedule` (the github
+# context is the caller's), so build.yml skips the tests and browser checks at night as before. GitHub runs scheduled
+# workflows only on the default branch.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    # A called workflow can use no more than the caller grants: what build.yml's jobs ask for.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

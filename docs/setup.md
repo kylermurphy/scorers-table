@@ -75,7 +75,8 @@ switched on yet. That is expected: step 2 switches it on.
 
 1. In your repository, press **Settings** (the tab with the gear, on the right of the row of tabs).
 2. In the list on the left, press **Pages**.
-3. Under **Build and deployment**, set **Source** to **GitHub Actions**. There is nothing to save.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**. There is nothing to save. GitHub then
+   suggests some workflows to **Configure**: ignore them, your copy has its own.
 4. Press the **Actions** tab. In the list on the left, press **Build and deploy**.
 5. Press **Run workflow** (on the right), then the green **Run workflow** button.
 6. Wait two or three minutes and reload the page until the run has a green tick.
@@ -305,9 +306,10 @@ The old season moves to the **Archive** by itself. More: [Start a new season](da
 
 ## The nightly update stops after 60 quiet days
 
-The site rebuilds every night, so "next game day" stays right. GitHub switches this off in a repository that has had
-no changes for 60 days, which happens every off-season. When your season starts, open **Actions**, **Build and
-deploy**, and press **Enable workflow**. Saving any change publishes the site anyway.
+The site rebuilds every night, so "next game day" stays right. GitHub switches the nightly update off in a
+repository that has had no changes for 60 days, which happens every off-season.
+Saving a change still publishes the site. When your season starts, open **Actions**, **Nightly update**, and press
+**Enable workflow**.
 
 ## When something goes wrong
 
@@ -466,6 +468,7 @@ itself. Leave it alone: it has no tests of its own, and a copy does not receive 
 ## Licences
 
 * The code and design are under the **MIT licence**: keep the `LICENSE` file.
-* The fonts are under the **SIL Open Font License**; their licences are in `assets/fonts/licenses/`.
+* The fonts are under the **SIL Open Font License**; their licences are in `assets/fonts/licenses/` and
+  `scripts/sheets/fonts/OFL.txt`.
 * Your league's data is your own.
 * The "Made with scorers-table" line at the foot of each page stays.
