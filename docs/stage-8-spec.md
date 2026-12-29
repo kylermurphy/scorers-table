@@ -1,14 +1,33 @@
 # Stage 8 spec: making it a template others can use
 
-Status: **draft for the owner** (December 2026). Nothing in it is built. Section 7 lists the decisions, each with a
-recommendation awaiting the owner's confirmation.
+Status: **revised after the owner's answers** (December 2026). Nothing in it is built. Items marked **decided by the
+owner (December 2026)** are settled. Section 8 lists the few decisions still open, each **recommended, awaiting owner
+confirmation**.
 
 Read with `PLAN.md` (stage 8), `README.md` ("Publish it", "The showcase front page"), `league.yml`, `docs/data.md`
 and `docs/entry.md`.
 
-The goal, from `PLAN.md`: a league clicks **Use this template** on GitHub, and the copy works out of the box. It
-shows the made-up sample season until the league adds its own. A written guide takes a non-developer from "Use this
-template" to their first game on the site. No `/new-league` command.
+The goal, from `PLAN.md` and the owner's answers: a league clicks **Use this template** on GitHub. Its first deploy is
+an **instructions site**, the same for every sport, that says what to do next. The league picks **one** sport, and
+from then on its copy holds and deploys only that sport, so the workspace stays small. The made-up sample season
+shows until the league adds its own. Everything happens in a browser. No `/new-league` command.
+
+### What the owner decided (December 2026)
+
+* **One sport per copy.** "Can we make it so people can choose one and deploy it but not the others. This would make
+  their work space smaller and more manageable." The template repository itself stays the showcase (landing page and
+  four demos).
+* **The first deploy is an instructions site** "which all sports use and explains how and what to do".
+* **The guide is the instructions site.** One Markdown guide, no screenshots, browser-only, linked from the README and
+  the landing page; "can this be on the instructions too? I'd like to get this right so deploying is easy." One
+  source, two renderings (section 4).
+* **The sample season is automatic and follows the sport:** `sample_data: auto`, the sample made for the chosen sport,
+  shown until the league's current season lists a team.
+* **No season helper script.**
+* **Copies skip the template's own test suite.**
+* **A simulated "Use this template" test**, then a walk-through by a fresh agent, then the owner does one real copy;
+  the repository is marked as a template only after that.
+* **Short licence notes** in the guide; the "Made with scorers-table" footer credit stays.
 
 ---
 
@@ -87,356 +106,340 @@ I set `name`, `sport`, `timezone` and `landing_page: false`, and nothing else.
   `landing/` are harmless but confusing. The README opens with the template's status, not "setting up a league?".
 
 **In short:** the template works for a developer who changes `league.yml`, runs `make_sample.py` and turns off
-the tests. A non-developer gets either the scorers-table showcase or a red build. Sections 2 and 4 fix that in
-code; section 3 is the guide.
+the tests. A non-developer gets either the scorers-table showcase or a red build. Sections 2, 3 and 5 fix that in
+code; section 4 is the guide and the instructions site.
+
+### 1.5 GitHub limits that shape the design (documented, not tried)
+
+* **The workflow's token cannot switch Pages on.** `actions/configure-pages` can enable Pages only with a personal
+  token, not the job's own `GITHUB_TOKEN`. So one click in **Settings > Pages** stays a human step.
+* **A push made by a workflow starts no other workflow.** A "set up" run that commits to `main` must build and deploy
+  itself (it calls the build workflow), or the site would not change until the next push.
+* **The workflow's token cannot change files in `.github/workflows/`.** Any pruning leaves the workflow files as they
+  are, so they must work unchanged in all three states: the showcase, a copy before setup, a copy after setup.
+* **A form on a "Run workflow" button** (`workflow_dispatch` inputs) can offer a fixed list (`choice`), free text and
+  yes/no. The list is written in the workflow file, so it is the same in every copy.
 
 ---
 
-## 2. The out-of-the-box behaviour
+## 2. The three states of the same files
 
-The target: **a copy with no edits at all publishes a working league site.** It shows the sample season with its
-banner, and the header says the league has no name yet. Each later edit (name, sport, teams) moves it one step
-toward the real league. No edit ever makes the build red unless the edit itself is wrong.
+The template's files build one of three sites. Nothing is copied by hand to move between them.
 
-### 2.1 The landing page in a copy
-
-There are three ways to keep the showcase on the template's own site and off in every copy:
-
-| | How | For | Against |
+| State | Where | How the build knows | What `/` shows |
 |---|---|---|---|
-| A | Keep `landing_page: true` shipped; the guide's step 1 turns it off (today) | No code | Every copy publishes the showcase until step 1, and the tests stay tied to the shipped value |
-| B | Ship `landing_page: false` (left out). The template's own workflow turns the showcase on when `github.repository == 'kylermurphy/scorers-table'`, by passing `--showcase` to `build.py` and `SHOWCASE=1` to `build_preview.sh` | A copy is right with no step. No setting to forget. One line in the workflow shows how it works | The repository name is written in the workflow (renaming or moving the repository means editing one line). A contributor's fork builds as a league, which is fine for pull requests |
-| C | Like B, but switched on by a repository variable (`vars.SHOWCASE`, set under Settings > Variables, which a copy does not inherit) | No name in the file | A setting the owner must remember, which is invisible in the files. Lose it and the showcase quietly becomes a league site |
+| **Showcase** | `kylermurphy/scorers-table` only | the workflow passes `--showcase` when `github.repository` is the template's name | the landing page, four demos, and the guide at `/setup/` |
+| **Not set up** | a fresh copy | `league.yml` has no `sport:` line (as shipped) | the **instructions site** (section 4) |
+| **League** | a copy after setup | `league.yml` names a sport | the league's own site; the sample season until its teams exist |
 
-**Recommended: B.** Details:
+* The repository name in the workflow is the earlier draft's option B. A repository variable (option C) is invisible
+  and easy to lose. GitHub's `is_template` flag is set only once the repository is marked as a template (after work
+  package 7) and is missing from scheduled runs, so it cannot be used.
+* `landing_page` is no longer shipped in `league.yml`. `--showcase` means `landing_page: true` and `sport_previews:
+  true`. The key stays valid for a computer.
+* The overlay `_config.landing.yml` becomes `_config.mode.yml`, written by every build, with one of the three states.
+  Off-state pages stay byte-identical for a league build (the "off means unchanged" hash).
+* **The showcase is unchanged** except for one thing: its "Setup guide" link now opens `/setup/`, the same pages a copy
+  shows first. The demos, cards and words stay.
 
-* `landing_page` stays a valid `league.yml` key, so `true` still works on a computer, but it is not shipped.
-* `--showcase` means: `landing_page: true`, plus `sport_previews: true` unless `league.yml` lists sports.
-* The README's "See it on your computer" commands gain `--showcase`.
-* The landing page's `copy_note` and the build's note about it go away. A copy never sees the landing page, so
-  they have nothing left to say.
+---
 
-### 2.2 The sample season gives way by itself
+## 3. Choosing the sport: the "Set up my league" form
 
-Today `sample_data` is a manual switch, shipped `true`. **Recommended:** a third value, **`auto`**, which becomes
-the default. The template ships with the line left out.
+### 3.1 How it works
 
-* `auto` shows the sample season **while the current season's `teams.yml` lists no team**. It shows the real
-  season from the first team on.
-  * The first team is the earliest moment the league's own site has something true to say: standings with names,
-    and team pages.
-  * "Has games" would hide the schedule a league wants its players to see before the first game.
-* The build says which it chose and why, for example: `Showing the made-up sample season until data/2026-27/teams.yml
-  lists your teams (sample_data: auto).`
-* `true` and `false` keep their meaning, for a league that wants to hold the sample up while it types in teams.
+After Pages is on, the instructions site sends the setup person to **Actions > Set up my league > Run workflow**. The
+form has six boxes:
 
-### 2.3 The sample season follows the sport
-
-The committed `data/sample-*` are basketball's. **Recommended:** sample seasons record their sport. `make_sample.py`
-writes `sport: basketball` on each sample season in `seasons.yml`. When the league's sport differs, `build.py`
-writes that sport's sample into `.build-tmp/sample/`, from `sports/<id>/sample.py` with the fixed seed, and uses it
-there.
-
-* This is how `scripts/preview_root.py` already builds every `/<sport>/` demo, so it costs nothing new: about
-  2 s a build.
-* The build prints one note: `The sample season is made up for hockey on every build. data/sample-* is
-  basketball's; delete those folders whenever you like.`
-* So changing `sport:` on github.com just works, and no one needs `make_sample.py`.
-* Rejected: removing the committed samples and always generating them. It churns the golden tests and the
-  template's own `data/`, and gains a league nothing more.
-
-### 2.4 What else a copy builds by default
-
-| Setting | Template's own site | A copy, recommended |
+| Box | Kind | Notes |
 |---|---|---|
-| landing page | on (by B) | off |
-| `sport_previews` | on (by B) | **off** (shipped `false`, so no 18 MB of other leagues). The guide says how to turn one on to look at another sport |
-| `preview` (`/preview/`) | not built | on (the default, the league's own look with made-up games; built once the real season shows) |
-| `sample_data` | n/a at the root | `auto` |
-| `github:` (entry page saving) | n/a | **filled in by the workflow** from `GITHUB_REPOSITORY` and the default branch. `github: false` turns it off; writing it out still wins |
-| `search_engines` | false | false |
-| score sheets | letter | letter |
-| nightly run | on | on |
-| `name` | n/a | **`"[League name]"`** shipped: visible and honest, and listed by the build (2.5) |
+| Sport | list: Basketball, Curling, Hockey, Slo-pitch | required |
+| League name | text | required; checked like `name` in `league.yml` |
+| Time zone | text, like `America/Toronto` | required; an unknown name stops the run with "did you mean" |
+| Season | text, like `2027` or `2026-27` | the folder name and label of the current season; default the shipped `2026-27` |
+| Look | list: the sport's own, Classic, Scoreboard, and the other three sport looks | default "the sport's own" |
+| Paper for score sheets | list: Letter, A4, none | default Letter |
 
-### 2.5 First-run messages
+The workflow (`.github/workflows/setup.yml`, `contents: write`) runs one script, **`scripts/setup/setup_league.py`**,
+with the same options. The script, in order:
 
-The build gains a short **"Setting up"** list, printed before "Still to decide". It names only what still looks
-like the template:
+1. **Checks the answers** and stops with one plain sentence per problem, written to the run's summary page. Nothing is
+   changed until every answer is good.
+2. **Prunes** what the chosen sport does not use (3.2).
+3. **Writes `league.yml`**: fills in `sport`, `name`, `timezone`, `layout`, `score_sheets` on their commented lines,
+   keeping every comment. It writes no `landing_page` and no `sport_previews`.
+4. **Renames the season** `data/2026-27/` to the chosen id and fixes its line in `data/seasons.yml` (first run only).
+5. **Writes the sample seasons** for the chosen sport (`make_sample.py`, the fixed seed), so the files in `data/` are
+   true for the sport.
+6. **Commits** to `main` as `github-actions[bot]`: "Set up the league: hockey, Northside Old-Timers".
+7. **Builds and deploys**: the job then calls `build.yml` (which gains `workflow_call` and a `ref` input, so it checks
+   out the new commit, not the one the form ran on).
 
-```
-Setting up (docs/setup.md):
-  - The league has no name yet (name in league.yml).
-  - The time zone is UTC, the stand-in (timezone in league.yml).
-  - The site shows the made-up sample season until data/2026-27/teams.yml lists your teams.
-```
+The run's summary page ends with what changed (files removed, kept, written), the site's address, and **"Step 3 of 5
+done. Next: your teams"**, with a direct link that opens `data/<season>/teams.yml` in GitHub's editor.
 
-Under GitHub Actions the build also writes the run's **summary page** (`$GITHUB_STEP_SUMMARY`):
+### 3.2 What a copy keeps
 
-* the site's address;
-* what it shows (sample or real, and which season);
-* "Setting up" and "Still to decide", as lists;
-* on failure, the problems as a table of file, place and message.
+The script reads one list, **`scripts/setup/manifest.yml`**: every tracked path is `keep`, `template` (removed in a
+copy) or `sport: <id>` (kept only for that sport). A test fails when a new file is in none of them.
 
-The summary page is the first thing a non-developer sees when they open a run, and it is far easier to read than
-the log.
+| Kept | Removed in a copy |
+|---|---|
+| `sports/<chosen>/` (rules, `rules.js`, `sheet.yml`, `prompt.md`, sample generator, README) | the other three sports and `sports/stub/` (the core's test sport) |
+| the core: `scripts/core/`, `scripts/sheets/`, `build.py`, `make_sheets.py`, `make_sample.py`, `build_preview.sh`, `check_links.sh`, `nightly_gate.py`, `pages_check.py`, `scripts/setup/` | `tests/` (all of it: unit, golden, parity, JS, fixtures), `requirements-ci.txt`, `pytest.ini` |
+| all six looks (`assets/css/layouts/`): every sport works in every look, and a league may change its look later | the landing page (`landing/`, `landing.yml`, `scripts/landing.py`; `build.py` imports it only with `--showcase`) |
+| every include and part, `assets/`, fonts and their licences, `_plugins/` | the design-system page and its builder (`docs/design-system/`, `scripts/design_system/`, `build_design_system.py`) |
+| `docs/setup.md`, `docs/data.md`, `docs/entry.md` (other sports' sections cut, 3.3) | template tools: `sweep_layouts.py`, `bench_build.py`, `render_sheets.py`, `check_entry.py`, `build_css_fallbacks.py`, `docs/contrast.md` (`check_contrast.py` stays: the build checks a league colour with it) |
+| `data/` (the season, renamed; the sample, rewritten) | `BRIEF.md`, `PLAN.md`, `docs/stage-*`, `docs/landing-page-plan.md`, `docs/score-sheets-spec.md`, `docs/design.md`, `docs/dark-palettes.md`, `docs/qa/`, `docs/sports.md`, `docs/open-questions.md` |
+| `LICENSE`, `.github/workflows/` (cannot be changed, 1.5) | `sports/basketball/convert_masters.py` (Masters leagues only; it stays in the template) |
+| `README.md` and `CLAUDE.md`, **replaced** by short league versions from `scripts/setup/` (what this repository is, the three guides, "files you never touch") | |
 
----
+A file the build imports is never removed: the prune test (section 6) builds every pruned copy.
 
-## 3. The setup guide
+Measured on today's tree, a copy drops from about 1,700 tracked files to about 400. The workflow files remain and
+work in every state (2, 5).
 
-### 3.1 Audience and promise
+### 3.3 Docs with sport sections
 
-The **setup person** from `BRIEF.md`: comfortable on GitHub's website, not a developer. The guide's promise:
-**everything happens on github.com in a browser. Nothing to install, no command line.** A box at the end points
-developers to the README's "Try it".
+`docs/data.md` and `docs/entry.md` mix the sports (the hockey and slo-pitch how-tos, examples per sport). Their sport
+sections get markers, `<!-- sport: hockey -->` ... `<!-- /sport -->`, and the prune cuts the other sports' sections. A
+test checks every marker pair closes and that each sport's pruned file still has every link working. "Still to
+decide" lines in the build output point at the sport's own README (its settings section), not at
+`docs/open-questions.md`, which is the template owner's file.
 
-It is one file, **`docs/setup.md`**, rendered by GitHub. Links to it:
+### 3.4 Why a form and not "edit one line"
 
-* the top of `README.md` (a first line: "Setting up your league? Start with the [setup guide](docs/setup.md).");
-* the landing page (it replaces "Setup guide (short version)" in `landing.yml`; see 3.4);
-* `league.yml`'s header comment;
-* the build's "Setting up" list.
-
-The README's "Publish it" shrinks to three lines pointing at the guide. `docs/data.md` and `docs/entry.md` stay
-the references. The guide links into them and never repeats them.
-
-Length: **about 10 to 12 printed pages.** It opens with a one-page checklist that a returning reader can follow
-alone. Each step says what you will see when it worked.
-
-### 3.2 Structure
-
-0. **Before you start.** You need:
-   * a GitHub account;
-   * about an hour;
-   * your teams, players and schedule in a spreadsheet.
-
-   It costs nothing. The repository will be public, and what that means: anyone can read `data/`, including photos
-   of sheets. Players are "First L." and why.
-1. **Make your copy.** **Use this template > Create a new repository**: owner, name, **Public**, leave "Include
-   all branches" off. The name becomes the address (`https://<owner>.github.io/<name>/`).
-2. **Turn on the site.**
-   * **Settings > Pages > Source: GitHub Actions.**
-   * Then **Actions > Build and deploy > Run workflow**.
-   * The first run, made by the copy itself, is red with the message from 4.1. That is expected; this step fixes it.
-   * When it is green, open the address: the sample season with its banner.
-3. **Your league's settings: `league.yml`, line by line.** First, how to edit a file on github.com: the pencil,
-   then **Commit changes** on `main`, then wait for the green tick. Then each line:
-   * `name`;
-   * **`sport`**: pick once. Each sport's demo on the showcase site is linked here, and changing sport later means
-     retyping game files;
-   * `timezone`, with a short table of common names;
-   * optional: `short_name`, `code`, `layout`, `colour` and `logo` (uploading a file), `tagline`, `contact`;
-   * `time_format`, `search_engines`, `score_sheets` (letter or a4), `nightly_hour`.
-
-   Every other key is "leave it" or a link to `docs/data.md`.
-4. **Your season.**
-   * `data/seasons.yml`: rename the shipped `2026-27`, or keep it, and set its label and venue.
-   * `teams.yml` and `players.yml`: the shape, by copying the example line; "First L." only.
-   * `schedule.csv` from a spreadsheet: which columns matter, which may stay empty, **File > Download > CSV**,
-     then **Add file > Upload files**.
-   * The moment `teams.yml` has a team, the site switches from the sample to your season.
-5. **Rules the league decides.**
-   * What "Still to decide" and `[placeholder]` mean, and where to read them (the run's summary page).
-   * How to set one, with your sport's section of `docs/open-questions.md`.
-   * You can open the season with all of them unset.
-6. **Your first game.**
-   * The entry page `/enter/`: unlisted, so bookmark it.
-   * Adding the volunteer as a collaborator: **Settings > Collaborators > Add people**, with write access.
-   * After that, `docs/entry.md` takes over.
-7. **Printing score sheets.** Where they are (the Schedule page), when they appear (every deploy, game days from
-   today on), and the paper setting.
-8. **Your own address (optional).** **Settings > Pages > Custom domain**, the DNS records (a link to GitHub's
-   page), **Enforce HTTPS**. No `CNAME` file and no edit to `_config.yml`.
-9. **Things you can turn off:**
-   * `preview`;
-   * `sport_previews` (and how to turn one on to look at another sport);
-   * `entry_page`;
-   * `score_sheets`;
-   * `photos` (stays off: why).
-10. **Every new season.** The three steps from `docs/data.md`, done on github.com. When to delete the sample
-    folders.
-11. **When something goes wrong.** A table: the exact message you see, where you see it, what to do (3.3).
-12. **What else is in the repository.** Files you never touch (`scripts/`, `sports/`, `tests/`, `CLAUDE.md`,
-    `PLAN.md`, `landing/`...). `LICENSE` stays. The footer credit.
-
-**Screenshots: none at first.** GitHub's screens change often, and an outdated screenshot misleads more than
-words. Every click is written as the exact button text in bold, with the path (**Settings > Pages > Source**). Work
-package 7 decides whether one or two places still need a picture.
-
-### 3.3 Troubleshooting entries (the messages people will see)
-
-Each entry quotes the message exactly. A test (section 5) checks the quote still appears in the code.
-
-| Where | Message (start) | What to do |
+| | For | Against |
 |---|---|---|
-| Actions, first run | the new check from 4.1: `GitHub Pages is not switched on for this repository` | Step 2 |
-| Actions | `<file>: <path>: <message>` lines | How to read them: `docs/data.md`, "Reading an error message" |
-| Actions | `league.yml: timezone: ...` / `... is not a known key here. Did you mean ...?` | The line in `league.yml` |
-| Actions, deploy | `Branch "x" is not allowed to deploy to github-pages due to environment protection rules` | Pushed to a branch other than `main` |
-| Site | Still the sample after adding teams | `sample_data: true` is written out; take the line out |
-| Site | `[placeholder]` | Section 5 of the guide |
-| Site | 404 at `/<name>/` | Pages source not set, or the run is still going |
-| Entry page | No "Save to GitHub" | `github: false`, or a private repository |
-| Actions | No nightly runs since spring | **Actions > Build and deploy > Enable workflow** |
-| Site | Old "next game" after a quiet week | The same |
+| **The form (recommended)** | One screen, six boxes, checked before anything changes. Name, time zone and season set in the same step, so the first league build is already right. No YAML in the first hour. The run summary says what to do next | A workflow that commits (it needs `contents: write`, and one more file in `.github/workflows/`) |
+| Edit `sport:` in `league.yml`, then a push-run prunes | The person sees the file they will edit later | Three or four separate edits (name, time zone, season folder), each a deploy; a YAML typo is the first thing they meet; the push-run would need write access on every push |
 
-### 3.4 The landing page link
+**Editing by hand still works.** A person who writes `sport: curling` in `league.yml` without the form gets a working
+curling site with every sport still in the repository. The build says once: "The other sports are still in this
+repository. Actions > Set up my league removes them (docs/setup.md, step 3)." Pruning makes the workspace small; it is
+never needed for the site to work.
 
-In `landing.yml`, "Setup guide (short version)" becomes **"Setup guide"**, pointing at
-`https://github.com/kylermurphy/scorers-table/blob/main/docs/setup.md`, with the note "From 'Use this template'
-to your first game, on github.com". The two `test_jekyll.py` assertions that name `#publish-it` follow.
+### 3.5 Running the form again
 
----
-
-## 4. Small code changes the guide needs
-
-Each change is small and keeps the "off means unchanged" golden test true for the league's own pages, unless noted.
-
-1. **Showcase by repository (2.1 B).**
-   * `build.py --showcase`.
-   * `SHOWCASE=1` read by `build_preview.sh`.
-   * One `env:` line in the workflow: `SHOWCASE: ${{ github.repository == 'kylermurphy/scorers-table' }}`.
-   * `league.yml` stops shipping `landing_page`, ships `sport_previews: false`, and gets a clearer header comment.
-   * The template's own deploy must look exactly as it does today, which the landing tests check.
-2. **`sample_data: auto`** as the default (2.2), with its line in the build output.
-3. **Sample follows the sport** (2.3): `sport:` on sample seasons, and generated samples in `.build-tmp/sample/`.
-4. **`github:` filled in by the workflow.** `build.py --github-repo owner/name@branch`, passed from
-   `GITHUB_REPOSITORY` and `github.event.repository.default_branch`. Used only when `league.yml` has no `github:`
-   line. `github: false` is new and means none.
-5. **A Pages check before "Set up Pages".** A tiny script (`scripts/pages_check.py`, using the job's token with
-   `pages: read`) asks GitHub whether Pages is on. If it is not, the run stops with one plain annotation: `GitHub
-   Pages is not switched on for this repository. Settings > Pages > Source: GitHub Actions, then Actions > Build
-   and deploy > Run workflow (docs/setup.md, step 2).` On a nightly run it stops quietly (green, with a notice), so
-   a forgotten copy does not send an email every night.
-6. **Copies skip the template's own checks.**
-   * The steps "Run the JavaScript tests", "Run tests", "Check colour contrast", "Check the CSS fallbacks", the
-     Chromium install, the sideways-scroll check and the entry-page check run only when
-     `SHOWCASE == 'true' || vars.FULL_CHECKS == 'true'` (a league that changes code sets the variable).
-   * A copy still checks its data, builds, makes the sheets, builds `/preview/`, checks links and deploys.
-   * A deploy then takes a few minutes instead of about ten. The code did not change, so a test in a copy can only
-     fail for the wrong reason (1.2).
-7. **The test suite stops reading the root's `league.yml` and `data/`** (for the template itself and for
-   `FULL_CHECKS`).
-   * Tests that check *what the template ships* get a `@pytest.mark.shipped` marker and run only when the root's
-     `league.yml` is the template's (compared by hash).
-   * Every other test builds from a temporary root, as most already do.
-   * This is the largest package: about 125 tests across 14 files.
-8. **The "Setting up" list and the run's summary page** (2.5).
-9. **README and docs.**
-   * The README gets a first line pointing at the guide, a three-line "Publish it", and "The showcase front page"
-     says how B works.
-   * `docs/data.md` covers `auto`, the generated sample and `github:` auto.
-   * `docs/entry.md` drops "needs `github:`".
-   * `CLAUDE.md` and `PLAN.md` get their stage notes.
-
-**Not recommended: a `new_season.py` helper or a "set up my league" workflow.** A season needs one folder with
-one file, which the guide shows on github.com (1.3). A script helps only people with a computer and Python, and
-they have `docs/data.md`. A workflow that commits files needs write permission and gives a new way to fail. Revisit
-if work package 7 shows people stuck there.
+* **Same sport:** rewrites name, time zone, look and paper. The season box is ignored once the season has a team (the
+  summary says so; a new season is `docs/data.md`, "Start a new season").
+* **Another sport, before the first game file:** allowed. The other sports come back from the copy's **own first
+  commit** (the one "Use this template" made, which holds every sport at the same version as the core), then the
+  prune runs again. The checkout uses `fetch-depth: 0` for this. No network fetch from the template.
+* **Another sport after the first game file:** refused, with: "This season has 3 basketball game files. A league
+  that changes sport starts a new copy from the template (docs/setup.md, 'Changing sport')." A game file of one sport
+  means nothing to another, so this is not a loss.
+* A copy never receives the template's later changes (GitHub templates do not sync). Updating a copy is not part of
+  stage 8.
 
 ---
 
-## 5. Tests
+## 4. The instructions site and the guide: one source
 
-* **`tests/test_template_copy.py` ("Use this template", simulated).**
-  * Copy the tracked files (`git ls-files`, or `git archive HEAD`) to a temporary folder with no git history.
-  * With no edits: `build.py` exits 0, the site shows the sample season, there is no landing page, the "Setting up"
-    list has its three lines, and `make_sheets.py` makes the sheets.
-  * Then make only the guide's step 3 edits (`name`, `sport`, `timezone`) for **each of the four sports**: exit 0,
-    and the sample is that sport's.
-  * Then add one team: the real season shows.
-  * Jekyll with base path `/league` plus `check_links.sh` for basketball only, to keep the time to about 30 s.
-* **Workflow.** Parse `build.yml`:
-  * the showcase expression names the template repository;
-  * every template-only step carries the `SHOWCASE || FULL_CHECKS` condition;
-  * the Pages check comes before "Set up Pages".
-* **`pages_check.py`.** Its decisions for "on", "off", "off at night" and "API error". An API error lets the run
-  continue, so "Set up Pages" reports it as today.
-* **`github:` auto.** From the flag, overridden by the line, off with `false`, and absent in demos (they stay Copy
-  and Download).
-* **`sample_data: auto`.** No teams: sample. One team: real. `true` and `false` unchanged. The message text.
-* **The guide stays true.**
-  * Every message quoted in its troubleshooting table appears in the code.
-  * Every `league.yml` key it names exists in `LEAGUE_KEYS`.
-  * Every relative link resolves.
-* **The showcase is unchanged.** The existing landing tests run with `--showcase`. The "off means unchanged" hash
-  test still passes for a league build.
-* **The template repository runs the copy test on every pull request** (it is in pytest, so this is automatic).
-  The owner's one real "Use this template" in work package 7 covers what a test cannot click.
+### 4.1 One file, two renderings
+
+**`docs/setup.md`** is the guide. It is rendered:
+
+* by GitHub, in the repository (linked from the first line of `README.md` and from `league.yml`'s header);
+* by the build, as the **instructions site**: at `/` of a copy that is not set up, at `/setup/` (unlisted, `noindex`)
+  of a copy during setup, and at `/setup/` of the showcase, linked from the landing page's "Get started".
+
+`build.py` copies the Markdown into a generated page (git-ignored, like the stub pages) and turns its relative links
+into links to the file on GitHub (`https://github.com/<repo>/blob/main/docs/data.md`), since `docs/` is not part of
+the site. The page uses the **Classic** look, the same for every sport, with the template's name and badge.
+
+### 4.2 The progress box
+
+At the top of the rendered page (not in the Markdown) the build adds a box with the five steps and a tick for each
+that is done, worked out from the repository on every build:
+
+| Step | Done when | The next-step link |
+|---|---|---|
+| 1. Make your copy | always, on the site | |
+| 2. Turn on the site | always, on the site (you are reading it) | |
+| 3. Set up my league | `league.yml` names a sport | the form: `https://github.com/<repo>/actions/workflows/setup.yml` |
+| 4. Your season | the current season's `teams.yml` lists a team, `players.yml` a player, `schedule.csv` a row | the file in GitHub's editor |
+| 5. Your first game | the season has a game file | the entry page `/enter/` |
+
+It reads, for example: "**Your site is live. Step 2 of 5 done.** Next: choose your sport. [Open the Set up my league
+form]". On the showcase the box is a plain list with no ticks and no repository links. The five step headings in
+`docs/setup.md` are the single source of the step names (the build reads them; a test checks the count).
+
+### 4.3 Where the setup person sees it, at each step
+
+* **Step 1 done** (no Pages yet): the first run's summary page (4.4); the README's first line.
+* **Step 2 done:** the instructions site at `/`.
+* **Steps 3 to 5:** the league site shows the sample season. Its sample banner gains one link, "Setting up this site?
+  See the next step", to `/setup/`. Every run's summary page shows the same five steps.
+* **All five done** (the first game is saved): `/setup/` is left out of the league's site and the banner link goes
+  with the sample. The guide stays in the repository (`docs/setup.md`) and on the showcase.
+
+### 4.4 Every step's check, in plain words
+
+| When | Where it shows | What it says |
+|---|---|---|
+| The automatic first run, Pages off | run summary and a notice; the run ends **green**, no failure email | "Step 1 of 5 done: your copy exists. Next: Settings > Pages > Source: GitHub Actions, then Actions > Build and deploy > Run workflow." |
+| A nightly run, Pages off | a notice, green | the same, once |
+| A run with Pages on, not set up | run summary, the site | "Step 2 of 5 done. Your instructions site is at <address>. Next: Actions > Set up my league." |
+| The form, a bad answer | the form run's summary, red | one line per box: "Time zone 'America/Torono' is not a time zone name. Did you mean America/Toronto? Run the form again." |
+| The form, done | its summary, then the deploy | "Step 3 of 5 done. Next: your teams [edit teams.yml]." |
+| Any league run | run summary | the five steps, "Still to decide" (with the sport README's section), and on failure the problems as a table of file, place, message |
+
+`scripts/pages_check.py` (from the earlier draft, with `pages: read`) asks GitHub whether Pages is on before "Set up
+Pages". An API error lets the run go on, so "Set up Pages" reports it as today.
+
+### 4.5 The guide's outline
+
+About 6 to 8 printed pages; the first page is a checklist a returning reader can follow alone. Each step ends with
+"You'll know it worked when...". No screenshots: every click is its exact button text in bold, with the path.
+
+0. **Before you start.** A GitHub account, about an hour, your teams, players and schedule in a spreadsheet. It costs
+   nothing. The repository will be public: anyone can read `data/`, including sheet photos. Players are "First L.",
+   and why.
+1. **Make your copy.** **Use this template > Create a new repository**, **Public**, "Include all branches" off. The
+   name becomes the address.
+2. **Turn on the site.** **Settings > Pages > Source: GitHub Actions**, then **Actions > Build and deploy > Run
+   workflow**. Open the address: this page.
+3. **Set up my league.** The form, box by box; which look suits; what gets removed and why; changing sport (3.5).
+4. **Your season.** How to edit a file on github.com. `teams.yml` and `players.yml` by copying the example line;
+   `schedule.csv` from a spreadsheet (**File > Download > CSV**, then **Add file > Upload files**). The sample gives
+   way the moment `teams.yml` has a team.
+5. **Your first game.** The entry page (unlisted: bookmark it); adding the volunteer (**Settings > Collaborators > Add
+   people**, write access); then `docs/entry.md`.
+
+Then, as reference sections: printing score sheets; rules the league decides (`[placeholder]`, "Still to decide");
+the rest of `league.yml` (colour, logo, contact...), linking to `docs/data.md`; your own address (**Settings > Pages >
+Custom domain**, no `CNAME` file); things you can turn off; every new season; nightly runs that stop after 60 quiet
+days; **when something goes wrong** (the earlier draft's table, each message quoted exactly); changing sport; what
+else is in the repository; licence notes (MIT, keep `LICENSE`; fonts under the OFL, licences in
+`assets/fonts/licenses/`; the data is the league's own; the footer credit stays).
 
 ---
 
-## 6. Work packages
+## 5. Code changes
+
+1. **Three states** (section 2): `build.py --showcase`, the `sport:`-absent state, `_config.mode.yml`; the workflow
+   passes `--showcase` and `SHOWCASE=1` (for `build_preview.sh`) by repository name. `league.yml` ships with
+   `name`, `sport` and `timezone` commented ("filled in by Actions > Set up my league"), no `landing_page`, no
+   `sport_previews`.
+2. **The instructions site** (4.1, 4.2): the generated page from `docs/setup.md`, the link rewriting, the progress
+   box, the `/setup/` page during setup, the sample banner's link, the showcase's `/setup/` and its `landing.yml` link
+   (replacing "Setup guide (short version)" and the `copy_note`).
+3. **`sample_data: auto`** as the default, and the build making the chosen sport's sample in `.build-tmp/sample/`
+   when the committed one is another sport's (the hand-edit path, 3.4; `preview_root.py` already does this). The build
+   says which season it shows and why.
+4. **The setup form and script** (section 3): `setup.yml`, `scripts/setup/setup_league.py`, `manifest.yml`, the
+   league `README.md` and `CLAUDE.md`, the doc markers; `build.yml` gains `workflow_call` with `ref`.
+5. **The workflow in every state.** The template's own checks (JavaScript tests, pytest, contrast, CSS fallbacks,
+   Chromium, sideways scroll, entry-page check) run only in the template repository or a fork
+   (`github.event.repository.fork`). A copy installs `requirements.txt` only. Each step that needs a pruned file is
+   skipped when the file is missing, so the same file works before and after setup. The Pages check (4.4).
+6. **`github:` filled in by the workflow** from `GITHUB_REPOSITORY` and the default branch when `league.yml` has no
+   `github:` line; `github: false` turns it off.
+7. **The run summary** (`$GITHUB_STEP_SUMMARY`): the address, the state, the five steps, "Still to decide", problems
+   as a table.
+8. **The template's tests stop reading the root's `league.yml` and `data/`** (shipped-value tests get a `shipped`
+   marker, the rest build from temporary roots), since the root is now in the "not set up" state.
+9. **Docs:** `docs/setup.md`; the README's first line and a three-line "Publish it"; `docs/data.md` (`auto`, the
+   generated sample, `github:` auto, the markers); `docs/entry.md`; `CLAUDE.md` and `PLAN.md`.
+
+---
+
+## 6. Tests
+
+* **`tests/test_template_copy.py`: "Use this template", simulated.** `git archive HEAD` into a temporary folder, then
+  `git init` and one commit (the copy's own first commit, which 3.5 restores from).
+  * **No edits:** `build.py` exits 0 in the "not set up" state; Jekyll builds; `/` is the instructions site with
+    "Step 2 of 5"; no league pages, no sheets, no `/preview/`; `check_links.sh` passes.
+  * **The prune, for each of the four sports:** run `setup_league.py` with that sport, a name, a time zone, a season
+    `2027`, paper `a4`. Then: only that sport's folder; no `tests/`, `landing/`, stub, design-system page or other
+    sports' doc sections; `league.yml` has the answers and its comments; `data/2027/` exists; the sample is that
+    sport's. **`build.py`, `make_sheets.py`, Jekyll, `build_preview.sh` and `check_links.sh` all pass**, the site
+    shows the sample with "Step 3 of 5". (Four Jekyll builds: about 2 minutes, run in parallel under xdist.)
+  * **Then one team:** the real season shows; step 4 is half done (no players yet).
+  * **Then a game file:** step 5 done, `/setup/` gone.
+  * **Again with another sport:** before a game file it switches and builds; after one it refuses with the quoted
+    message.
+  * **Bad answers:** a wrong time zone, an empty name and a season with a slash each stop the script before any file
+    changes (the tree's hash is unchanged).
+* **`manifest.yml` is complete:** every tracked file is classified; no `keep` file imports a removed one (an import
+  scan of the kept Python).
+* **The workflows:** `setup.yml`'s inputs match the script's options and the sport list matches the `demo` sports;
+  `build.yml` has `workflow_call` with `ref`; every template-only step carries the template-or-fork condition; the
+  Pages check comes before "Set up Pages"; no pruned path is used by an unconditional step.
+* **`pages_check.py`:** on, off (push), off (nightly), API error.
+* **`sample_data: auto`, `github:` auto and the progress box:** each state of each step.
+* **The guide stays true:** every quoted message is in the code; every `league.yml` key it names is in `LEAGUE_KEYS`;
+  every link resolves on GitHub (relative) and on the site (rewritten); the step headings are five.
+* **The showcase is unchanged:** the landing tests run with `--showcase`; the off-site hash holds for a league build.
+
+---
+
+## 7. Work packages
 
 | # | What | Model | Needs |
 |---|---|---|---|
-| 1 | Showcase by repository (4.1) and copies' defaults (2.4) | Sonnet | Decision 1 |
-| 2 | `sample_data: auto` and the sample following the sport (4.2, 4.3) | Sonnet | Decisions 2, 3 |
-| 3 | Copies' workflow: the Pages check, gated template checks, `github:` auto, "Setting up" and the summary page (4.4 to 4.6, 4.8) | Sonnet | 1 |
-| 4 | The test suite off the root's data (4.7), and `test_template_copy.py` | Sonnet | 1, 2 |
-| 5 | `docs/setup.md`, the README, `landing.yml`, `docs/data.md`, `docs/entry.md` (4.9) | Sonnet writes | 1 to 3 |
-| 6 | Review of the guide against the code and for plain words | Opus | 5 |
-| 7 | **Walk-through.** A fresh agent gets only `docs/setup.md` and a template copy in a scratch folder, plays the setup person (a curling club), and reports every place it had to guess. The GitHub-only steps it cannot click it lists as "to check by hand". Then **the owner** does one real "Use this template" into a throwaway public repository, follows the guide's steps 1 to 4 and 6, and notes anything that differed. The 1.1 "not tried" items are confirmed there | fresh agent, then the owner | 5, 6 |
-| 8 | Mark `kylermurphy/scorers-table` as a template (Settings > General), once 7 passes | the owner | 7 |
+| 1 | Three states, `--showcase`, `_config.mode.yml`, the shipped `league.yml`; the tests off the root's data (5.1, 5.8) | Sonnet | decision 1 |
+| 2 | `sample_data: auto` and the sample following the sport (5.3) | Sonnet | |
+| 3 | The setup form and script, the manifest, the doc markers, the league README and CLAUDE.md (5.4) | Sonnet; Opus reviews the manifest | 1, decisions 1 to 3 |
+| 4 | The workflow in every state, the Pages check, `github:` auto, the run summary (5.5 to 5.7) | Sonnet | 1, 3 |
+| 5 | `docs/setup.md`, the instructions site and its progress box, `/setup/` on the showcase (5.2, 5.9) | Sonnet writes | 1 to 4, decision 4 |
+| 6 | `test_template_copy.py` and the other tests of section 6 | Sonnet | 3 to 5 |
+| 7 | Review of the guide against the code and for plain words | Opus | 5, 6 |
+| 8 | **Walk-through by a fresh agent.** It gets only the instructions site (built from a simulated copy, served on a computer) and the copy's folder, plays a curling club's setup person, and follows the site alone: where the site says to click on GitHub, it runs what that click runs (the form's script with the answers it would type; a file edit) and lists the click as "to check by hand". It reports every place it had to guess | fresh agent | 7 |
+| 9 | **The owner's real copy:** "Use this template" into a throwaway public repository, steps 1 to 5 on github.com, noting anything that differed. Confirms the 1.1 and 1.5 "not tried" items | the owner | 8 |
+| 10 | Mark `kylermurphy/scorers-table` as a template (Settings > General) | the owner | 9 |
 
-Packages 1 to 4 can be one branch in that order. Package 5 starts once 1 to 3 are merged, so the guide describes
+Packages 1 to 4 can be one branch in that order; 5 and 6 a second, once the first is merged, so the guide describes
 what exists.
 
 ---
 
-## 7. Open decisions for the owner
+## 8. Open decisions
 
 Each is **recommended, awaiting owner confirmation**.
 
-1. **How the landing page stays off in copies.** Recommended: **B**, the template's workflow turns the showcase on
-   by the repository's name; copies ship without `landing_page`. (A: keep the manual step 1. C: a repository
-   variable.) See 2.1.
-2. **Sample season behaviour.** Recommended:
-   * **`sample_data: auto` as the default:** the sample until the current season lists a team;
-   * the sample made up for the league's sport on every build when the committed one is another sport's.
-
-   See 2.2 and 2.3.
-3. **A season helper script.** Recommended: **none**. The guide does it on github.com; revisit after the
-   walk-through.
-4. **Guide format and screenshots.** Recommended: **one Markdown file, `docs/setup.md`, about 10 to 12 pages, no
-   screenshots at first**, every click written as its exact button text. A page on the showcase site is not needed.
-5. **When to mark the repository as a template.** Recommended: **after work package 7 passes**, not now. Today a
-   copy cannot deploy (1.2), and the button would invite leagues into that.
-6. **Licence notes for leagues.** Recommended: the guide says, in three sentences:
-   * the code is MIT, so keep `LICENSE`;
-   * the fonts are under the OFL, with their licences in `assets/fonts/licenses/`;
-   * the league's data is the league's own.
-
-   The "Made with scorers-table" footer credit stays, with no setting to remove it. MIT does not require it, and a
-   league that wants it gone can edit one line, which the guide does not mention. No change to the licence itself.
-7. **Demo previews in a copy.** Recommended: **off** (`sport_previews: false` shipped). The template's own site
-   still has them through decision 1. `/preview/` stays on.
-8. **Smaller ones, also recommended:**
-   * ship `name: "[League name]"`;
-   * fill in `github:` from the workflow;
-   * copies skip the template's own tests unless the `FULL_CHECKS` variable is set;
-   * a nightly run with Pages off stops green with a notice, not red.
+1. **How the sport is chosen.** Recommended: **the "Set up my league" form** (Actions > Run workflow, six boxes), which
+   prunes, writes `league.yml`, commits and deploys in one run. Editing `sport:` by hand still works but keeps every
+   sport. See 3.4.
+2. **What a copy keeps.** Recommended: **the chosen sport, the core, all six looks, the league's three guides**
+   (setup, data, entry, cut to its sport), `LICENSE`, and short league versions of `README.md` and `CLAUDE.md`. **Not:**
+   the other sports, the stub, `tests/`, the landing page, the design-system page, the template's tools and specs, the
+   Masters converter. See 3.2.
+3. **Switching sport later.** Recommended: **re-run the form, allowed until the season's first game file** (restored
+   from the copy's own first commit); after that, a new copy. Updating a copy from the template is not supported in
+   stage 8. See 3.5.
+4. **What the instructions site shows once setup is done.** Recommended: during steps 3 to 5 it moves to **`/setup/`
+   (unlisted, `noindex`) with the progress box**, linked from the sample banner; once the first game is saved it is
+   **left out of the league's site**. The guide stays in `docs/setup.md` and on the showcase at `/setup/`. See 4.3.
+5. **Smaller ones, also recommended:**
+   * the showcase is found by the repository's name in the workflow (2);
+   * the instructions site uses the Classic look for every sport;
+   * the first automatic run with Pages off ends green with a notice, not red;
+   * the season name is a box on the form (renaming a folder on github.com means moving each file);
+   * the template's checks run in the template and in forks, never in a copy.
 
 ---
 
 ## Risks
 
-* **Untested GitHub steps.** The first-commit run, the Pages error text, and the environment rule on a template
-  copy come from documentation, not a real copy. Work package 7's real copy is the only proof. Until then the
-  guide's step 2 and its troubleshooting table may quote the wrong words.
-* **Skipping tests in copies hides a real bug.** A league that edits code without `FULL_CHECKS` could break its
-  site with no test failing. The build, the data checks and the link check still run, and the guide says to set
-  the variable before changing anything outside `league.yml` and `data/`.
-* **The repository name in the workflow.** If the template is renamed or moved to an organisation, the showcase
-  turns into a league site. A test pins the expression to the name in `landing.yml`'s "The code on GitHub" link,
-  so the two change together.
-* **Public by necessity.** Free Pages needs a public repository. A league that commits sheet photos publishes
-  them, whatever `photos:` says. The guide says it at step 0 and step 6. Turning that into a build warning is
-  worth considering ("photos in `data/` of a public repository can be read by anyone").
-* **`auto` surprises.** A league adding teams one evening sees its empty real season replace the sample at once.
-  The build line and the guide say so, and `sample_data: true` holds the sample.
-* **The guide goes stale.** GitHub renames buttons. With no screenshots, a fix is a word change. The "guide stays
-  true" tests cover our side, not GitHub's.
-* **Test refactor size (package 4).** About 125 tests change. Keep the golden outputs byte-identical, and review
-  that the marker did not quietly turn tests off on the template itself.
+* **Untested GitHub steps.** The first-commit run, Pages switched off, the token's limits (1.5), `workflow_call` with
+  a new commit, and the form itself come from GitHub's documentation. Work package 9 is the only proof; until then the
+  guide may quote wrong words.
+* **A pruned copy breaks in a way only a missing file shows.** The manifest test and the four-sport prune-and-build
+  test cover it; any new file in the template must be classified before it merges.
+* **No tests in a copy.** A league that edits code has nothing to catch a mistake beyond the data checks, the build and
+  the link check. The league `README.md` says: change code in the template, not in a copy.
+* **The workflow files are shared by all three states.** They cannot be pruned (1.5), so they carry template-only
+  steps forever; each must be skipped cleanly when its files are gone. The workflow test checks every step's
+  condition.
+* **Switching sport depends on the copy's first commit.** A league that rewrites its history loses it; the form then
+  says to start a new copy.
+* **The repository name in the workflow.** Renaming or moving the template turns the showcase into the instructions
+  site. A test pins the name to `landing.yml`'s "The code on GitHub" link so the two change together.
+* **Public by necessity.** Free Pages needs a public repository; sheet photos committed to `data/` can be read by
+  anyone, whatever `photos:` says. The guide says so at step 0 and step 5.
+* **`auto` surprises.** The first team makes the empty real season replace the sample at once. The build line and the
+  guide say so; `sample_data: true` holds the sample.
+* **The guide goes stale.** GitHub renames buttons. With no screenshots a fix is a word change; the "guide stays true"
+  tests cover our side only.
