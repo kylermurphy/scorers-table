@@ -1,9 +1,10 @@
 {%- comment -%}
   shell/setup-progress.html: the box at the top of the setup guide (docs/stage-8-spec.md, section 4.2). Reads
   setup.json's `progress` (scripts/core/progress.py): headline, next {text, links [{label, url, external}]}, steps
-  [{n, name, done}] and showcase (a plain list: no ticks, no next step).
+  [{n, name, done}] and showcase (a plain list: no ticks, no next step). `progress=` draws another one (the parity
+  test's fixtures, scripts/design_system/contract.py `setup_json`; the specimen is specimens_shell.py `setup-progress`).
 {%- endcomment -%}
-{%- assign _sp = site.data.computed.setup.progress -%}
+{%- assign _sp = include.progress | default: site.data.computed.setup.progress -%}
 <section class="st-card st-progress" aria-label="Setup steps">
 {%- if _sp.showcase %}
 <h2 class="st-progress__head">Five steps</h2>

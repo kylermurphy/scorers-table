@@ -961,6 +961,18 @@ def build_pairs() -> list:
         _pair("muted", "surface", "text", "muted/sport-card", plain="a sport card's one-line description",
               why="parts-shell.css .st-sport-card__blurb (muted on the card's surface)"),
     ]
+    # the setup guide (parts-guide.css, stage 8): the progress box on its card and the guide's own Markdown (code
+    # blocks and tables on a surface fill). The badges and the button are base.css parts, measured with them.
+    P += [
+        _pair("text", "surface", "text", "text/guide-progress", plain="the progress box's headline, next step and steps",
+              why="parts-guide.css .st-progress (text on the card's surface)"),
+        _pair("muted", "surface", "text", "muted/guide-note", plain="the note under the progress box's button",
+              why="parts-guide.css .st-progress .st-note (muted on the card's surface)"),
+        _pair("text", "surface", "text", "text/guide-code", plain="a message or example in the guide, a table cell",
+              why="parts-guide.css .st-guide pre, .st-guide th, td (text on a surface fill)"),
+        _pair("line", "surface", "decor", "line/guide-steps", why=_HAIR + " (the rules between the steps)"),
+        _pair("rule", "bg", "decor", "rule/guide-heading", why=_HAIR + " (the rule above each guide heading)"),
+    ]
     # the entry page (parts-entry.css, stage 7): boxes, circles and tally boxes, the side switch, problems, flags.
     # Errors and warnings also carry an icon and a word, never colour alone; these pairs make each mark visible.
     P += [

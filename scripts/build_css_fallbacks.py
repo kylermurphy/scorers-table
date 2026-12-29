@@ -62,7 +62,8 @@ SUPPORTS_COND = "not (color: color-mix(in oklab, red, red))"
 INPUTS = {"--st-league-color", "--st-league-color-dark", "--st-layout-accent", "--st-layout-accent-dark"}
 
 # CSS files whose color-mix() calls are audited (the layouts are covered by the generated roles).
-AUDITED_FILES = ("tokens.css", "base.css", "parts-shell.css", "parts-scores.css", "parts-data.css", "parts-entry.css")
+AUDITED_FILES = ("tokens.css", "base.css", "parts-shell.css", "parts-scores.css", "parts-data.css", "parts-entry.css",
+                 "parts-guide.css")
 
 
 # =============================================================================
