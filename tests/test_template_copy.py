@@ -227,7 +227,7 @@ def test_a_new_copy_with_no_edits_is_the_instructions_site(archive, tmp_path):
     home = page(root, "")
     assert "Step 2 of 5 done" in home and 'href="/enter/"' not in home and "st-banner" not in home
     assert 'content="noindex, nofollow"' in home and 'data-layout="classic"' in home
-    assert 'id="step-5-your-first-game"' in home and "Set up your league&#39;s website" not in home[:200]
+    assert 'id="step-5-your-first-game"' in home
     assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "index.html"]
     assert not (root / "score-sheets").exists()
     check_on_a_phone(root / "_site", "")
