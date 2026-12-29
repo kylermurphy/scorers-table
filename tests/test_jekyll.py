@@ -1100,7 +1100,11 @@ def _landing_chain(tmp: Path, jekyll: list[str], *, league_text=None, source: Pa
         else:
             shutil.copy(src, root / name)
     text = template_root.league_text()
-    (root / "league.yml").write_text(league_text(text) if league_text else text, encoding="utf-8")
+    text = league_text(text) if league_text else text
+    (root / "league.yml").write_text(text, encoding="utf-8")
+    if "landing_page: true" in text and (source / "docs" / "setup.md").is_file():    # the showcase's /setup/
+        (root / "docs").mkdir(exist_ok=True)
+        shutil.copy(source / "docs" / "setup.md", root / "docs" / "setup.md")
     (root / "_config.ci.yml").write_text('url: ""\n')
     env = _bundler_env({k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"})
     env.update(BASE_PATH=BASE, SITE_ORIGIN="", JEKYLL_ENV="production")
@@ -1144,7 +1148,7 @@ def _file_of(site: Path, href: str) -> Path:
 def test_with_the_switch_on_the_root_is_the_landing_page_beside_404_and_the_demos(landed):
     root, result, main_output = landed
     assert result.returncode == 0, result.stdout + result.stderr
-    assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "slopitch"]
+    assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "basketball", "curling", "hockey", "index.html", "setup", "slopitch"]
     assert "skipping /preview/" in result.stdout and "Sport preview copy: _site/curling/" in result.stdout
     assert "Sport preview copy: _site/hockey/" in result.stdout
     assert "Conflict" not in main_output + result.stdout + result.stderr
@@ -1153,7 +1157,7 @@ def test_with_the_switch_on_the_root_is_the_landing_page_beside_404_and_the_demo
     assert "A website for your league, from its score sheets" in html
     assert 'id="sports"' in html and 'id="get-started"' in html
     assert page.html_attrs["data-layout"] == "basketball"                     # the landing page is the Basketball look
-    assert "Copying this template? Set landing_page: false in league.yml" in html
+    assert (root / "_site" / "setup" / "index.html").is_file()                     # the setup guide
     assert page.robots() == ["noindex, nofollow"]
     assert (root / "_config.mode.yml").read_text(encoding="utf-8").startswith("# Written by scripts/build.py")
 

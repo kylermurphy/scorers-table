@@ -100,11 +100,13 @@ def page(root: Path, path: str) -> str:
 
 # The text of a page against what is painted behind it (WCAG AA), and how far the page scrolls sideways.
 MEASURE = """() => {
-  const rgb = s => s.match(/[\\d.]+/g).map(Number);
+  const ctx = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  const rgb = s => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = s; ctx.fillRect(0, 0, 1, 1);   // any CSS colour
+    return [...ctx.getImageData(0, 0, 1, 1).data]; };
   const lum = c => c.slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const behind = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor);
-    if (c.length < 4 || c[3] > 0) return c; } return [255, 255, 255]; };
+    if (c[3] > 0) return c; } return [255, 255, 255]; };
   const low = [];
   for (const e of document.querySelectorAll('.st-main *')) {
     if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
