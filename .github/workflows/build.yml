@@ -213,8 +213,14 @@ jobs:
           flags=(--annotations --site-url "$SITE_ORIGIN$BASE_PATH")
           if [ -n "$SHOWCASE" ]; then flags+=(--showcase); fi
           if [ -n "$GITHUB_SITE_REPO" ]; then flags+=(--github-repo "$GITHUB_SITE_REPO" --github-branch "$SITE_BRANCH"); fi
-          if [ "$PAGES_ON" != "false" ]; then flags+=(--summary "$GITHUB_STEP_SUMMARY"); fi
-          python scripts/build.py "${flags[@]}"
+          # The run's summary page: the next step of setting up, or a table of the problems. While Pages is off,
+          # pages_check.py has already said the next step, so only a failed build adds to it.
+          summary="$GITHUB_STEP_SUMMARY"
+          if [ "$PAGES_ON" = "false" ]; then summary="$RUNNER_TEMP/summary.md"; fi
+          if ! python scripts/build.py "${flags[@]}" --summary "$summary"; then
+            if [ "$PAGES_ON" = "false" ]; then cat "$summary" >> "$GITHUB_STEP_SUMMARY"; fi
+            exit 1
+          fi
 
       # 5b. The printable score sheets (score-sheets/: a PDF for each game day from today on, and a blank one), drawn
       #     from what step 5 wrote. On every run, nightly ones too, as "from today on" moves. Before Jekyll, which

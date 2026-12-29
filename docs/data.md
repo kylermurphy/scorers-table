@@ -111,6 +111,10 @@ timezone: America/Toronto
 <!-- /sport -->
 
 The look follows the sport unless you set `layout:`.
+
+**`github:`** (the entry page's save link) needs no setting: the deploy fills it in with this repository and its
+default branch. Write `github: false` to turn the link off, or `github: {repo: "owner/name", branch: main}` to point
+it somewhere else. A build on your own computer has no link unless the line is there.
 <!-- template -->
 Everything on this page works the same; only the boxes on the score sheet and the settings under `rules:` change.
 Changing sport in a league that already has games means rewriting its game files, so choose once. To see what a sport

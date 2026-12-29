@@ -165,7 +165,7 @@ whatever is written on the sheet.
 Press **Save**, then **Save as a draft** or **Save as final**. The panel shows the file's path, numbered steps and the
 file itself.
 
-**A new file** (this needs `github:` in `league.yml`):
+**A new file** (this needs `github:`, which the deploy fills in for you; see [`data.md`](data.md)):
 
 1. Press **Save to GitHub**. GitHub opens a new file with the name and contents filled in. Sign in if asked.
 2. Press **Commit changes**, keeping "Commit directly to the main branch".

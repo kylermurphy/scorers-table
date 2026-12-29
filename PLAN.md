@@ -14,7 +14,8 @@ pull request, never a merge.
 Status: stages 0-5 done and merged (all four sports: basketball, curling, hockey, slo-pitch), and so is the landing
 page (plan: `docs/landing-page-plan.md`; see "Landing page" below). Stage 6, the six layouts as a setting, is done.
 **Stage 7, the entry page, is done and in review. The printable score sheets drawn from the same `sheet.yml` are built
-and in review. Next: stage 8.**
+and in review. Stage 8 is under way (`docs/stage-8-spec.md`): packages 1 to 4 (the three states, `sample_data: auto`,
+"Set up my league" and the workflow) are built; next is package 5, the guide and the instructions site.**
 
 ## Stage 0: brief and plan (done in the Masters website session)
 - `BRIEF.md` (what it is, the core, the sports and their club rules, layouts,
