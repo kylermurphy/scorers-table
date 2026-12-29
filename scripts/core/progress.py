@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from scripts.core import guide, mode
 from scripts.core.problems import read_yaml
 
-STEPS = ("Make your copy", "Turn on the site", "Set up my league", "Your season", "Your first game")
+_GUIDE = Path(__file__).resolve().parents[2] / guide.FILE
+# The guide's own step headings are the names (tests/test_guide.py holds it to five).
+STEPS = (guide.step_names(_GUIDE.read_text(encoding="utf-8")) if _GUIDE.is_file() else
+         ("Make your copy", "Turn on the site", "Set up my league", "Your season", "Your first game"))
 
 
 def _current_id(data_dir: Path) -> str | None:
@@ -33,10 +37,46 @@ def season_missing(data_dir: Path) -> list[str]:
 
 
 def done(data_dir: Path, set_up: bool) -> list[bool]:
-    """Which of the five steps are done. Steps 1 and 2 are, on any site that is being built."""
-    season = _current_id(data_dir)
-    game = bool(season) and any((data_dir / season / "games").glob("*.yml"))
-    return [True, True, set_up, set_up and not season_missing(data_dir), set_up and game]
+    """Which of the five steps are done. Steps 1 and 2 are, on any site that is being built. Once a league has a game
+    file, in any season of its own, all five are: a new season does not start the setup again."""
+    if set_up and mode.game_files(data_dir):
+        return [True] * 5
+    return [True, True, set_up, set_up and not season_missing(data_dir), False]
+
+
+def box(data_dir: Path, set_up: bool, repo: str, branch: str, *, entry_page: bool = True,
+        showcase: bool = False) -> dict:
+    """The progress box at the top of the setup guide (setup.json `progress`)."""
+    if showcase:
+        return {"showcase": True, "steps": [{"n": n, "name": name, "done": False}
+                                            for n, name in enumerate(STEPS, 1)]}
+    steps = done(data_dir, set_up)
+    number = steps.index(False) if False in steps else len(steps)
+    github = f"https://github.com/{repo}" if repo else ""
+    links, note = [], ""
+    if number == 2:
+        text = "Next: choose your sport and name your league."
+        if github:
+            links = [{"label": "Open the Set up my league form", "url": f"{github}/actions/workflows/setup.yml",
+                      "external": True}]
+        note = "In your repository on GitHub: Actions > Set up my league > Run workflow."
+    elif number == 3:
+        season = _current_id(data_dir)
+        missing = season_missing(data_dir)
+        text = f"Next: your season. Still empty in data/{season}/: {', '.join(missing)}."
+        if github:
+            links = [{"label": f"Edit {name}", "url": f"{github}/edit/{branch}/data/{season}/{name}",
+                      "external": True} for name in missing]
+    elif number == 4:
+        text = "Next: your first game."
+        if entry_page:
+            links = [{"label": "Open the entry page", "url": "/enter/", "external": False}]
+        note = "Step 5 of the guide says how."
+    else:
+        text = "All five steps done."
+    return {"showcase": False, "headline": f"Your site is live. Step {number} of 5 done.",
+            "next": {"text": text, "links": links, "note": note},
+            "steps": [{"n": n, "name": name, "done": ok} for n, (name, ok) in enumerate(zip(STEPS, steps), 1)]}
 
 
 def next_step(data_dir: Path, set_up: bool, repo: str, branch: str, site_url: str) -> str:
@@ -66,6 +106,8 @@ def summary(data_dir: Path, set_up: bool, *, repo: str = "", branch: str = "main
     if site_url:
         lines += [f"Address: {site_url}", ""]
     lines += [f"**{next_step(data_dir, set_up, repo, branch, site_url)}**", ""]
+    if site_url and set_up and False in done(data_dir, set_up):
+        lines += [f"Your progress, and the guide: {site_url.rstrip('/')}/setup/", ""]
     lines += [f"{n}. {'✅' if ok else '⬜'} {name}" for n, (name, ok) in
               enumerate(zip(STEPS, done(data_dir, set_up)), 1)]
     if placeholders:

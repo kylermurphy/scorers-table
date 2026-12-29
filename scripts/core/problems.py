@@ -408,7 +408,10 @@ def read_yaml_text(text: str, file: str = "") -> tuple[Any, list[Problem]]:
         reason = getattr(exc, "problem", None) or "invalid YAML"
         if isinstance(exc, _DuplicateKey):
             return None, [Problem("error", "", f"Line {mark.line + 1}: {reason}. Keep one of them.", file)]
-        return None, [Problem("error", "", f"This file is not valid YAML{where}: {reason}. {_yaml_hint(reason)}", file)]
+        hint = _yaml_hint(reason)
+        if re.search(r"(?m)^\[\]", text) and re.search(r"(?m)^\s*- ", text):      # a list added under the empty one
+            hint = "Delete the line '[]': your list replaces it."
+        return None, [Problem("error", "", f"This file is not valid YAML{where}: {reason}. {hint}", file)]
 
 
 # What usually causes PyYAML's messages, in words a volunteer can act on.

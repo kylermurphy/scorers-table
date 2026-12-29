@@ -20,7 +20,6 @@ keep:
   - teams/
   - archive/
   - rules/
-  - instructions/
   - _includes/
   - _layouts/
   - _plugins/

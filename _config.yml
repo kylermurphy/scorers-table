@@ -29,11 +29,10 @@ exclude:
   - PLAN.md
   - CLAUDE.md
   - LICENSE
-  # The landing page (the template's own front page) and the instructions page (a copy that is not set up yet) are
-  # built only by the overlay scripts/build.py writes as _config.mode.yml; every other build leaves them out.
+  # The landing page (the template's own front page) is built only by the overlay scripts/build.py writes as
+  # _config.mode.yml; every other build leaves it out.
   - landing/
   - landing.yml
-  - instructions/
 
 # Written by scripts/build.py: the calendar files, and the score sheet photos when `photos: true`; by
 # scripts/make_sheets.py: the printable score sheets (score-sheets/).

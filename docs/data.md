@@ -64,7 +64,9 @@ A few rules hold for all of them:
 
 The league's settings. Every setting is explained in the file itself, in plain words. You must set three:
 `name`, `sport` and `timezone` (Actions > Set up my league fills them in). Everything else has a default. Until
-`sport` is set, the site is the instructions page.
+`sport` is set, the site is the setup guide ([`setup.md`](setup.md)). While you set up, the same guide is at
+`/setup/` (not linked from the menu, never on search engines), with a box showing which of its five steps are done;
+the **Sample data** banner links to it. It is left out of the site once your first game file is saved.
 
 <!-- sport: basketball -->
 ```yaml
@@ -759,8 +761,8 @@ Three settings in `league.yml` decide what a deploy publishes besides the league
 | Setting | Builds | Default when the line is left out | Shipped |
 |---|---|---|---|
 | `preview` | `/preview/`: **your** league's site with made-up games (only while the real data is showing, `sample_data: false`) | `true` | (not written; the default) |
-| `sport_previews` | `/<sport>/`: the template's own made-up league for each sport, in the sport's look (`/basketball/`, `/curling/`) | `false` | `true` |
-| `landing_page` | what is at `/`: the scorers-table **landing page** (a showcase of the sports that links the `/<sport>/` demos) instead of your league's own site | `false` | `true` |
+| `sport_previews` | `/<sport>/`: the template's own made-up league for each sport, in the sport's look (`/basketball/`, `/curling/`) | `false` | (not written; the showcase turns it on) |
+| `landing_page` | what is at `/`: the scorers-table **landing page** (a showcase of the sports that links the `/<sport>/` demos) instead of your league's own site | `false` | (not written; the showcase turns it on) |
 
 **How they combine.**
 
@@ -795,7 +797,7 @@ same file holds one line, `landing_page: false`, and changes nothing.
   edited by hand). The sample seasons are frozen at their own "today", so the cards change only when a sample does.
 * **The loud part.** While `landing_page` is true, every plain `python scripts/build.py` prints "The front page is
   the scorers-table landing page. For your league's own site, set landing_page: false in league.yml." and a line
-  showing the command to look at it; the landing page's "Get started" section says it too.
+  showing the command to look at it.
 
 ### `landing.yml`: the words of the landing page
 
@@ -808,9 +810,9 @@ description is not here: it is `blurb:` in `sports/<id>/sport.yml` ([`docs/sport
 | `eyebrow`, `title`, `intro` | yes | The top of the page: the small line above the title, the title (the page's one `h1`) and the intro. |
 | `nav` | yes | The menu: `{label, url, key}` each. The shipped two (Sports, Get started) jump down the page. |
 | `demo_label` | no | The text of each card's button; `{name}` becomes the sport's name. Default: `Open the {name} demo`. |
-| `links` | yes | Under "Get started" (the footer repeats them): `{label, url, note}`. A `url` starts with `https://` or is a path of this site, like `/basketball/`. The setup guide is the README's [Publish it](../README.md#publish-it) section until the written guide (stage 8) exists; swapping it is one line here. |
+| `links` | yes | Under "Get started" (the footer repeats them): `{label, url, note}`. A `url` starts with `https://` or is a path of this site, like `/basketball/`. The setup guide is `/setup/`, built from [`setup.md`](setup.md). |
 | `features_title`, `features` | `features` yes | The "What every league gets" list. |
-| `copy_note` | no | The sentence about `landing_page: false` under "Get started". |
+| `copy_note` | no | A sentence under "Get started" (the shipped file has none). |
 | `coming_soon` | yes (may be `[]`) | Sports planned but not built: `{id, name, blurb}` each, shown as a card with a "Coming soon" tag and no link. The shipped list is empty (`coming_soon: []`): all four sports are live. A `blurb` is at most 100 characters. When a listed sport gets a demo, its real card appears by itself and the build warns `landing.yml: coming_soon.0: 'slopitch' has a demo now, so it gets a real card. Take it off coming_soon.` |
 
 Problems name the line, like every other file: `landing.yml: links.1.url: 'githb.com/x' must start with

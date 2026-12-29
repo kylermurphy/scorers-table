@@ -1,0 +1,34 @@
+{%- comment -%}
+  shell/setup-progress.html: the box at the top of the setup guide (docs/stage-8-spec.md, section 4.2). Reads
+  setup.json's `progress` (scripts/core/progress.py): headline, next {text, links [{label, url, external}]}, steps
+  [{n, name, done}] and showcase (a plain list: no ticks, no next step).
+{%- endcomment -%}
+{%- assign _sp = site.data.computed.setup.progress -%}
+<section class="st-card st-progress" aria-label="Setup steps">
+{%- if _sp.showcase %}
+<h2 class="st-progress__head">Five steps</h2>
+<ol class="st-progress__steps">
+{%- for _sp_s in _sp.steps %}
+<li class="st-progress__step"><span class="st-progress__name">{{ _sp_s.n }}. {{ _sp_s.name | escape }}</span></li>
+{%- endfor %}
+</ol>
+{%- else %}
+<h2 class="st-progress__head">{{ _sp.headline | escape }}</h2>
+<p class="st-progress__next">{{ _sp.next.text | escape }}</p>
+{%- if _sp.next.links.size > 0 %}
+<p class="st-progress__actions">
+{%- for _sp_l in _sp.next.links %}
+<a class="st-button" href="{% if _sp_l.external %}{{ _sp_l.url | escape }}{% else %}{{ _sp_l.url | relative_url }}{% endif %}">{{ _sp_l.label | escape }}</a>
+{%- endfor %}
+</p>
+{%- endif %}
+{%- if _sp.next.note.size > 0 %}
+<p class="st-note">{{ _sp.next.note | escape }}</p>
+{%- endif %}
+<ol class="st-progress__steps">
+{%- for _sp_s in _sp.steps %}
+<li class="st-progress__step"><span class="st-progress__name">{{ _sp_s.n }}. {{ _sp_s.name | escape }}</span>{% if _sp_s.done %} <span class="st-badge st-badge--win">Done</span>{% else %} <span class="st-badge st-badge--outline">To do</span>{% endif %}</li>
+{%- endfor %}
+</ol>
+{%- endif %}
+</section>

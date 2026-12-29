@@ -79,10 +79,10 @@ box. After a change: `python scripts/render_sheets.py [sport] --out <folder>` an
 `print.json` (`UPDATE_GOLDEN=1 pytest tests/test_golden.py`), `python -m pytest tests/test_sheets_*.py`. How-to lines
 may state the sport's typical default; only `{option}` values print `[placeholder]`.
 
-## The three states and "Set up my league" (stage 8, packages 1 to 4 built)
+## The three states and "Set up my league" (stage 8, packages 1 to 6 built)
 Read `docs/stage-8-spec.md`. One code base, three states (`scripts/core/mode.py`): the **showcase** (`build.py
 --showcase` / `SHOWCASE=1`, only this repository, by name), a copy **not set up** (`league.yml` names no sport, as
-shipped: the root is `instructions/`), and a **league**. So the root's `league.yml` and `data/` are not a league:
+shipped: the root is the setup guide), and a **league**. So the root's `league.yml` and `data/` are not a league:
 tests build from temporary roots (`tests/template_root.py`; a test of the shipped files is marked `shipped`).
 "Set up my league" is `.github/workflows/setup.yml` + `scripts/setup/setup_league.py`; it prunes a copy to one sport
 by `scripts/setup/manifest.yml`. **A new file must be classified there** (a test fails otherwise), and a kept file
@@ -91,6 +91,11 @@ must not need a removed one. In `docs/data.md` and `docs/entry.md`, wrap anythin
 template's own). `build.yml` runs the template's checks only in this repository and its forks, so a new check step
 needs `env.TEMPLATE == 'true'`. `tests/test_template_copy.py` builds simulated copies from `git archive HEAD`:
 commit before running it.
+**The guide** `docs/setup.md` is also a page (`scripts/core/guide.py` writes `setup/index.md`, generated): `/` of a copy
+not set up, `/setup/` on the showcase and in a league until its first game file, with a progress box
+(`progress.box`; step names are the guide's `## Step N.` headings) and a link in the sample banner. Every ```text
+block in the guide is a message our code prints, word for word (`…` for the variable parts): change the message and
+the guide together (`tests/test_guide.py`).
 
 ## The core (stage 4, merged), basketball (stage 5 part 1, merged), curling (part 2, merged), hockey (part 3, merged), slo-pitch (part 4, merged) and the landing page
 Read `docs/stage-4-spec.md` (the design, with the decisions the owner approved), `docs/data.md` (the data files)

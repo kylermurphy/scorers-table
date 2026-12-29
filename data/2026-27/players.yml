@@ -1,3 +1,3 @@
-# The players, as "First L." (never full names). One line per player, for example:
+# The players, as "First L." (never full names). Delete the [] line, then one line per player, like:
 # - {id: ann-b, name: Ann B., team: otters, number: 7}
 []

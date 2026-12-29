@@ -32,6 +32,9 @@
 <link rel="stylesheet" href="{{ '/assets/css/parts-scores.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/parts-data.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/fallbacks.css' | relative_url }}">
+{%- if page.guide %}
+<link rel="stylesheet" href="{{ '/assets/css/parts-guide.css' | relative_url }}">
+{%- endif %}
 {%- if league.logo.size > 0 %}
 {%- assign _hd_icon = league.logo | prepend: "/" | replace: "//", "/" %}
 <link rel="icon" href="{{ _hd_icon | relative_url }}">

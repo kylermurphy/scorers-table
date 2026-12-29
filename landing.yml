@@ -24,11 +24,11 @@ nav:
 demo_label: "Open the {name} demo"
 
 # The links under "Get started" (the footer repeats them). A url is https://... or a path of this site, like /basketball/.
-# The setup guide is the README's "Publish it" section until the written guide (stage 8) exists; swap this one line then.
+# The setup guide is docs/setup.md, built into the site at /setup/.
 links:
-  - label: Setup guide (short version)
-    url: https://github.com/kylermurphy/scorers-table#publish-it
-    note: How to publish your league's site with GitHub Pages.
+  - label: Setup guide
+    url: /setup/
+    note: From making your copy to your first game, step by step.
   - label: The code on GitHub
     url: https://github.com/kylermurphy/scorers-table
     note: kylermurphy/scorers-table
@@ -42,9 +42,6 @@ features:
   - 'Players shown as "First L." only, never full names, contact details or photos.'
   - No ads, trackers or cookie banners.
   - Hidden from search engines unless your league says otherwise.
-
-# Said on the page under "Get started" (every build also prints a note of its own while the landing page is on).
-copy_note: "Copying this template? Set landing_page: false in league.yml to put your league's own site at the front page."
 
 # Sports planned but not built yet: a card with no link and no preview. Take a sport off this list when it is built
 # (its card then appears by itself; the build reminds you). Each blurb is at most 100 characters.

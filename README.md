@@ -1,5 +1,7 @@
 # scorers-table
 
+**Setting up a league? Follow [the setup guide](docs/setup.md).**
+
 A free website template for a small recreational league: standings, schedule,
 results, player stats and past seasons, kept from the league's own paper score
 sheets. Made for volunteer-run leagues of older players, where one person keeps
@@ -123,8 +125,7 @@ in the Basketball look, that shows what the template does. A copy of the templat
   a small live preview in the sport's own look (the top 3 of its standings and its latest result, from its made-up
   league) and a button to the demo, `/basketball/`, `/curling/`, `/hockey/` or `/slopitch/`;
 * a "Coming soon" card, with no link, for each sport planned but not built (none today: `coming_soon: []`, all four sports are live);
-* "Get started": a link to the setup guide (for now the [Publish it](#publish-it) steps below, until the written
-  guide of stage 8 exists), a link to this repository on GitHub, and what every league gets.
+* "Get started": a link to the setup guide ([`docs/setup.md`](docs/setup.md), built into the site at `/setup/`), a link to this repository on GitHub, and what every league gets.
 
 The preview numbers are worked out on every build the same way the demo itself is, so a card always agrees with the
 demo it links to; nothing on it is typed in. The page works on a 360 px phone, in light and dark, with JavaScript off,
@@ -177,18 +178,11 @@ single line `landing_page: false` and changes nothing.
 
 ## Publish it
 
-The full setup guide is still being written (stage 8). The short version:
+Follow the setup guide, [`docs/setup.md`](docs/setup.md): everything happens in a browser.
 
-1. **Use this template** to make your own public copy.
-2. In your copy, **Settings > Pages**, set **Source** to **GitHub Actions**, then **Actions > Build and deploy > Run
-   workflow**. The site is an instructions page until the league is set up.
-3. **Actions > Set up my league > Run workflow**: sport, league name, time zone, season, look and paper. The copy
-   keeps only that sport's files and publishes your site, with a made-up sample season until you list your teams
-   ([`docs/data.md`](docs/data.md)). You can run it again; the sport can change until the first game file.
-
-After that every commit to `main` is checked and published, and a nightly run (at `nightly_hour` in `league.yml`)
-keeps "next game day" and the calendar files current. GitHub pauses scheduled runs in a repository with no activity
-for 60 days; the Actions tab has a button to turn them back on.
+1. **Use this template** to make your own public copy, then **Settings > Pages > Source: GitHub Actions**.
+2. **Actions > Set up my league > Run workflow**: sport, league name, time zone, season, look and paper.
+3. Add your teams, players and schedule, then type your first game at `/enter/`.
 
 ## See the design system
 

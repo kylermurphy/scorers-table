@@ -7,14 +7,18 @@ The Jekyll parts need Ruby and the gems (skipped without them; CI always runs th
 from __future__ import annotations
 
 import ast
+import functools
 import hashlib
+import http.server
 import io
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import threading
 from pathlib import Path
 
 import pytest
@@ -94,6 +98,54 @@ def page(root: Path, path: str) -> str:
     return (root / "_site" / path / "index.html").read_text(encoding="utf-8")
 
 
+# The text of a page against what is painted behind it (WCAG AA), and how far the page scrolls sideways.
+MEASURE = """() => {
+  const rgb = s => s.match(/[\\d.]+/g).map(Number);
+  const lum = c => c.slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const behind = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor);
+    if (c.length < 4 || c[3] > 0) return c; } return [255, 255, 255]; };
+  const low = [];
+  for (const e of document.querySelectorAll('.st-main *')) {
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const s = getComputedStyle(e), a = lum(rgb(s.color)), b = lum(behind(e));
+    const large = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < (large ? 3 : 4.5)) low.push(e.textContent.trim().slice(0, 40) + ' ' + ratio.toFixed(2));
+  }
+  const small = [...document.querySelectorAll('.st-progress a, .st-guide #contents + ul a')]
+    .filter(a => a.getBoundingClientRect().height < 44).map(a => a.textContent);
+  return {over: document.documentElement.scrollWidth - document.documentElement.clientWidth, low, small};
+}"""
+
+
+def check_on_a_phone(site: Path, path: str) -> None:
+    """The guide page in Chromium at 360 px in both themes: no sideways scroll, readable text, 44 px targets."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        skip_unless_ci("needs Playwright")
+    handler = functools.partial(type("Quiet", (http.server.SimpleHTTPRequestHandler,),
+                                     {"log_message": lambda *a: None}), directory=str(site))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as p:
+            try:
+                browser = p.chromium.launch()
+            except Exception as exc:
+                skip_unless_ci(f"needs Chromium ({exc})")
+            for theme in ("light", "dark"):
+                tab = browser.new_page(viewport={"width": 360, "height": 800}, color_scheme=theme)
+                tab.goto(f"http://127.0.0.1:{server.server_port}/{path}")
+                found = tab.evaluate(MEASURE)
+                assert found == {"over": 0, "low": [], "small": []}, (path, theme, found)
+                tab.close()
+            browser.close()
+    finally:
+        server.shutdown()
+
+
 def tree_hash(root: Path) -> str:
     digest = hashlib.sha256()
     for p in sorted(root.rglob("*")):
@@ -171,9 +223,12 @@ def test_a_new_copy_with_no_edits_is_the_instructions_site(archive, tmp_path):
     assert "league.yml names no sport yet" in build(root)
     jekyll_chain(root)
     home = page(root, "")
-    assert "Step 2 of 5 done" in home and "Set up my league" in home and "st-banner" not in home
+    assert "Step 2 of 5 done" in home and "Open the entry page" not in home and "st-banner" not in home
+    assert 'content="noindex, nofollow"' in home and 'data-layout="classic"' in home
+    assert 'id="step-5-your-first-game"' in home and "Set up your league&#39;s website" not in home[:200]
     assert sorted(p.name for p in (root / "_site").iterdir()) == ["404.html", "assets", "index.html"]
     assert not (root / "score-sheets").exists()
+    check_on_a_phone(root / "_site", "")
 
 
 # ------------------------------------------------------------------ set up, for each sport
@@ -207,6 +262,12 @@ def test_set_up_keeps_one_sport_and_builds_then_the_season_fills_in(archive, tmp
     assert "Showing the made-up sample season, sample-2026-27" in out and "other sports are still" not in out
     jekyll_chain(root)
     assert "Sample data." in page(root, "") and NAME in page(root, "")
+    assert 'href="/setup/">See the next step</a>' in page(root, "")
+    guide_page = page(root, "setup")
+    assert "Step 3 of 5 done" in guide_page and 'content="noindex, nofollow"' in guide_page
+    assert "st-banner" not in guide_page and 'data-layout="classic"' in guide_page
+    if sport == "hockey":                                  # the guide is the same for every sport: once is enough
+        check_on_a_phone(root / "_site", "setup/")
     assert not (root / "_site" / "preview").exists()
 
     # one team: the real season shows; step 4 is half done
@@ -217,6 +278,8 @@ def test_set_up_keeps_one_sport_and_builds_then_the_season_fills_in(archive, tmp
     assert "Showing your own season, 2027" in out
     text = summary.read_text(encoding="utf-8")
     assert "Step 3 of 5 done" in text and "players.yml" in text and "teams.yml`" not in text
+    progress_box = json.loads((root / "_data" / "computed" / "setup.json").read_text(encoding="utf-8"))["progress"]
+    assert "teams.yml" not in progress_box["next"]["text"] and "players.yml" in progress_box["next"]["text"]
 
     shutil.copy(sample / "players.yml", season / "players.yml")
     shutil.copy(sample / "schedule.csv", season / "schedule.csv")
@@ -231,6 +294,8 @@ def test_set_up_keeps_one_sport_and_builds_then_the_season_fills_in(archive, tmp
     assert "All five steps done." in summary.read_text(encoding="utf-8")
     jekyll_chain(root)
     assert (root / "_site" / "games" / game.stem).is_dir() and (root / "_site" / "preview").is_dir()
+    assert not (root / "_site" / "setup").exists() and not (root / "setup").exists()
+    assert not (root / "_site" / "preview" / "setup").exists() and "See the next step" not in page(root, "")
 
     # another sport after the first game file is refused, and nothing changes
     other = SPORTS[(SPORTS.index(sport) + 1) % len(SPORTS)]

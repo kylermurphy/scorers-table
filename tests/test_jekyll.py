@@ -1184,7 +1184,7 @@ def test_every_link_of_the_landing_page_and_404_goes_somewhere_and_starts_with_t
     assert {f"{BASE}/basketball/", f"{BASE}/curling/", f"{BASE}/#sports", f"{BASE}/#get-started"} <= hrefs
     assert any(h.startswith(f"{BASE}/basketball/games/") for h in hrefs)
     assert any(h.startswith(f"{BASE}/curling/games/") for h in hrefs)
-    assert "https://github.com/kylermurphy/scorers-table#publish-it" in hrefs                      # the setup guide
+    assert f"{BASE}/setup/" in hrefs                                                                # the setup guide
     assert "design-system" not in html
     notfound = (site / "404.html").read_text(encoding="utf-8")
     assert f'href="{BASE}/#sports"' in notfound and f'href="{BASE}/#get-started"' in notfound
@@ -1216,8 +1216,8 @@ def test_the_landing_page_requests_nothing_from_another_site(landed):
     html, page = _landing_page(landed)
     assert all(is_local(s) for s in page.srcs) and all(is_local(l.get("href", "")) for l in page.links)
     assert "@import" not in html and "http://" not in html
-    setup, code = "https://github.com/kylermurphy/scorers-table#publish-it", "https://github.com/kylermurphy/scorers-table"
-    assert sorted(h for h in page.hrefs if not is_local(h)) == sorted([setup, code, setup, code, code])   # page, footer, credit
+    code = "https://github.com/kylermurphy/scorers-table"
+    assert sorted(h for h in page.hrefs if not is_local(h)) == [code, code, code]                # page, footer, credit
     assert page.srcs == [f"{BASE}/assets/js/site.js"]
 
 

@@ -16,6 +16,8 @@
 {%- assign _live_url = _live_root | append: "/" -%}
 {%- assign _live_label = "Go to the live site" -%}
 {%- if site.live_landing -%}{%- assign _live_label = "All sports" -%}{%- endif -%}
+{%- assign _setup_url = nil -%}
+{%- if site.data.computed.setup.banner_url -%}{%- assign _setup_url = site.data.computed.setup.banner_url | relative_url -%}{%- endif -%}
 <!doctype html>
 <html lang="{{ league.lang | default: 'en' | escape }}" data-layout="{{ league.layout | escape }}"{% if league.colour.size > 0 %} data-league-colour style="--st-league-color:{{ league.colour | escape }}{% if league.colour_dark.size > 0 %};--st-league-color-dark:{{ league.colour_dark | escape }}{% endif %}"{% endif %}>
 <head>
@@ -23,7 +25,7 @@
 </head>
 <body class="st-page">
 {% include shell/skip-link.html %}
-{% include shell/sample-banner.html live_url=_live_url live_label=_live_label live_root=_live_root %}
+{% include shell/sample-banner.html live_url=_live_url live_label=_live_label live_root=_live_root setup_url=_setup_url %}
 {% include shell/header.html current=page.nav %}
 {%- if league.layout == "scoreboard" and season_is_active -%}
   {%- assign _tk_n = stats.results | first -%}

@@ -15,7 +15,8 @@ Status: stages 0-5 done and merged (all four sports: basketball, curling, hockey
 page (plan: `docs/landing-page-plan.md`; see "Landing page" below). Stage 6, the six layouts as a setting, is done.
 **Stage 7, the entry page, is done and in review. The printable score sheets drawn from the same `sheet.yml` are built
 and in review. Stage 8 is under way (`docs/stage-8-spec.md`): packages 1 to 4 (the three states, `sample_data: auto`,
-"Set up my league" and the workflow) are built; next is package 5, the guide and the instructions site.**
+"Set up my league" and the workflow) and 5 and 6 (the guide `docs/setup.md`, the instructions site and `/setup/`, their
+tests) are built; next are package 7 (review of the guide), the walk-through and the owner's real copy.**
 
 ## Stage 0: brief and plan (done in the Masters website session)
 - `BRIEF.md` (what it is, the core, the sports and their club rules, layouts,
@@ -247,8 +248,7 @@ links, each sport's tuning and the docs. Left: print one of each sport and fill 
   `/<sport>/` (`sport_previews` in `league.yml`); stage 8 lists the setting in the setup guide beside `preview`, as
   something a league may turn off. **The template's own showcase site now exists** (the landing page, above): it
   links every sport's demo, and hockey and slo-pitch go from "Coming soon" to live there when those stages land.
-  Stage 8's guide must make `landing_page: false` its first step and replace the landing page's "Setup guide (short
-  version)" link (the README's "Publish it", one line in `landing.yml`) with the written guide.
+  The written guide is `docs/setup.md`, at `/setup/` on the showcase (`landing.yml` links it).
 - **Model:** Sonnet, Opus for the guide's review.
 
 ## Stage 9: desktop layouts

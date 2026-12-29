@@ -125,7 +125,7 @@ def test_the_shell_is_what_the_header_nav_and_footer_read(page):
     assert shell["extra_layouts"] == ["curling", "hockey", "slopitch"]          # the page is Basketball; the other windows need their own looks
     assert [n["key"] for n in shell["nav"]] == ["sports", "get-started"]
     assert [f["label"] for f in shell["footer_links"]] == ["Basketball demo", "Curling demo", "Hockey demo", "Slo-pitch demo",
-                                                            "Setup guide (short version)", "The code on GitHub"]
+                                                            "Setup guide", "The code on GitHub"]
     assert page["active"] == {"sample_mode": False, "preview": False}
     assert shell["search_engines"] is False and shell["footer_line"] == ""
     assert all(u["url"].startswith(("https://", "/")) for u in [*shell["nav"], *shell["footer_links"], *page["links"]])
@@ -264,7 +264,7 @@ def test_the_overlay_names_every_page_the_site_has_at_its_root():
     under the landing page. A page is any file Jekyll would render: one that starts with front matter, whatever its
     name or extension and however deep in its folder (enter/sheet.html, help/faq/index.md, feed.xml...)."""
     excluded = {e.rstrip("/") for e in mode.exclude_list(ROOT / "_config.yml")}
-    known = {p.rstrip("/") for p in mode.LEAGUE_PAGES} | {"404.html", "landing", "instructions", "assets"}
+    known = {p.rstrip("/") for p in mode.LEAGUE_PAGES} | {"404.html", "landing", "setup", "assets"}
     skipped = {"vendor", "node_modules", "_site"}               # Jekyll's own defaults (the gems of a local bundle)
 
     def rendered(path: Path) -> bool:

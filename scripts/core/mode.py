@@ -2,7 +2,7 @@
 
 * **showcase**: the template's own site. `build.py --showcase` (the workflow passes it in the template repository
   only): the landing page at `/`, the sport demos, whatever league.yml leaves out filled with the template's own.
-* **setup**: a fresh copy. league.yml has no `sport:` line: the root is the instructions page.
+* **setup**: a fresh copy. league.yml has no `sport:` line: the root is the setup guide (scripts/core/guide.py).
 * **league**: league.yml names a sport: the league's own site.
 
 (`landing_page: true` in a league.yml still gives the showcase's front page, for a computer.) Every plain build
@@ -29,8 +29,9 @@ SHOWCASE_SWITCHES = {"landing_page": True, "sport_previews": True}
 # not know). `calendar/` and `sheets/` are folders build.py writes.
 LEAGUE_PAGES = ("index.html", "schedule/", "stats/", "teams/", "archive/", "rules/", "calendar/", "sheets/", "enter/")
 COLLECTIONS = ("games", "players", "teams", "archive")
-# The source folder of each state's own front page; _config.yml excludes both from every other build.
-FRONT_PAGES = {SHOWCASE: "landing", SETUP: "instructions"}
+# The source folder of a state's own front page, which _config.yml excludes from every other build. (A copy not set up
+# has none: its front page is the guide build.py writes.)
+FRONT_PAGES = {SHOWCASE: "landing"}
 
 
 def read_raw(root: Path) -> dict | None:
@@ -77,11 +78,11 @@ def overlay_text(mode: str, config_yml: Path | None = None) -> str:
     output for the four collections, so the root holds the front page and 404.html only."""
     if mode == LEAGUE:
         return "site_mode: league\n"
-    front = FRONT_PAGES[mode]
+    front = FRONT_PAGES.get(mode)
     excluded = [e for e in exclude_list(config_yml) if e.rstrip("/") != front] if config_yml else []
     excluded += [p for p in LEAGUE_PAGES if p not in excluded]
     what = ("the landing page (the template's showcase)" if mode == SHOWCASE else
-            "the instructions page (league.yml names no sport yet)")
+            "the setup guide (league.yml names no sport yet)")
     lines = [f"# Written by scripts/build.py (never edit by hand): the root of the site is {what}",
              "# and 404.html; the league's own pages are left out of this build.",
              f"site_mode: {mode}",

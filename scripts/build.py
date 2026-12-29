@@ -42,7 +42,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import make_sample                                                   # noqa: E402
-from scripts.core import mode, progress                                           # noqa: E402
+from scripts.core import guide, mode, progress                                    # noqa: E402
 from scripts.core.compute import BuildOutput, compute                                # noqa: E402
 from scripts.core.config import LEAGUE_KEYS, load_league, resolve_sample             # noqa: E402
 from scripts.core.entry_data import entry_files                                      # noqa: E402
@@ -119,6 +119,37 @@ def _paper(league: League) -> str | bool:
     return league.score_sheets
 
 
+def guide_data(data_dir: Path, state: str, repo: str, branch: str, *, entry_page: bool = True) -> dict:
+    """setup.json: the shell of the setup guide (as `league` and `active` on the landing page), its progress box and,
+    for a league being set up, the address the sample banner links to."""
+    home = {mode.SETUP: [], mode.LEAGUE: [{"label": "Your site", "url": "/", "key": "home"}],
+            mode.SHOWCASE: [{"label": "All sports", "url": "/", "key": "home"}]}[state]
+    here = {"label": "Setup guide" if state == mode.SHOWCASE else "Set up",
+            "url": "/" if state == mode.SETUP else "/setup/", "key": "setup"}
+    return {
+        "shell": {"name": "scorers-table", "short_name": "scorers-table", "code": "ST", "layout": "classic",
+                  "tagline": "Set up your league", "lang": "en", "search_engines": False, "footer_name": "scorers-table",
+                  "footer_line": "", "nav": [*home, here], "footer_links": [], "labels": {}},
+        "active": {"sample_mode": False, "preview": False},
+        "progress": progress.box(data_dir, state != mode.SETUP, repo, branch, entry_page=entry_page,
+                                 showcase=state == mode.SHOWCASE),
+        "banner_url": "/setup/" if state == mode.LEAGUE else "",
+    }
+
+
+def _guide_text(root: Path, state: str) -> str | None:
+    """docs/setup.md of the repository being built. The showcase and a copy not set up need it for a page of their
+    own, so they fall back to this repository's; a league without it has no /setup/."""
+    for folder in (root, ROOT) if state != mode.LEAGUE else (root,):
+        if (folder / guide.FILE).is_file():
+            return (folder / guide.FILE).read_text(encoding="utf-8")
+    return None
+
+
+def _guide_repo(args: argparse.Namespace) -> str:
+    return args.github_repo or os.environ.get("GITHUB_REPOSITORY", "") or mode.TEMPLATE_REPO
+
+
 def build_setup(args: argparse.Namespace, raw: dict, root: Path, data_dir: Path, out_root: Path) -> int:
     """A fresh copy (league.yml names no sport): the instructions page only (docs/stage-8-spec.md, section 2)."""
     c = Checker("league.yml")
@@ -133,26 +164,16 @@ def build_setup(args: argparse.Namespace, raw: dict, root: Path, data_dir: Path,
     if args.check:
         _say(args, "The data is valid. Nothing was written (--check).")
         return EXIT_OK
-    repo = os.environ.get("GITHUB_REPOSITORY", "")
-    repo = args.github_repo or repo
-    write_output(out_root, BuildOutput(data={"setup.json": setup_page(repo)}))
+    repo = args.github_repo or os.environ.get("GITHUB_REPOSITORY", "")
+    write_output(out_root, BuildOutput(data={"setup.json": guide_data(data_dir, mode.SETUP, repo, args.github_branch)}))
+    text = _guide_text(root, mode.SETUP)
+    if text is not None:
+        guide.write_page(out_root, text, _guide_repo(args), args.github_branch, "/")
     mode.write_overlay(out_root, mode.SETUP, _config_yml(out_root, root))
     _summary(args, progress.summary(data_dir, False, repo=repo, branch=args.github_branch, site_url=args.site_url))
     _say(args, "league.yml names no sport yet, so the site is the instructions page. Next: Actions > Set up my league "
                "> Run workflow.")
     return EXIT_OK
-
-
-def setup_page(repo: str) -> dict:
-    """setup.json: the shell of the instructions page (as `league` and `active` on the landing page) and its links."""
-    return {
-        "shell": {"name": "scorers-table", "short_name": "scorers-table", "code": "ST", "layout": "classic",
-                  "tagline": "Set up your league", "lang": "en", "search_engines": False, "footer_name": "scorers-table",
-                  "footer_line": "", "nav": [{"label": "Set up", "url": "/", "key": "setup"}], "footer_links": [],
-                  "labels": {}},
-        "active": {"sample_mode": False, "preview": False},
-        "form_url": f"https://github.com/{repo}/actions/workflows/setup.yml" if repo else "",
-    }
 
 
 def build(args: argparse.Namespace) -> int:
@@ -211,6 +232,7 @@ def _build(args: argparse.Namespace, cleanup: list) -> int:
     elif preview:
         banner_links = preview_entries(league.sport_previews, root / "sports")
     today = parse_date(args.today) if args.today else None
+    own_data = data_dir                                 # the league's files, even when a sample is made elsewhere
     words = None
     if league.landing_page and plain and not (ROOT / "scripts" / "landing.py").is_file():
         c = Checker("league.yml")
@@ -261,9 +283,21 @@ def _build(args: argparse.Namespace, cleanup: list) -> int:
     if args.check:
         _say(args, "The data is valid. Nothing was written (--check).")
         return EXIT_OK
+    # /setup/: always on the showcase; in a league until its first game file; never in a preview copy.
+    state = mode.SHOWCASE if league.landing_page else mode.LEAGUE
+    text = None
+    if plain and (state == mode.SHOWCASE or not mode.game_files(own_data)):
+        text = _guide_text(root, state)
+    if text is not None:
+        repo = args.github_repo or os.environ.get("GITHUB_REPOSITORY", "")
+        output.data["setup.json"] = guide_data(own_data, state, repo, args.github_branch, entry_page=league.entry_page)
     write_output(out_root, output, photos=league.photos)
+    if text is not None:
+        guide.write_page(out_root, text, _guide_repo(args), args.github_branch, "/setup/")
+    else:
+        guide.remove_page(out_root)
     if plain:                                            # the Jekyll overlay for the root (a league: one line)
-        mode.write_overlay(out_root, mode.SHOWCASE if league.landing_page else mode.LEAGUE, _config_yml(out_root, root))
+        mode.write_overlay(out_root, state, _config_yml(out_root, root))
     _say(args, f"Built {len(output.seasons)} season(s); the site shows {output.active}. "
                f"Wrote {len(output.data)} data files, {sum(len(p) for p in output.pages.values())} pages and "
                f"{len(output.calendars)} calendar files to {out_root}.")
@@ -273,7 +307,7 @@ def _build(args: argparse.Namespace, cleanup: list) -> int:
         if len(demo_sports(root / "sports")) > 1:
             _say(args, "The other sports are still in this repository. Actions > Set up my league removes them "
                        "(docs/setup.md, step 3).")
-        _summary(args, progress.summary(data_dir, True, repo=args.github_repo, branch=args.github_branch,
+        _summary(args, progress.summary(own_data, True, repo=args.github_repo, branch=args.github_branch,
                                         site_url=args.site_url, placeholders=league.placeholders, sport=league.sport))
     if plain and league.landing_page:
         _say(args, landing.NOTE)

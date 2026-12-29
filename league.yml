@@ -1,6 +1,7 @@
 # league.yml: your league's settings. This is the one file you edit to set the site up.
 # Every key is described below. A key with a "#" in front is off; remove the "#" to use it.
 # The build (python scripts/build.py) checks this file and says which line to fix.
+# The step-by-step setup guide is docs/setup.md.
 
 # --- The three you must set --------------------------------------------------------------
 # Actions > Set up my league fills these in (and can fill in "layout" and "score_sheets" below). Until "sport" is

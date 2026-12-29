@@ -8,6 +8,7 @@
   Reads: active.sample_mode, active.preview, active.preview_kind ("sport" on a sport's demo copy),
   active.preview_sport (that sport's name), active.sport_previews ([{id, name, url}]: the demos to link to; on a
   sport's copy the other sports').
+  setup_url (the setup guide, while a league is being set up: a link after the plain sample notice).
   Prints nothing when the site shows real data.
   Place it first in <body>, above the header.
 {%- endcomment -%}
@@ -30,7 +31,7 @@
 {%- elsif _sb_preview -%}
 <strong>Preview with sample data.</strong> Made-up teams, players and scores, for trying out changes.{% if _sb_demos.size > 0 %} Sport previews: {{ _sb_demos }}.{% endif %}{% if include.live_url.size > 0 %} <a class="st-banner__link" href="{{ include.live_url | escape }}">{{ _sb_live_label | escape }}</a>{% endif %}
 {%- else -%}
-<strong>Sample data.</strong> The teams, players and scores on this site are made up.
+<strong>Sample data.</strong> The teams, players and scores on this site are made up.{% if include.setup_url.size > 0 %} Setting up this site? <a class="st-banner__link" href="{{ include.setup_url | escape }}">See the next step</a>{% endif %}
 {%- endif -%}
 </p></div>
 {%- endif -%}
