@@ -1,0 +1,98 @@
+# What a league's copy of the template keeps after "Set up my league" (docs/stage-8-spec.md, section 3.2).
+# Every tracked file is in one of these lists; tests/test_template_copy.py fails on a new file that is in none, so a
+# new file is classified before it merges. An entry ending in "/" is a folder and everything in it; the most exact
+# entry wins (a file over a folder, a deeper folder over a shallower one).
+
+# Kept in every copy.
+keep:
+  - .github/                  # a workflow cannot change workflow files, so they work unchanged in every state
+  - .gitignore
+  - Gemfile
+  - Gemfile.lock
+  - LICENSE
+  - _config.yml
+  - requirements.txt
+  - league.yml
+  - 404.html
+  - index.html
+  - schedule/
+  - stats/
+  - teams/
+  - archive/
+  - rules/
+  - instructions/
+  - _includes/
+  - _layouts/
+  - _plugins/
+  - assets/
+  - data/
+  - docs/setup.md             # the guide (stage 8, package 5)
+  - docs/data.md              # cut to the league's sport
+  - docs/entry.md             # cut to the league's sport
+  - docs/entry-prompt.md      # the build reads it
+  - scripts/__init__.py
+  - scripts/build.py
+  - scripts/build_preview.sh
+  - scripts/check_contrast.py  # the build checks a league colour with it
+  - scripts/check_links.sh
+  - scripts/make_sample.py
+  - scripts/make_sheets.py
+  - scripts/nightly_gate.py
+  - scripts/pages_check.py
+  - scripts/preview_root.py
+  - scripts/core/
+  - scripts/sheets/
+  - scripts/setup/
+
+# Replaced by the league's own short version (only while the file is still the template's).
+replace:
+  README.md: scripts/setup/league-README.md
+  CLAUDE.md: scripts/setup/league-CLAUDE.md
+
+# Removed in a copy: the template's tests, showcase, tools and notes.
+template:
+  - tests/
+  - requirements-ci.txt
+  - pytest.ini
+  - landing/
+  - landing.yml
+  - scripts/landing.py
+  - scripts/design_system/
+  - scripts/build_design_system.py
+  - scripts/sweep_layouts.py
+  - scripts/bench_build.py
+  - scripts/render_sheets.py
+  - scripts/check_entry.py
+  - scripts/build_css_fallbacks.py
+  - docs/design-system/
+  - docs/contrast.md
+  - docs/dark-palettes.md
+  - docs/design.md
+  - docs/landing-page-plan.md
+  - docs/open-questions.md
+  - docs/qa/
+  - docs/score-sheets-spec.md
+  - docs/sports.md
+  - docs/stage-4-spec.md
+  - docs/stage-5-basketball-spec.md
+  - docs/stage-5-curling-spec.md
+  - docs/stage-5-hockey-spec.md
+  - docs/stage-5-slopitch-spec.md
+  - docs/stage-6-spec.md
+  - docs/stage-7-spec.md
+  - docs/stage-8-spec.md
+  - BRIEF.md
+  - PLAN.md
+  - sports/stub/              # the core's test sport
+  - sports/basketball/convert_masters.py   # Masters leagues only
+
+# Kept only in a league of that sport.
+sport:
+  basketball:
+    - sports/basketball/
+  curling:
+    - sports/curling/
+  hockey:
+    - sports/hockey/
+  slopitch:
+    - sports/slopitch/

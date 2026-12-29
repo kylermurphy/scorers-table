@@ -20,6 +20,9 @@ Options:
   --json             print problems as JSON lines on stdout (nothing else is printed there)
   --annotations      also print GitHub `::error file=...::` lines on stdout (always on under GitHub Actions)
   --site-url URL     the site's address, for the calendar subscribe links and event URLs
+  --github-repo R    "owner/name" of this repository: the entry page's `github:` when league.yml has no such line
+  --github-branch B  its branch (default: main)
+  --summary FILE     write the run's summary (Markdown) here: the next step, or the problems
   --root DIR         the repository root: league.yml, sports/ and data/ are read from here (default: this repo)
   --data DIR         the data folder (default: <root>/data)
   --out DIR          where _data/, _games/ ... calendar/ are written (default: <root>)
@@ -39,7 +42,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import make_sample                                                   # noqa: E402
-from scripts.core import mode                                                     # noqa: E402
+from scripts.core import mode, progress                                           # noqa: E402
 from scripts.core.compute import BuildOutput, compute                                # noqa: E402
 from scripts.core.config import LEAGUE_KEYS, load_league, resolve_sample             # noqa: E402
 from scripts.core.entry_data import entry_files                                      # noqa: E402
@@ -50,7 +53,7 @@ from scripts.core.sheet_spec import load_sheet_spec                             
 from scripts.core.problems import (                                                  # noqa: E402
     EXIT_DATA, EXIT_INTERNAL, EXIT_OK, Checker, InternalError, has_errors, report,
 )
-from scripts.core.sports import SITE_PATHS, preview_entries                          # noqa: E402
+from scripts.core.sports import SITE_PATHS, demo_sports, preview_entries             # noqa: E402
 from scripts.core.writer import write_output                                         # noqa: E402
 from scripts.sheets.plan import FILE as PRINT_FILE, sheet_plan                       # noqa: E402
 
@@ -65,6 +68,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--json", action="store_true", help="print problems as JSON lines on stdout")
     parser.add_argument("--annotations", action="store_true", help="also print GitHub ::error annotations")
     parser.add_argument("--site-url", default="", metavar="URL", help="the site's address (calendar links)")
+    parser.add_argument("--github-repo", default="", metavar="OWNER/NAME", help="this repository, for the entry page")
+    parser.add_argument("--github-branch", default="main", metavar="BRANCH", help="its branch")
+    parser.add_argument("--summary", type=Path, metavar="FILE", help="write the run's summary (Markdown) here")
     parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR", help="the repository root")
     parser.add_argument("--data", type=Path, metavar="DIR", help="the data folder (default: <root>/data)")
     parser.add_argument("--out", type=Path, metavar="DIR", help="where to write (default: <root>)")
@@ -82,8 +88,18 @@ def _say(args: argparse.Namespace, message: str) -> None:
     print(message, file=sys.stderr if (args.json or args.annotations) else sys.stdout)
 
 
+def _summary(args: argparse.Namespace, text: str) -> None:
+    if args.summary:
+        with open(args.summary, "a", encoding="utf-8") as f:
+            f.write(text)
+
+
 def _report(args: argparse.Namespace, problems: list[Problem], league: League | None) -> int:
-    return report(problems, league.placeholders if league else (), json_lines=args.json, annotations=args.annotations)
+    code = report(problems, league.placeholders if league else (), json_lines=args.json, annotations=args.annotations,
+                  guide=f"sports/{league.sport}/README.md" if league else "")
+    if code != EXIT_OK:
+        _summary(args, progress.problem_table(problems))
+    return code
 
 
 def _live_previews(out_root: Path, showcase: bool) -> list[str]:
@@ -118,8 +134,10 @@ def build_setup(args: argparse.Namespace, raw: dict, root: Path, data_dir: Path,
         _say(args, "The data is valid. Nothing was written (--check).")
         return EXIT_OK
     repo = os.environ.get("GITHUB_REPOSITORY", "")
+    repo = args.github_repo or repo
     write_output(out_root, BuildOutput(data={"setup.json": setup_page(repo)}))
     mode.write_overlay(out_root, mode.SETUP, _config_yml(out_root, root))
+    _summary(args, progress.summary(data_dir, False, repo=repo, branch=args.github_branch, site_url=args.site_url))
     _say(args, "league.yml names no sport yet, so the site is the instructions page. Next: Actions > Set up my league "
                "> Run workflow.")
     return EXIT_OK
@@ -178,6 +196,8 @@ def _build(args: argparse.Namespace, cleanup: list) -> int:
               + (f", and /{sport_preview}/ is a path of the site itself." if sport_preview in SITE_PATHS else "."),
               file=sys.stderr)
         return EXIT_INTERNAL
+    if args.github_repo and not sport_preview and not showcase and "github" not in (raw or {}):
+        league = replace(league, github={"repo": args.github_repo, "branch": args.github_branch})
     preview = args.sample and not league.sample_data and not sport_preview
     if args.sample or sport_preview:
         league = replace(league, sample_data=True)
@@ -192,6 +212,10 @@ def _build(args: argparse.Namespace, cleanup: list) -> int:
         banner_links = preview_entries(league.sport_previews, root / "sports")
     today = parse_date(args.today) if args.today else None
     words = None
+    if league.landing_page and plain and not (ROOT / "scripts" / "landing.py").is_file():
+        c = Checker("league.yml")
+        c.error("landing_page", "is the template's own showcase, which this copy does not have. Delete the line.")
+        return _report(args, problems + c.problems, league)
     if league.landing_page and plain:                    # landing.yml and the sports' blurbs (cheap; --check too)
         from scripts import landing                      # here: a league's copy of the template does not have it
         words, found = landing.read_words(league, root)
@@ -245,6 +269,12 @@ def _build(args: argparse.Namespace, cleanup: list) -> int:
                f"{len(output.calendars)} calendar files to {out_root}.")
     if plain:
         _say(args, _why_sample(league, data, made_for_sport))
+    if plain and not league.landing_page:
+        if len(demo_sports(root / "sports")) > 1:
+            _say(args, "The other sports are still in this repository. Actions > Set up my league removes them "
+                       "(docs/setup.md, step 3).")
+        _summary(args, progress.summary(data_dir, True, repo=args.github_repo, branch=args.github_branch,
+                                        site_url=args.site_url, placeholders=league.placeholders, sport=league.sport))
     if plain and league.landing_page:
         _say(args, landing.NOTE)
         _say(args, landing.SERVE_HINT)

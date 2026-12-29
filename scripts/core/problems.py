@@ -81,7 +81,7 @@ def format_problem(problem: Problem) -> str:
     return ": ".join(part for part in (problem.file, problem.at, problem.message) if part)
 
 
-def format_human(problems: Iterable[Problem], placeholders: Sequence[Placeholder] = ()) -> str:
+def format_human(problems: Iterable[Problem], placeholders: Sequence[Placeholder] = (), guide: str = "") -> str:
     """The report a person reads: errors, then warnings, then "Still to decide". Empty parts are left out."""
     ordered = sort_problems(problems)
     errors = [p for p in ordered if p.level == "error"]
@@ -94,6 +94,8 @@ def format_human(problems: Iterable[Problem], placeholders: Sequence[Placeholder
     if placeholders:
         lines = ["Still to decide (the site shows [placeholder] until you set these in league.yml):"]
         lines += [f"  - {ph.text} ({ph.setting})" for ph in placeholders]
+        if guide:
+            lines.append(f"  {guide} says what each one is.")
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 
@@ -136,6 +138,7 @@ def report(
     annotations: bool = False,
     out: TextIO | None = None,
     data_out: TextIO | None = None,
+    guide: str = "",
 ) -> int:
     """Print every problem and return the exit code (0 or 1). The human report goes to `out` (default
     stderr); with `json_lines` the JSON lines go to `data_out` instead (default stdout, so they can be piped),
@@ -148,7 +151,7 @@ def report(
         if problems:
             print(format_json(problems), file=data_out)
     else:
-        text = format_human(problems, placeholders)
+        text = format_human(problems, placeholders, guide)
         if text:
             print(text, file=out)
     if annotations:

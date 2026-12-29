@@ -151,7 +151,7 @@ def default_code(name: str) -> str:
     return "".join(initials[:4]).upper() or "L"
 
 
-def _check_timezone(c: Checker, value: Any) -> None:
+def check_timezone(c: Checker, value: Any) -> None:
     if c.text(value, "timezone") is None:
         return
     known = available_timezones()      # empty when the machine has no time zone database (then trust ZoneInfo)
@@ -230,6 +230,8 @@ def _check_logo(c: Checker, value: Any, root: Path) -> None:
 
 
 def _check_github(c: Checker, value: Any) -> dict | None:
+    if value is False:                                   # no "Save to GitHub" link, whatever the deploy knows
+        return None
     if c.mapping(value, "github", allowed=("branch",), required=("repo",)) is None:
         return None
     if "repo" in value:
@@ -281,7 +283,7 @@ def build_league(raw: Any, *, file: str = LEAGUE_FILE, sports_root: Path = SPORT
     footer_line = c.text(raw["footer_line"], "footer_line") if "footer_line" in raw else None
     contact_href = _check_contact(c, raw["contact"]) if "contact" in raw else None
     if "timezone" in raw:
-        _check_timezone(c, raw["timezone"])
+        check_timezone(c, raw["timezone"])
     time_format = c.choice(raw["time_format"], "time_format", TIME_FORMATS) if "time_format" in raw else "12h"
     lang = c.pattern(raw["lang"], "lang", LANG_RE, "a language code like 'en' or 'fr-CA'") if "lang" in raw else "en"
     flags = {k: (c.boolean(raw[k], k) if k in raw else default)

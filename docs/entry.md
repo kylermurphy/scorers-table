@@ -22,7 +22,8 @@ straight to GitHub, a GitHub account that may change the league's repository.
 The site makes the sheets: a PDF laid out box for box like the entry page. Open the **Schedule** page:
 
 * **Score sheets (PDF)**, under a coming game day: one file with every game that day, the teams, date, time and place
-  printed in (and, for basketball and hockey, each team's regular players).
+  printed in.
+  Each team's regular players are printed too. <!-- only: basketball, hockey -->
 * **Print a score sheet**, then **Blank score sheet (PDF)**: no names, for a game that is not in the schedule.
 
 A link shows only when its file exists. There are no links when the league has `score_sheets: false` in `league.yml`,
@@ -34,24 +35,31 @@ and keep the four black corner squares on the page.
 
 | Sport | Sheet | Print |
 |---|---|---|
-| Basketball | two landscape pages | **both sides**, "flip on the short edge" |
-| Hockey | two landscape pages | **both sides**, "flip on the short edge" |
-| Curling | one portrait page | **one side** |
-| Slo-pitch | one landscape page | **one side** |
+| Basketball | two landscape pages | **both sides**, "flip on the short edge" | <!-- only: basketball -->
+| Hockey | two landscape pages | **both sides**, "flip on the short edge" | <!-- only: hockey -->
+| Curling | one portrait page | **one side** | <!-- only: curling -->
+| Slo-pitch | one landscape page | **one side** | <!-- only: slopitch -->
 
+<!-- sport: basketball, hockey -->
 "Flip on the short edge" means page 2 reads the right way up when you turn the sheet over sideways, like the page of a
-book. For curling and slo-pitch turn double-sided **off**: a day's file has one page per game, so both sides of a sheet
-would be two games. For extra copies, use the printer's copies setting.
+book.
+<!-- /sport -->
+<!-- sport: curling, slopitch -->
+Turn double-sided **off**: a day's file has one page per game, so both sides of a sheet would be two games.
+<!-- /sport -->
+For extra copies, use the printer's copies setting.
 
 ## Open the page
 
 Go to your site's address with `/enter/` on the end, and bookmark it: no menu links to it. It never appears on search
 engines. It needs JavaScript. If the page is not there, the league has `entry_page: false` in `league.yml`.
 
+<!-- template -->
 The template's own showcase site has no `/enter/` at its front page: each sport's made-up league has one, at
 `/basketball/enter/`, `/curling/enter/`, `/hockey/enter/` and `/slopitch/enter/`. Those save by Copy and Download
 only. Every played game of a demo already has its file, so there the schedule list offers every played game, to type
 again from an empty sheet, and the demo's drafts open from the list.
+<!-- /template -->
 
 While the site shows the made-up sample season, the page says so, and a file saved there belongs in the sample's own
 folder, not in your real season.
@@ -86,7 +94,7 @@ Copy the paper one section at a time, in the order the page shows it (the sport'
 * **Wide tables** scroll sideways inside their own box; the first column stays put.
 * **Boxes** bring up the number keyboard where they take numbers. "Next" or Enter moves to the next box. A time needs
   no colon: type `412` for 4:12.
-* **Circles** (free throws): each tap changes empty, made, missed. **Tally boxes** (fouls): tap the number to slash.
+* **Circles** (free throws): each tap changes empty, made, missed. **Tally boxes** (fouls): tap the number to slash. <!-- only: basketball -->
 * **Lists and rows**: **Add a player**, **Add a goal** and so on add a row; the **✕** at the end of a row removes it.
 * **Pick the player** from the list. It offers the team's players, then the spares, then other teams. For someone who
   is not in `players.yml`, choose **Someone else…** and type "First L.". Such a file can only be a draft until the
@@ -209,12 +217,20 @@ by**, then save as final. **Undo the forfeit** brings the boxes back.
 
 ## Notes for each sport
 
+<!-- sport: basketball -->
 * **Basketball:** the running score takes the scorer's jersey number beside each new total. It shows 50 boxes at a
   time and is a long scroll on a phone. Tick **Here** for everyone who played.
+<!-- /sport -->
+<!-- sport: curling -->
 * **Curling:** an `X` in an end box means the end was not played. Curlers wear no numbers, so check every name
   matched from a chat answer. The page has no box for the printed card's **Notes** lines: to put a note on the site,
   add it to the game file's `notes:` by hand ([`data.md`](data.md)). Notes are public.
+<!-- /sport -->
+<!-- sport: hockey -->
 * **Hockey:** goal and penalty times are saved in quotes (`"4:12"`); the page does it for you. A time typed into a
   file by hand needs the quotes. For a bench penalty press **Bench** beside the number, and give who served it.
+<!-- /sport -->
+<!-- sport: slopitch -->
 * **Slo-pitch:** the visitors are listed first, as on the site. **Batted first** is only for a coin toss that had the
   home team bat first. `X` marks a bottom half that was not needed.
+<!-- /sport -->
